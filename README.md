@@ -4,7 +4,8 @@ A browser games hub featuring one main arcade webpage at the repository root and
 
 ## Live Deployments
 - **Game Hub Webpage (KhelBox):** https://khelbox-taupe.vercel.app
-- **Sabji Chor (3D Game):** https://kheera-chor.vercel.app
+- **Sabji Chor (3D Stealth Game):** https://kheera-chor.vercel.app
+- **Chappal Drift (3D Arcade Racer):** https://chappal-drift.vercel.app
 
 ## Repository Structure
 ```text
@@ -13,10 +14,16 @@ GameBox/
 ├── styles.css              # Arcade hub styling
 ├── app.js                  # Game catalog, filters, search, and embedded player
 └── games/
-    └── kheera-chor/        # Sabji Chor 3D stealth-comedy game (Three.js + Vite)
+    ├── kheera-chor/        # Sabji Chor 3D stealth-comedy game (Three.js + Vite)
+    │   ├── index.html
+    │   ├── package.json
+    │   ├── vite.config.js
+    │   └── src/
+    └── chappal-drift/      # Chappal Drift 3D monsoon scooter arcade (TypeScript + Three.js + Vite)
         ├── index.html
         ├── package.json
-        ├── vite.config.js
+        ├── tsconfig.json
+        ├── vite.config.ts
         └── src/
 ```
 
@@ -24,7 +31,7 @@ GameBox/
 | Game | Folder | Status |
 | --- | --- | --- |
 | **Sabji Chor** (3D Stealth Comedy) | `games/kheera-chor/` | Live |
-| Chappal Drift | — | Coming Soon |
+| **Chappal Drift** (3D Monsoon Arcade) | `games/chappal-drift/` | Live |
 | Chai Wala Rush | — | Coming Soon |
 | Auto Parkour | — | Coming Soon |
 | Bhel Builder | — | Coming Soon |

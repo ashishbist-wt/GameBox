@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Chappal Drift — चप्पल ड्रिफ्ट</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html, body { background: #0d1024; color: #f8fafc; margin: 0; overflow: hidden; }
+      .hidden { display: none !important; }
+    </style>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+      <div id="screen-fx"></div>
+      <div id="floating-popups"></div>
+
+      <!-- In-Game HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-top">
+          <div class="hud-left">
+            <div class="pill hearts-pill" id="hud-hearts" aria-label="Lives"></div>
+            <div class="pill shield-pill hidden" id="hud-shield">☂ SHIELD</div>
+            <div class="pill score-pill">
+              <span class="label">SCORE</span>
+              <span id="hud-score">0</span>
+            </div>
+            <div class="pill chai-pill">
+              <span aria-hidden="true">☕</span>
+              <span id="hud-chai">0</span>
+            </div>
+          </div>
+
+          <div class="hud-center">
+            <div class="zone-badge" id="hud-zone">SHAAM BAZAAR</div>
+            <div class="combo-badge hidden" id="hud-combo">DRIFT ×1</div>
+          </div>
+
+          <div class="hud-right">
+            <div class="pill speed-pill">
+              <span id="hud-speed">0</span>
+              <span class="unit">KM/H</span>
+            </div>
+            <div class="pill dist-pill">
+              <span id="hud-dist">0</span>
+              <span class="unit">M</span>
+            </div>
+            <button class="icon-btn" id="btn-mute" title="Mute (M)" aria-label="Toggle Sound">🔊</button>
+            <button class="icon-btn" id="btn-pause" title="Pause (Esc / P)" aria-label="Pause">⏸</button>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="turbo-wrap" title="Turbo Meter (W / ↑)">
+            <div class="turbo-label">
+              <span>TURBO</span>
+              <span id="hud-turbo-text">0%</span>
+            </div>
+            <div class="turbo-bar">
+              <div class="turbo-fill" id="hud-turbo-fill"></div>
+            </div>
+          </div>
+          <div class="controls-strip">
+            <span><kbd>A</kbd>/<kbd>D</kbd> Steer</span>
+            <span><kbd>Space</kbd> Drift</span>
+            <span><kbd>W</kbd> Turbo</span>
+            <span><kbd>H</kbd> Horn</span>
+            <span><kbd>R</kbd> Restart</span>
+          </div>
+        </div>
+
+        <!-- Touch controls -->
+        <div class="touch-controls">
+          <div class="touch-group">
+            <button class="touch-btn" id="tbtn-left" aria-label="Steer Left">◀</button>
+            <button class="touch-btn" id="tbtn-right" aria-label="Steer Right">▶</button>
+          </div>
+          <div class="touch-group">
+            <button class="touch-btn drift" id="tbtn-drift">DRIFT</button>
+            <button class="touch-btn turbo" id="tbtn-turbo">BOOST</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Title Overlay -->
+      <div id="title-overlay" class="overlay">
+        <div class="card">
+          <div class="badge">चप्पल ड्रिफ्ट</div>
+          <h1 class="title">CHAPPAL<br /><span>DRIFT</span></h1>
+          <p class="tagline">Power-slide the monsoon. Dodge the flying slipper.</p>
+
+          <div class="best-row" id="title-best">
+            <div><span>BEST SCORE</span><strong id="best-score">0</strong></div>
+            <div><span>BEST DISTANCE</span><strong id="best-dist">0 m</strong></div>
+          </div>
+
+          <button class="cta-btn" id="btn-play">RIDE NOW →</button>
+
+          <div class="hints">
+            <span><kbd>A</kbd><kbd>D</kbd> Steer</span>
+            <span><kbd>Space</kbd> Power Drift</span>
+            <span><kbd>W</kbd> Turbo Boost</span>
+            <span><kbd>H</kbd> Horn</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="card small">
+          <div class="badge">रुको ज़रा</div>
+          <h2>PAUSED</h2>
+          <div class="actions">
+            <button class="cta-btn" id="btn-resume">RESUME</button>
+            <button class="sec-btn" id="btn-restart-pause">RESTART</button>
+            <button class="sec-btn" id="btn-menu-pause">MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="gameover-overlay" class="overlay hidden">
+        <div class="card small danger">
+          <div class="badge danger">चप्पल लग गई!</div>
+          <h2>WIPEOUT!</h2>
+          <p class="sub" id="go-sub">A flying Hawai chappal ended your streak.</p>
+          <div class="stats-grid" id="go-stats"></div>
+          <div class="actions">
+            <button class="cta-btn" id="btn-retry">DRIFT AGAIN →</button>
+            <button class="sec-btn" id="btn-menu-go">MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

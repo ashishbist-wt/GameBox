@@ -79,21 +79,51 @@ const ART = {
   `,
   chappalDrift: `
     <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
-      <linearGradient id="cd-bg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#1e1b4b"/>
-        <stop offset="100%" stop-color="#312e81"/>
-      </linearGradient>
+      <defs>
+        <linearGradient id="cd-bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0b112b"/>
+          <stop offset="65%" stop-color="#1e1b4b"/>
+          <stop offset="100%" stop-color="#312e81"/>
+        </linearGradient>
+        <linearGradient id="cd-beam" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" stop-color="#fde68a" stop-opacity="0.52"/>
+          <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
       <rect width="400" height="250" fill="url(#cd-bg)"/>
+      <!-- Glowing neon bazaar buildings -->
+      <rect x="0" y="54" width="84" height="196" fill="#172554"/>
+      <rect x="316" y="42" width="84" height="208" fill="#172554"/>
+      <rect x="0" y="138" width="84" height="8" fill="#ec4899" opacity="0.85"/>
+      <rect x="316" y="126" width="84" height="8" fill="#06b6d4" opacity="0.85"/>
       <path d="M-20 250 L150 90 L250 90 L420 250Z" fill="#0f172a"/>
       <line x1="200" y1="95" x2="200" y2="250" stroke="#fbbf24" stroke-width="4" stroke-dasharray="16 14"/>
-      <path d="M40 220 Q120 180 180 190" stroke="#38bdf8" stroke-width="5" fill="none" opacity="0.7"/>
-      <g transform="translate(210,168) rotate(-8)">
+      <!-- Scooter headlight beam & drift spray -->
+      <polygon points="180,175 215,175 268,96 140,96" fill="url(#cd-beam)"/>
+      <path d="M74 226 Q138 190 192 198" stroke="#38bdf8" stroke-width="6" fill="none" opacity="0.85" stroke-linecap="round"/>
+      <path d="M96 236 Q152 204 202 212" stroke="#fbbf24" stroke-width="3.5" fill="none" opacity="0.7" stroke-linecap="round"/>
+      <!-- Tricked-out scooter + rider + scarf -->
+      <g transform="translate(204,174) rotate(-11)">
         <rect x="-34" y="-12" width="68" height="24" rx="12" fill="#f97316"/>
-        <circle cx="-22" cy="14" r="10" fill="#111827"/>
-        <circle cx="22" cy="14" r="10" fill="#111827"/>
-        <rect x="-8" y="-28" width="22" height="18" rx="8" fill="#fef08a"/>
+        <circle cx="-22" cy="14" r="10" fill="#09090b"/>
+        <circle cx="22" cy="14" r="10" fill="#09090b"/>
+        <circle cx="0" cy="-26" r="12" fill="#facc15"/>
+        <path d="M-8 -18 L-40 -14 L-36 -6 L-6 -12Z" fill="#e11d48"/>
       </g>
-      <ellipse cx="118" cy="116" rx="18" ry="8" transform="rotate(-24 118 116)" fill="#60a5fa"/>
+      <!-- Flying blue Hawai chappal + red danger ring -->
+      <ellipse cx="122" cy="162" rx="22" ry="7" fill="none" stroke="#f43f5e" stroke-width="2.5" opacity="0.8"/>
+      <g transform="translate(122,94) rotate(-28)">
+        <ellipse cx="0" cy="0" rx="24" ry="10" fill="#f8fafc"/>
+        <path d="M-10 -2 Q0 -12 12 -2" stroke="#2563eb" stroke-width="4" fill="none"/>
+      </g>
+      <!-- Slanted rain streaks -->
+      <g stroke="#bae6fd" stroke-width="1.6" opacity="0.45">
+        <line x1="40" y1="20" x2="28" y2="54"/>
+        <line x1="110" y1="10" x2="98" y2="44"/>
+        <line x1="250" y1="24" x2="238" y2="58"/>
+        <line x1="340" y1="16" x2="328" y2="50"/>
+        <line x1="290" y1="88" x2="278" y2="122"/>
+      </g>
     </svg>
   `,
   chaiWala: `
@@ -233,10 +263,13 @@ const GAMES = [
     title: 'Chappal Drift',
     subtitle: 'Monsoon Scooter Arcade',
     genre: 'Arcade',
-    mode: 'Single-player · 3D',
+    mode: 'Single-player · 3D TS',
     description:
-      'Power-slide a tricked-out scooter through slick monsoon lanes while dodging chai stalls, potholes, and flying slippers.',
-    playable: false,
+      'Power-slide a tricked-out scooter through slick monsoon lanes while dodging chai stalls, potholes, auto-rickshaws, and flying slippers.',
+    dots: ['#38bdf8', '#fbbf24', '#f97316', '#ec4899', '#f43f5e'],
+    dotsLabel: '3 Zones · Turbo · Close Calls',
+    playable: true,
+    launchUrl: 'https://chappal-drift.vercel.app',
     art: ART.chappalDrift,
   },
   {
