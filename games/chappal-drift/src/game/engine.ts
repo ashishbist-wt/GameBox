@@ -109,6 +109,16 @@ function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
+// Three.js keeps GPU buffers alive until disposed, even after a mesh leaves the scene.
+function disposeObject(obj: THREE.Object3D): void {
+  obj.traverse((ch) => {
+    const mesh = ch as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    mesh.geometry.dispose();
+    (mesh.material as THREE.Material).dispose();
+  });
+}
+
 export class ChappalDriftEngine {
   private canvas: HTMLCanvasElement;
   private cb: DriftCallbacks;
@@ -376,6 +386,8 @@ export class ChappalDriftEngine {
     this.slipYaw = 0;
     this.scooter.shieldDome.visible = false;
     this.scooter.turboFlame.visible = false;
+    this.scooter.root.visible = true;
+    this.scooter.root.rotation.y = 0;
     this.cb.onModeChange?.('title');
   }
 
@@ -417,13 +429,9 @@ export class ChappalDriftEngine {
   }
 
   private clearEntities(): void {
-    this.hazards.forEach((h) => this.worldGroup.remove(h.mesh));
-    this.pickups.forEach((p) => this.worldGroup.remove(p.mesh));
-    this.chappals.forEach((c) => {
-      this.worldGroup.remove(c.mesh);
-      this.worldGroup.remove(c.thrower);
-      this.worldGroup.remove(c.targetRing);
-    });
+    this.hazards.forEach((h) => this.discard(h.mesh));
+    this.pickups.forEach((p) => this.discard(p.mesh));
+    this.chappals.forEach((c) => this.discardChappal(c));
     this.particles.forEach((pt) => {
       this.fxGroup.remove(pt.mesh);
       (pt.mesh.material as THREE.Material).dispose();
@@ -432,6 +440,18 @@ export class ChappalDriftEngine {
     this.pickups = [];
     this.chappals = [];
     this.particles = [];
+  }
+
+  private discard(obj: THREE.Object3D): void {
+    this.worldGroup.remove(obj);
+    disposeObject(obj);
+  }
+
+  // The chappal itself is a clone of a shared model, so it is removed but not disposed.
+  private discardChappal(c: FlyingChappalEntity): void {
+    this.worldGroup.remove(c.mesh, c.targetRing);
+    (c.targetRing.material as THREE.Material).dispose();
+    this.discard(c.thrower);
   }
 
   private spawnSpray(x: number, y: number, z: number, color: number, count: number): void {
@@ -463,9 +483,12 @@ export class ChappalDriftEngine {
     const openLane = Math.floor(Math.random() * 3);
     const blockCount = this.zoneIndex >= 1 && Math.random() < 0.45 ? 2 : 1;
 
+    // Picked once per wave so a single-block wave always places exactly one hazard
+    const singleLane = (openLane + 1 + Math.floor(Math.random() * 2)) % 3;
+
     for (let lane = 0; lane < 3; lane++) {
       if (lane === openLane) continue;
-      if (blockCount === 1 && lane !== (openLane + 1 + Math.floor(Math.random() * 2)) % 3) continue;
+      if (blockCount === 1 && lane !== singleLane) continue;
 
       const kind = kinds[Math.floor(Math.random() * kinds.length)];
       const mesh = createHazardMesh(kind);
@@ -832,7 +855,7 @@ export class ChappalDriftEngine {
         );
       }
       if (h.z > 14) {
-        this.worldGroup.remove(h.mesh);
+        this.discard(h.mesh);
         this.hazards.splice(i, 1);
       }
     }
@@ -865,12 +888,12 @@ export class ChappalDriftEngine {
           this.audio.playShield();
           this.cb.onPopup?.('UMBRELLA SHIELD!', 'cyan');
         }
-        this.worldGroup.remove(pk.mesh);
+        this.discard(pk.mesh);
         this.pickups.splice(i, 1);
         continue;
       }
       if (pk.z > 14) {
-        this.worldGroup.remove(pk.mesh);
+        this.discard(pk.mesh);
         this.pickups.splice(i, 1);
       }
     }
@@ -881,10 +904,15 @@ export class ChappalDriftEngine {
       c.timer -= dt;
       const t = 1 - Math.max(0, c.timer / c.maxTimer);
 
+      // The balcony scrolls past with its building
+      c.startZ += scroll;
+      c.thrower.position.z = c.startZ;
+
       // Brief wind-up in the first 18%, then crisp parabolic toss across the street!
       const windup = 0.18;
       if (t < windup) {
         c.mesh.position.set(c.startX, c.startY + Math.sin(t * 28) * 0.18, c.startZ);
+        c.mesh.rotation.x = 0.9;
         c.thrower.scale.setScalar(1 + Math.sin((t / windup) * Math.PI) * 0.18);
       } else {
         const u = (t - windup) / (1 - windup);
@@ -892,9 +920,10 @@ export class ChappalDriftEngine {
         const arcZ = lerp(c.startZ, c.z, u);
         const arcY = lerp(c.startY, 0.35, u) + Math.sin(u * Math.PI) * 3.4;
         c.mesh.position.set(arcX, arcY, arcZ);
-        c.mesh.rotation.x += dt * 14;
-        c.mesh.rotation.z += dt * 10 * c.fromSide;
-        c.thrower.position.z += scroll * 0.6;
+        // Frisbee spin, tipped toward the camera so the footbed and straps stay in view
+        c.mesh.rotation.x = 0.9 + Math.sin(u * 14) * 0.2;
+        c.mesh.rotation.y += dt * 9 * c.fromSide;
+        c.mesh.rotation.z = Math.sin(u * 11) * 0.3;
         c.thrower.scale.setScalar(Math.max(0.01, 1 - u * 0.6));
       }
 
@@ -915,9 +944,7 @@ export class ChappalDriftEngine {
           this.cb.onPopup?.('CLOSE CALL! +150', 'cyan');
         }
         this.spawnSpray(c.x, 0.2, 0, 0x60a5fa, 10);
-        this.worldGroup.remove(c.mesh);
-        this.worldGroup.remove(c.thrower);
-        this.worldGroup.remove(c.targetRing);
+        this.discardChappal(c);
         this.chappals.splice(i, 1);
       }
     }

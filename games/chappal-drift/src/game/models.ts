@@ -323,30 +323,131 @@ export function createBalconyThrower(side: -1 | 1): THREE.Group {
   return g;
 }
 
-// Giant spinning blue Hawai Chappal!
-export function createFlyingChappal(): THREE.Group {
+// Right-foot sole outline, toe toward +Y: broad ball, pinched arch, rounded heel.
+function soleShape(): THREE.Shape {
+  const s = new THREE.Shape();
+  s.moveTo(0, -0.78);
+  s.bezierCurveTo(0.2, -0.78, 0.3, -0.64, 0.29, -0.46);
+  s.bezierCurveTo(0.28, -0.24, 0.24, -0.12, 0.28, 0.08);
+  s.bezierCurveTo(0.33, 0.28, 0.39, 0.36, 0.36, 0.52);
+  s.bezierCurveTo(0.33, 0.68, 0.14, 0.73, -0.04, 0.78);
+  s.bezierCurveTo(-0.24, 0.83, -0.37, 0.7, -0.37, 0.5);
+  s.bezierCurveTo(-0.37, 0.3, -0.23, 0.14, -0.22, -0.06);
+  s.bezierCurveTo(-0.21, -0.26, -0.3, -0.3, -0.29, -0.48);
+  s.bezierCurveTo(-0.28, -0.66, -0.19, -0.78, 0, -0.78);
+  return s;
+}
+
+// One flat slab of the sole, lying on the XZ plane with the toe toward -Z.
+function soleLayer(height: number, y: number): THREE.ExtrudeGeometry {
+  const bevel = 0.018;
+  const geo = new THREE.ExtrudeGeometry(soleShape(), {
+    depth: height - bevel * 2,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelOffset: -bevel,
+    bevelSegments: 2,
+    curveSegments: 16,
+  });
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, y + bevel, 0);
+  return geo;
+}
+
+// White rubber footbed with the stippled grip pattern and a worn-in heel and toe print.
+function createFootbedTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 512;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#f4f1e6';
+  ctx.fillRect(0, 0, 256, 512);
+
+  ctx.fillStyle = 'rgba(100, 116, 139, 0.3)';
+  for (let y = 6; y < 512; y += 14) {
+    for (let x = (y % 28 === 6 ? 6 : 13); x < 256; x += 14) {
+      ctx.beginPath();
+      ctx.arc(x, y, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const wear = (x: number, y: number, rx: number, ry: number) => {
+    ctx.fillStyle = 'rgba(120, 113, 108, 0.2)';
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  wear(128, 418, 58, 66); // heel
+  wear(122, 164, 78, 52); // ball of the foot
+  wear(96, 66, 30, 38); // big toe
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function buildChappal(): THREE.Group {
   const g = new THREE.Group();
-  const sole = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.34, 0.72, 6, 12),
-    mat({ color: 0xf8fafc, roughness: 0.55 })
+  // A little self-light so the slipper still reads against the night sky.
+  const rubber = (color: number) => mat({ color, emissive: color, emissiveIntensity: 0.22, roughness: 0.6 });
+  const blue = rubber(0x1d4ed8);
+  const white = rubber(0xf1f5f9);
+
+  // Blue outsole, white cushion, blue pinstripe, then the footbed on top
+  g.add(
+    new THREE.Mesh(soleLayer(0.08, -0.1), blue),
+    new THREE.Mesh(soleLayer(0.07, -0.02), white),
+    new THREE.Mesh(soleLayer(0.04, 0.05), blue),
   );
-  sole.scale.set(1, 0.26, 1);
-  sole.rotation.x = Math.PI / 2;
-  const strapMat = mat({ color: 0x2563eb, roughness: 0.4 });
-  const strapL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.58), strapMat);
-  strapL.position.set(-0.14, 0.12, 0.02);
-  strapL.rotation.y = 0.45;
-  const strapR = strapL.clone();
-  strapR.position.x = 0.14;
-  strapR.rotation.y = -0.45;
-  const glow = new THREE.Mesh(
-    new THREE.RingGeometry(0.55, 0.7, 16),
-    new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.7, side: THREE.DoubleSide })
+
+  const footbedGeo = new THREE.ShapeGeometry(soleShape(), 16);
+  const uv = footbedGeo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, (uv.getX(i) + 0.4) / 0.8, (uv.getY(i) + 0.8) / 1.6);
+  }
+  footbedGeo.scale(0.91, 0.955, 1);
+  footbedGeo.rotateX(-Math.PI / 2);
+  const tex = createFootbedTexture();
+  const footbed = new THREE.Mesh(
+    footbedGeo,
+    mat({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.18, roughness: 0.75 })
   );
-  glow.rotation.x = Math.PI / 2;
-  g.add(sole, strapL, strapR, glow);
+  footbed.position.y = 0.092;
+  g.add(footbed);
+
+  // Y-strap: from the toe post, up over the foot, down into both sides of the sole
+  const post = new THREE.Vector3(-0.07, 0.17, -0.46);
+  const strap = (points: THREE.Vector3[]) => {
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 24, 0.045, 10), blue);
+    g.add(tube);
+    const plug = points[points.length - 1];
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.066, 0.035, 14), blue);
+    cap.position.set(plug.x, 0.1, plug.z);
+    g.add(cap);
+  };
+  strap([post, new THREE.Vector3(-0.16, 0.29, -0.27), new THREE.Vector3(-0.2, 0.25, -0.05), new THREE.Vector3(-0.17, 0.09, 0.14)]);
+  strap([post, new THREE.Vector3(0.09, 0.3, -0.27), new THREE.Vector3(0.22, 0.25, -0.04), new THREE.Vector3(0.22, 0.09, 0.14)]);
+
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.1, 12), blue);
+  stem.position.set(post.x, 0.13, post.z);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), blue);
+  knob.position.copy(post);
+  g.add(stem, knob);
+
   enableShadows(g);
   return g;
+}
+
+// Giant spinning blue Hawai Chappal! Built once; clones share geometry and materials.
+let chappalProto: THREE.Group | null = null;
+
+export function createFlyingChappal(): THREE.Group {
+  chappalProto ??= buildChappal();
+  const chappal = chappalProto.clone();
+  chappal.scale.setScalar(1.15);
+  return chappal;
 }
 
 export function createPickupMesh(kind: 'chai' | 'samosa' | 'umbrella'): THREE.Group {
