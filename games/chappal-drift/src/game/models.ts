@@ -291,6 +291,38 @@ export function createHazardMesh(kind: 'pothole' | 'barricade' | 'chai_stall' | 
   return g;
 }
 
+// Angry balcony silhouette waving from a bazaar building window when tossing a chappal!
+export function createBalconyThrower(side: -1 | 1): THREE.Group {
+  const g = new THREE.Group();
+  const glow = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.9, 2.2),
+    new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.92, side: THREE.DoubleSide })
+  );
+  glow.rotation.y = side === -1 ? Math.PI / 2 : -Math.PI / 2;
+  g.add(glow);
+
+  // Dark expressive silhouette inside the lit window
+  const silMat = new THREE.MeshBasicMaterial({ color: 0x1e1b4b });
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.55, 6, 10), silMat);
+  torso.position.set(side * -0.18, -0.25, 0);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 10), silMat);
+  head.position.set(side * -0.18, 0.42, 0);
+  // Raised angry throwing arm!
+  const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.52, 5, 8), silMat);
+  arm.position.set(side * -0.36, 0.36, -0.18);
+  arm.rotation.z = side * -0.7;
+  g.add(torso, head, arm);
+
+  // Bright exclamation beacon right above window so players spot which building immediately
+  const alertDot = new THREE.Mesh(
+    new THREE.SphereGeometry(0.22, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0xf43f5e })
+  );
+  alertDot.position.set(side * -0.3, 1.35, 0);
+  g.add(alertDot);
+  return g;
+}
+
 // Giant spinning blue Hawai Chappal!
 export function createFlyingChappal(): THREE.Group {
   const g = new THREE.Group();

@@ -5,6 +5,7 @@ import {
   createScooterModel,
   createHazardMesh,
   createFlyingChappal,
+  createBalconyThrower,
   createPickupMesh,
   createBazaarBuilding,
   ScooterRig,
@@ -62,14 +63,17 @@ interface PickupEntity {
 }
 
 interface FlyingChappalEntity {
+  startX: number;
+  startY: number;
+  startZ: number;
   x: number;
-  y: number;
   z: number;
+  fromSide: -1 | 1;
   timer: number;
   maxTimer: number;
   mesh: THREE.Group;
+  thrower: THREE.Group;
   targetRing: THREE.Mesh;
-  dropped: boolean;
   resolved: boolean;
 }
 
@@ -417,6 +421,7 @@ export class ChappalDriftEngine {
     this.pickups.forEach((p) => this.worldGroup.remove(p.mesh));
     this.chappals.forEach((c) => {
       this.worldGroup.remove(c.mesh);
+      this.worldGroup.remove(c.thrower);
       this.worldGroup.remove(c.targetRing);
     });
     this.particles.forEach((pt) => {
@@ -514,10 +519,21 @@ export class ChappalDriftEngine {
   }
 
   private spawnFlyingChappal(): void {
-    const x = clamp(this.px + (Math.random() - 0.5) * 1.4, -3.5, 3.5);
-    const z = 0;
+    const fromSide: -1 | 1 = Math.random() < 0.5 ? -1 : 1;
+    // Building road-facing wall sits at fromSide * (ROAD_HALF_W + 1.45)
+    const startX = fromSide * (ROAD_HALF_W + 1.05);
+    const startY = 5.2;
+    const startZ = -18;
+    const targetX = clamp(this.px + (Math.random() - 0.5) * 1.4, -3.5, 3.5);
+    const targetZ = 0;
+
+    // Angry balcony thrower lighting up the building window face!
+    const thrower = createBalconyThrower(fromSide);
+    thrower.position.set(fromSide * (ROAD_HALF_W + 1.38), startY, startZ);
+    this.worldGroup.add(thrower);
+
     const mesh = createFlyingChappal();
-    mesh.position.set(x, 11.5, z - 6);
+    mesh.position.set(startX, startY, startZ);
     this.worldGroup.add(mesh);
 
     const ring = new THREE.Mesh(
@@ -530,20 +546,23 @@ export class ChappalDriftEngine {
       })
     );
     ring.rotation.x = -Math.PI / 2;
-    ring.position.set(x, 0.08, z);
+    ring.position.set(targetX, 0.08, targetZ);
     this.worldGroup.add(ring);
 
     this.audio.playChappalWhistle();
-    this.cb.onPopup?.('INCOMING CHAPPAL!', 'pink');
+    this.cb.onPopup?.(fromSide === -1 ? '← LEFT BALCONY!' : 'RIGHT BALCONY! →', 'pink');
     this.chappals.push({
-      x,
-      y: 11.5,
-      z,
-      timer: 1.15,
-      maxTimer: 1.15,
+      startX,
+      startY,
+      startZ,
+      x: targetX,
+      z: targetZ,
+      fromSide,
+      timer: 1.28,
+      maxTimer: 1.28,
       mesh,
+      thrower,
       targetRing: ring,
-      dropped: false,
       resolved: false,
     });
   }
@@ -856,15 +875,28 @@ export class ChappalDriftEngine {
       }
     }
 
-    // Update flying chappals!
+    // Update flying chappals (launched in a parabolic arc from the bazaar balcony!)
     for (let i = this.chappals.length - 1; i >= 0; i--) {
       const c = this.chappals[i];
       c.timer -= dt;
       const t = 1 - Math.max(0, c.timer / c.maxTimer);
-      c.y = lerp(11.5, 0.35, t * t);
-      c.mesh.position.set(c.x, c.y, lerp(-6, c.z, t));
-      c.mesh.rotation.x += dt * 13;
-      c.mesh.rotation.z += dt * 9;
+
+      // Brief wind-up in the first 18%, then crisp parabolic toss across the street!
+      const windup = 0.18;
+      if (t < windup) {
+        c.mesh.position.set(c.startX, c.startY + Math.sin(t * 28) * 0.18, c.startZ);
+        c.thrower.scale.setScalar(1 + Math.sin((t / windup) * Math.PI) * 0.18);
+      } else {
+        const u = (t - windup) / (1 - windup);
+        const arcX = lerp(c.startX, c.x, u);
+        const arcZ = lerp(c.startZ, c.z, u);
+        const arcY = lerp(c.startY, 0.35, u) + Math.sin(u * Math.PI) * 3.4;
+        c.mesh.position.set(arcX, arcY, arcZ);
+        c.mesh.rotation.x += dt * 14;
+        c.mesh.rotation.z += dt * 10 * c.fromSide;
+        c.thrower.position.z += scroll * 0.6;
+        c.thrower.scale.setScalar(Math.max(0.01, 1 - u * 0.6));
+      }
 
       const pulse = 0.65 + (1 - t) * 0.7;
       c.targetRing.scale.set(pulse, pulse, 1);
@@ -884,6 +916,7 @@ export class ChappalDriftEngine {
         }
         this.spawnSpray(c.x, 0.2, 0, 0x60a5fa, 10);
         this.worldGroup.remove(c.mesh);
+        this.worldGroup.remove(c.thrower);
         this.worldGroup.remove(c.targetRing);
         this.chappals.splice(i, 1);
       }
