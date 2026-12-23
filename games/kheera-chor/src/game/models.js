@@ -165,11 +165,18 @@ export function createPlayerModel(textures) {
     emissive: 0x92400e,
     emissiveIntensity: 0.35,
   });
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 11; i++) {
     const k = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.26, 5, 8), kheeraMat);
-    const angle = (i - 2.5) * 0.26;
-    k.position.set(Math.sin(angle) * 0.14, 0.24 + (i % 2) * 0.05, -0.03 + (i % 3) * 0.04);
-    k.rotation.set(-0.25 + (i % 2) * 0.18, 0, -angle * 1.15);
+    const tier = i < 6 ? 0 : 1;
+    const idxInTier = tier === 0 ? i : i - 6;
+    const countInTier = tier === 0 ? 6 : 5;
+    const angle = (idxInTier - (countInTier - 1) / 2) * (tier === 0 ? 0.26 : 0.3);
+    k.position.set(
+      Math.sin(angle) * (tier === 0 ? 0.15 : 0.19),
+      0.24 + tier * 0.11 + (i % 2) * 0.04,
+      -0.02 - tier * 0.08 + (i % 3) * 0.03
+    );
+    k.rotation.set(-0.22 - tier * 0.25 + (i % 2) * 0.14, 0, -angle * 1.15);
     k.visible = false;
     sackGroup.add(k);
     sackKheeras.push(k);
@@ -208,7 +215,7 @@ export function createPlayerModel(textures) {
     kheeraMat,
     goldKheeraMat,
     updateBag(count, goldenFlags = []) {
-      const grow = 1 + Math.min(count, 9) * 0.08;
+      const grow = 1 + Math.min(count, 11) * 0.075;
       sackMesh.scale.set(grow, grow * 1.14, grow * 0.85);
       sackKheeras.forEach((mesh, idx) => {
         mesh.visible = idx < count;
@@ -223,7 +230,9 @@ export function createPlayerModel(textures) {
       root.traverse((ch) => {
         if (ch.isMesh && ch !== shadowRing && ch.material && ch.material.isMeshStandardMaterial) {
           ch.material.transparent = hidden;
+          ch.material.depthWrite = !hidden;
           ch.material.opacity = hidden ? 0.56 : 1;
+          ch.material.needsUpdate = true;
         }
       });
     },

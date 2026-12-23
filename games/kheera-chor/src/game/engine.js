@@ -121,6 +121,12 @@ export class GameEngine {
     this.fxGroup = new THREE.Group();
     this.scene.add(this.levelGroup, this.fxGroup);
 
+    // Shared FX geometries & texture cache set (prevents GPU leaks)
+    this.sharedTextures = new Set(Object.values(this.textures));
+    this.particleGeo = new THREE.SphereGeometry(0.11, 6, 6);
+    this.soundRingGeo = new THREE.RingGeometry(0.35, 0.52, 28);
+    this.pebbleGeo = new THREE.DodecahedronGeometry(0.14, 0);
+
     // State
     this.mode = 'title'; // title | playing | paused | win | lose
     this.levelIndex = 0;
@@ -187,6 +193,7 @@ export class GameEngine {
     this._onResize = this._onResize.bind(this);
     this._onKeyDown = this._onKeyDown.bind(this);
     this._onKeyUp = this._onKeyUp.bind(this);
+    this._onBlur = this._onBlur.bind(this);
     this._onPointerDown = this._onPointerDown.bind(this);
     this._onPointerMove = this._onPointerMove.bind(this);
     this._onPointerUp = this._onPointerUp.bind(this);
@@ -195,6 +202,7 @@ export class GameEngine {
     window.addEventListener('resize', this._onResize);
     window.addEventListener('keydown', this._onKeyDown);
     window.addEventListener('keyup', this._onKeyUp);
+    window.addEventListener('blur', this._onBlur);
     canvas.addEventListener('pointerdown', this._onPointerDown);
     window.addEventListener('pointermove', this._onPointerMove);
     window.addEventListener('pointerup', this._onPointerUp);
@@ -208,12 +216,51 @@ export class GameEngine {
 
   dispose() {
     cancelAnimationFrame(this.rafId);
+    this.sound.stopVoices();
     window.removeEventListener('resize', this._onResize);
     window.removeEventListener('keydown', this._onKeyDown);
     window.removeEventListener('keyup', this._onKeyUp);
+    window.removeEventListener('blur', this._onBlur);
     this.canvas.removeEventListener('pointerdown', this._onPointerDown);
     window.removeEventListener('pointermove', this._onPointerMove);
     window.removeEventListener('pointerup', this._onPointerUp);
+    this._disposeGroup(this.levelGroup);
+    this._disposeGroup(this.fxGroup);
+    this.particleGeo.dispose();
+    this.soundRingGeo.dispose();
+    this.pebbleGeo.dispose();
+    this.sharedTextures.forEach((tex) => tex.dispose());
+    this.renderer.dispose();
+  }
+
+  _disposeGroup(group) {
+    const sharedGeos = new Set([this.particleGeo, this.soundRingGeo, this.pebbleGeo]);
+    while (group.children.length) {
+      const child = group.children[0];
+      child.traverse((node) => {
+        if (node.geometry && !sharedGeos.has(node.geometry)) {
+          node.geometry.dispose();
+        }
+        if (node.material) {
+          const mats = Array.isArray(node.material) ? node.material : [node.material];
+          mats.forEach((m) => {
+            if (m.map && !this.sharedTextures.has(m.map)) {
+              m.map.dispose();
+            }
+            m.dispose();
+          });
+        }
+      });
+      group.remove(child);
+    }
+  }
+
+  _onBlur() {
+    this.keys.clear();
+    this.isDraggingCam = false;
+    this.touchMove.x = 0;
+    this.touchMove.y = 0;
+    this.touchSneak = false;
   }
 
   _onResize() {
@@ -315,6 +362,9 @@ export class GameEngine {
   setPaused(paused) {
     if (paused && this.mode === 'playing') {
       this.mode = 'paused';
+      this.sound.stopVoices();
+      this.keys.clear();
+      this.isDraggingCam = false;
       this.callbacks.onModeChange?.('paused');
     } else if (!paused && this.mode === 'paused') {
       this.mode = 'playing';
@@ -393,9 +443,10 @@ export class GameEngine {
     this.hitStop = 0;
     this.gateUnlocked = false;
 
-    // Clear previous scene meshes
-    while (this.levelGroup.children.length) this.levelGroup.remove(this.levelGroup.children[0]);
-    while (this.fxGroup.children.length) this.fxGroup.remove(this.fxGroup.children[0]);
+    this.sound.stopVoices();
+    // Dispose & clear previous scene meshes
+    this._disposeGroup(this.levelGroup);
+    this._disposeGroup(this.fxGroup);
     this._clearWorldLabels();
 
     this.colliders = [];
@@ -758,6 +809,8 @@ export class GameEngine {
         targetX: start.x,
         targetZ: start.z,
         stateTimer: 0,
+        slideSign: idx % 2 === 0 ? 1 : -1,
+        slideTimer: 0,
         animPhase: Math.random() * 6,
         model: gm,
         cone,
@@ -791,6 +844,8 @@ export class GameEngine {
         targetZ: dDef.z,
         stateTimer: 0,
         barkTimer: 0,
+        slideSign: 1,
+        slideTimer: 0,
         animPhase: 0,
         model: dm,
         cone,
@@ -832,7 +887,7 @@ export class GameEngine {
     const dx = Math.sin(p.yaw);
     const dz = Math.cos(p.yaw);
     const mesh = new THREE.Mesh(
-      new THREE.DodecahedronGeometry(0.14, 0),
+      this.pebbleGeo,
       new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.4 })
     );
     mesh.castShadow = true;
@@ -880,7 +935,9 @@ export class GameEngine {
     this.sound.playPluck(k.golden);
     this._spawnDust(k.x, k.elevated + 0.5, k.z, k.golden ? 0xfbbf24 : 0x74c69d, k.golden ? 16 : 10);
     this.camShake = Math.max(this.camShake, k.golden ? 0.16 : 0.08);
-    this._emitSoundRing(k.x, k.z, k.golden ? 5.2 : 3.2, k.golden ? 0xfbbf24 : 0x86efac, 'player');
+    // Sneaking while plucking keeps noise minimal!
+    const noiseRadius = p.sneaking ? (k.golden ? 2.4 : 1.2) : k.golden ? 5.2 : 3.2;
+    this._emitSoundRing(k.x, k.z, noiseRadius, k.golden ? 0xfbbf24 : 0x86efac, 'player');
 
     if (k.golden) {
       this.callbacks.onToast?.('SHAHI KHEERA! +350');
@@ -908,10 +965,9 @@ export class GameEngine {
   }
 
   _spawnDust(x, y, z, colorHex, count = 7) {
-    const geo = new THREE.SphereGeometry(0.11, 6, 6);
     for (let i = 0; i < count; i++) {
       const m = new THREE.Mesh(
-        geo,
+        this.particleGeo,
         new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.9 })
       );
       m.position.set(x, y, z);
@@ -931,7 +987,7 @@ export class GameEngine {
 
   _emitSoundRing(x, z, radius, colorHex, source = 'player') {
     const ring = new THREE.Mesh(
-      new THREE.RingGeometry(0.35, 0.52, 28),
+      this.soundRingGeo,
       new THREE.MeshBasicMaterial({
         color: colorHex,
         transparent: true,
@@ -946,6 +1002,7 @@ export class GameEngine {
     this.soundRings.push({ mesh: ring, maxR: radius, life: 0.55, maxLife: 0.55 });
 
     // Alert nearby guards & dogs!
+    let guardSpoke = false;
     this.guards.forEach((g) => {
       const d = Math.hypot(g.x - x, g.z - z);
       if (d <= radius + 1.2 && g.state !== 'chase') {
@@ -954,7 +1011,10 @@ export class GameEngine {
         g.targetZ = z;
         g.stateTimer = 4.2;
         g.suspicion = Math.max(g.suspicion, 0.45);
-        this.sound.playSuspicious();
+        if (!guardSpoke) {
+          guardSpoke = true;
+          this.sound.playSuspicious(g.name);
+        }
       }
     });
 
@@ -962,7 +1022,7 @@ export class GameEngine {
       const d = Math.hypot(dog.x - x, dog.z - z);
       if (d <= Math.max(radius + 1.5, source === 'pebble' ? dog.hearDist + 2 : dog.hearDist * 0.85)) {
         if (dog.state === 'sleep' || dog.state === 'return') {
-          this.sound.playBark();
+          this.sound.playBark('curious');
         }
         dog.state = 'investigate';
         dog.targetX = x;
@@ -1035,7 +1095,7 @@ export class GameEngine {
     p.knockVx = (dx / d) * 11.5;
     p.knockVz = (dz / d) * 11.5;
 
-    this.sound.playBonk();
+    this.sound.playBonk(sourceName);
     this._spawnDust(p.x, 0.9, p.z, 0xef4444, 14);
     this.callbacks.onScreenFlash?.('hit');
     this.callbacks.onToast?.(
@@ -1154,7 +1214,9 @@ export class GameEngine {
     p.x = clamp(p.x, -lv.width / 2 + 0.55, lv.width / 2 - 0.55);
     p.z = clamp(p.z, -lv.depth / 2 + 0.55, maxZ);
 
-    // Check hiding bushes
+    // Check hiding bushes (must be sneaking or standing still inside — running through reveals you!)
+    const mvNow = this._getMoveVector();
+    const isMoving = mvNow.len > 0.02 || p.dashTimer > 0;
     let inBush = false;
     for (const b of lv.bushes) {
       if (Math.hypot(p.x - b.x, p.z - b.z) < b.r * 0.92) {
@@ -1162,7 +1224,7 @@ export class GameEngine {
         break;
       }
     }
-    p.hidden = inBush && (p.sneaking || p.dashTimer <= 0);
+    p.hidden = inBush && (p.sneaking || !isMoving);
     if (p.hidden !== p.lastHidden) {
       p.lastHidden = p.hidden;
       p.model.setStealthTint(p.hidden);
@@ -1272,13 +1334,13 @@ export class GameEngine {
           if (g.state !== 'chase') {
             g.state = 'chase';
             p.wasDetected = true;
-            this.sound.playAlert();
+            this.sound.playAlert(g.name);
             this.camShake = Math.max(this.camShake, 0.18);
             this.callbacks.onToast?.(`OYE! ${g.name} spotted you!`);
           }
         } else if (g.state === 'patrol' && g.suspicion > 0.3) {
           g.state = 'investigate';
-          this.sound.playSuspicious();
+          this.sound.playSuspicious(g.name);
         }
       } else {
         g.suspicion = Math.max(0, g.suspicion - dt * (g.state === 'chase' ? 0.25 : 0.35));
@@ -1290,7 +1352,10 @@ export class GameEngine {
           }
         } else if (g.state === 'investigate') {
           g.stateTimer -= dt;
-          if (g.stateTimer <= 0) g.state = 'patrol';
+          if (g.stateTimer <= 0) {
+            g.state = 'patrol';
+            this.sound.sayChacha('giveUp', g.name === 'Tauji');
+          }
         }
       }
 
@@ -1340,12 +1405,29 @@ export class GameEngine {
         for (const box of this.colliders) {
           resolveCircleAABB(g, g.radius, box);
         }
-        // Gentle side-slide if blocked head-on by an obstacle during chase/investigate
+        // Persistent side-slide steering so guards smoothly round corners without jittering
+        g.slideTimer = Math.max(0, g.slideTimer - dt);
         const moved = Math.hypot(g.x - prevX, g.z - prevZ);
-        if (g.state !== 'patrol' && moved < moveSpeed * dt * 0.35) {
-          const perpSign = (g.x + g.z) >= 0 ? 1 : -1;
-          g.x += -tz * perpSign * moveSpeed * dt * 0.9;
-          g.z += tx * perpSign * moveSpeed * dt * 0.9;
+        if (g.state !== 'patrol' && moved < moveSpeed * dt * 0.45) {
+          if (g.slideTimer <= 0) {
+            // Try sliding perpendicular toward whichever side is farther from blockage
+            g.slideTimer = 0.55;
+            const probeX = g.x + -tz * 0.9;
+            const probeZ = g.z + tx * 0.9;
+            let hitPos = false;
+            for (const box of this.colliders) {
+              if (
+                Math.abs(probeX - box.x) < box.w / 2 + g.radius &&
+                Math.abs(probeZ - box.z) < box.d / 2 + g.radius
+              ) {
+                hitPos = true;
+                break;
+              }
+            }
+            g.slideSign = hitPos ? -1 : 1;
+          }
+          g.x += -tz * g.slideSign * moveSpeed * dt * 0.95;
+          g.z += tx * g.slideSign * moveSpeed * dt * 0.95;
           for (const box of this.colliders) {
             resolveCircleAABB(g, g.radius, box);
           }
@@ -1403,12 +1485,13 @@ export class GameEngine {
       }
     }
 
-    return anyChase;
+    return { anyChase, anySleeping };
   }
 
   _updateDogs(dt) {
     const p = this.player;
     let anyChase = false;
+    let anySleeping = false;
 
     for (const dog of this.dogs) {
       dog.barkTimer = Math.max(0, dog.barkTimer - dt);
@@ -1429,7 +1512,7 @@ export class GameEngine {
         if (dog.state !== 'chase') {
           dog.state = 'chase';
           p.wasDetected = true;
-          this.sound.playBark();
+          this.sound.playBark('wake');
           this.callbacks.onToast?.('BHAU BHAU! Sheru woke up!');
         }
       } else if (dog.state === 'chase') {
@@ -1449,6 +1532,7 @@ export class GameEngine {
       const m = dog.model;
       let moving = false;
       if (dog.state === 'sleep') {
+        anySleeping = true;
         m.bodyPivot.position.y = -0.14 + Math.sin(this.totalTime * 2.1) * 0.025;
         m.head.position.y = 0.4;
         m.ears.forEach((e, i) => (e.rotation.z = i === 0 ? 0.55 : -0.55));
@@ -1465,9 +1549,42 @@ export class GameEngine {
         if (dist > 0.45) {
           moving = true;
           const spd = dog.state === 'chase' ? dog.chaseSpeed : dog.speed;
-          dog.x += (dx / dist) * spd * dt;
-          dog.z += (dz / dist) * spd * dt;
-          dog.yaw += angleDiff(dog.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 11);
+          const ux = dx / dist;
+          const uz = dz / dist;
+          const prevX = dog.x;
+          const prevZ = dog.z;
+          dog.x += ux * spd * dt;
+          dog.z += uz * spd * dt;
+          for (const box of this.colliders) {
+            resolveCircleAABB(dog, dog.radius, box);
+          }
+          // Persistent side-slide steering so Sheru rounds wells, carts & walls cleanly
+          dog.slideTimer = Math.max(0, dog.slideTimer - dt);
+          const moved = Math.hypot(dog.x - prevX, dog.z - prevZ);
+          if (moved < spd * dt * 0.45) {
+            if (dog.slideTimer <= 0) {
+              dog.slideTimer = 0.5;
+              const probeX = dog.x + -uz * 0.85;
+              const probeZ = dog.z + ux * 0.85;
+              let hitPos = false;
+              for (const box of this.colliders) {
+                if (
+                  Math.abs(probeX - box.x) < box.w / 2 + dog.radius &&
+                  Math.abs(probeZ - box.z) < box.d / 2 + dog.radius
+                ) {
+                  hitPos = true;
+                  break;
+                }
+              }
+              dog.slideSign = hitPos ? -1 : 1;
+            }
+            dog.x += -uz * dog.slideSign * spd * dt * 0.95;
+            dog.z += ux * dog.slideSign * spd * dt * 0.95;
+            for (const box of this.colliders) {
+              resolveCircleAABB(dog, dog.radius, box);
+            }
+          }
+          dog.yaw += angleDiff(dog.yaw, Math.atan2(ux, uz)) * Math.min(1, dt * 11);
           dog.animPhase += dt * (dog.state === 'chase' ? 18 : 11);
         } else if (dog.state === 'return') {
           dog.state = 'sleep';
@@ -1479,7 +1596,7 @@ export class GameEngine {
           }
           if (dog.barkTimer <= 0) {
             dog.barkTimer = 1.8;
-            this.sound.playBark();
+            this.sound.playBark('chase');
           }
         }
 
@@ -1518,7 +1635,7 @@ export class GameEngine {
       }
     }
 
-    return anyChase;
+    return { anyChase, anySleeping };
   }
 
   _updateWorldFX(dt) {
@@ -1585,13 +1702,26 @@ export class GameEngine {
       const hitWall =
         Math.abs(pr.x) > this.level.width / 2 - 0.3 ||
         Math.abs(pr.z) > this.level.depth / 2 - 0.3;
-      if (pr.y <= 0.1 || hitWall) {
+      let hitObstacle = false;
+      if (pr.y < 1.85) {
+        for (const box of this.sightBlockers) {
+          if (
+            Math.abs(pr.x - box.x) < box.w / 2 + 0.14 &&
+            Math.abs(pr.z - box.z) < box.d / 2 + 0.14
+          ) {
+            hitObstacle = true;
+            break;
+          }
+        }
+      }
+      if (pr.y <= 0.1 || hitWall || hitObstacle) {
         const lx = clamp(pr.x, -this.level.width / 2 + 0.8, this.level.width / 2 - 0.8);
         const lz = clamp(pr.z, -this.level.depth / 2 + 0.8, this.level.depth / 2 - 0.8);
         this.sound.playPebbleLand();
         this._spawnDust(lx, 0.15, lz, 0xe5e7eb, 7);
         this._emitSoundRing(lx, lz, 9.5, 0x93c5fd, 'pebble');
         this.fxGroup.remove(pr.mesh);
+        pr.mesh.material.dispose();
         this.projectiles.splice(i, 1);
       }
     }
@@ -1606,6 +1736,7 @@ export class GameEngine {
       sr.mesh.material.opacity = (1 - t) * 0.65;
       if (sr.life <= 0) {
         this.fxGroup.remove(sr.mesh);
+        sr.mesh.material.dispose();
         this.soundRings.splice(i, 1);
       }
     }
@@ -1623,6 +1754,7 @@ export class GameEngine {
       pt.mesh.material.opacity = alpha;
       if (pt.life <= 0) {
         this.fxGroup.remove(pt.mesh);
+        pt.mesh.material.dispose();
         this.particles.splice(i, 1);
       }
     }
@@ -1708,8 +1840,8 @@ export class GameEngine {
       this.elapsed += rawDt;
       this._updatePlayer(rawDt);
       const guardChase = this._updateGuards(rawDt);
-      const dogChase = this._updateDogs(rawDt);
-      this.sound.updatePulse(rawDt, true, guardChase || dogChase);
+      const dogStatus = this._updateDogs(rawDt);
+      this.sound.updatePulse(rawDt, true, guardChase || dogStatus.anyChase, dogStatus.anySleeping);
       this._updateWorldFX(rawDt);
       this._updateCamera(rawDt);
       this._emitHud();

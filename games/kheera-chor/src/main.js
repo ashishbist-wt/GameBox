@@ -90,46 +90,92 @@ function setOverlay(mode) {
   loseOverlay.classList.toggle('hidden', mode !== 'lose');
   hud.classList.toggle('hidden', mode !== 'playing' && mode !== 'paused');
   if (mode === 'title') {
+    lastHud.hidden = null;
     screenFx.className = '';
     renderLevelSelector();
   }
 }
 
+const lastHud = {
+  heartsKey: '',
+  kheera: '',
+  golden: '',
+  score: '',
+  pebbles: '',
+  timeStr: '',
+  staminaPct: -1,
+  status: null,
+  hidden: null,
+};
+
 function updateHud(d) {
-  // Hearts
-  let heartsHtml = '';
-  for (let i = 0; i < d.maxHearts; i++) {
-    heartsHtml += `<span class="heart${i >= d.hearts ? ' lost' : ''}">♥</span>`;
-  }
-  hudHearts.innerHTML = heartsHtml;
-
-  hudKheera.textContent = `${d.stolen} / ${d.target}`;
-  hudGolden.textContent = String(d.goldenStolen);
-  hudScore.textContent = String(d.score);
-  hudPebbles.textContent = String(d.pebbles);
-  hudTime.textContent = formatTime(d.time);
-  hudStamina.style.width = `${Math.round(d.stamina * 100)}%`;
-
-  if (d.status) {
-    statusBanner.textContent =
-      d.status === 'GATE OPEN'
-        ? '🚪 GATE OPEN — RUN!'
-        : d.status === 'HIDDEN'
-          ? '🌿 HIDDEN'
-          : '👣 SNEAKING';
-    statusBanner.className = `status-banner show ${
-      d.status === 'GATE OPEN'
-        ? 'gate-state'
-        : d.status === 'HIDDEN'
-          ? 'hidden-state'
-          : 'sneak-state'
-    }`;
-  } else {
-    statusBanner.className = 'status-banner';
+  const heartsKey = `${d.hearts}/${d.maxHearts}`;
+  if (heartsKey !== lastHud.heartsKey) {
+    lastHud.heartsKey = heartsKey;
+    let heartsHtml = '';
+    for (let i = 0; i < d.maxHearts; i++) {
+      heartsHtml += `<span class="heart${i >= d.hearts ? ' lost' : ''}">♥</span>`;
+    }
+    hudHearts.innerHTML = heartsHtml;
   }
 
-  if (!screenFx.classList.contains('flash-hit')) {
-    screenFx.className = d.hidden ? 'hidden-tint' : '';
+  const kheeraStr = `${d.stolen} / ${d.target}`;
+  if (kheeraStr !== lastHud.kheera) {
+    lastHud.kheera = kheeraStr;
+    hudKheera.textContent = kheeraStr;
+  }
+  const goldenStr = String(d.goldenStolen);
+  if (goldenStr !== lastHud.golden) {
+    lastHud.golden = goldenStr;
+    hudGolden.textContent = goldenStr;
+  }
+  const scoreStr = String(d.score);
+  if (scoreStr !== lastHud.score) {
+    lastHud.score = scoreStr;
+    hudScore.textContent = scoreStr;
+  }
+  const pebblesStr = String(d.pebbles);
+  if (pebblesStr !== lastHud.pebbles) {
+    lastHud.pebbles = pebblesStr;
+    hudPebbles.textContent = pebblesStr;
+  }
+  const timeStr = formatTime(d.time);
+  if (timeStr !== lastHud.timeStr) {
+    lastHud.timeStr = timeStr;
+    hudTime.textContent = timeStr;
+  }
+  const staminaPct = Math.round(d.stamina * 100);
+  if (staminaPct !== lastHud.staminaPct) {
+    lastHud.staminaPct = staminaPct;
+    hudStamina.style.width = `${staminaPct}%`;
+  }
+
+  if (d.status !== lastHud.status) {
+    lastHud.status = d.status;
+    if (d.status) {
+      statusBanner.textContent =
+        d.status === 'GATE OPEN'
+          ? '🚪 GATE OPEN — RUN!'
+          : d.status === 'HIDDEN'
+            ? '🌿 HIDDEN'
+            : '👣 SNEAKING';
+      statusBanner.className = `status-banner show ${
+        d.status === 'GATE OPEN'
+          ? 'gate-state'
+          : d.status === 'HIDDEN'
+            ? 'hidden-state'
+            : 'sneak-state'
+      }`;
+    } else {
+      statusBanner.className = 'status-banner';
+    }
+  }
+
+  if (d.hidden !== lastHud.hidden) {
+    lastHud.hidden = d.hidden;
+    if (!screenFx.classList.contains('flash-hit')) {
+      screenFx.className = d.hidden ? 'hidden-tint' : '';
+    }
   }
 }
 
@@ -145,7 +191,7 @@ const engine = new GameEngine(canvas, worldLabels, {
       screenFx.className = 'flash-hit';
       setTimeout(() => {
         if (screenFx.classList.contains('flash-hit')) {
-          screenFx.className = '';
+          screenFx.className = lastHud.hidden ? 'hidden-tint' : '';
         }
       }, 280);
     }
