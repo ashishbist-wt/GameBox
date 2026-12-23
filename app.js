@@ -216,13 +216,61 @@ const ART = {
   `,
   tablaPulse: `
     <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
-      <rect width="400" height="250" fill="#0b1020"/>
-      <circle cx="145" cy="138" r="56" fill="none" stroke="#f43f5e" stroke-width="4" opacity="0.45"/>
-      <circle cx="145" cy="138" r="46" fill="#d6b48a" stroke="#78350f" stroke-width="6"/>
-      <circle cx="145" cy="138" r="20" fill="#18181b"/>
-      <circle cx="262" cy="144" r="44" fill="none" stroke="#22d3ee" stroke-width="4" opacity="0.5"/>
-      <circle cx="262" cy="144" r="36" fill="#e7d0ab" stroke="#92400e" stroke-width="5"/>
-      <circle cx="262" cy="144" r="15" fill="#18181b"/>
+      <defs>
+        <linearGradient id="tp-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#13163b"/>
+          <stop offset="56%" stop-color="#6b2152"/>
+          <stop offset="100%" stop-color="#f59e0b"/>
+        </linearGradient>
+        <radialGradient id="tp-sun" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fef08a" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#tp-sky)"/>
+      <!-- Stars & sunset glow -->
+      <circle cx="62" cy="34" r="1.4" fill="#fef9c3" opacity="0.8"/>
+      <circle cx="118" cy="22" r="1.2" fill="#fef9c3" opacity="0.7"/>
+      <circle cx="290" cy="28" r="1.5" fill="#fef9c3" opacity="0.85"/>
+      <circle cx="348" cy="44" r="1.2" fill="#fef9c3" opacity="0.7"/>
+      <circle cx="200" cy="108" r="68" fill="url(#tp-sun)"/>
+      <circle cx="200" cy="108" r="24" fill="#fef3c7" opacity="0.9"/>
+      <!-- Rooftop dome skyline -->
+      <path d="M0 144 L44 144 L44 126 L94 126 L94 138 L142 138 A22 22 0 0 1 186 138 L224 138 L224 124 L276 124 L276 140 L330 140 L330 128 L400 128 L400 250 L0 250Z" fill="#231229"/>
+      <!-- Fairy string lights -->
+      <path d="M0 24 Q200 68 400 24" stroke="#180d1e" stroke-width="2" fill="none"/>
+      <circle cx="68" cy="38" r="4" fill="#fde68a"/>
+      <circle cx="134" cy="47" r="4" fill="#fb923c"/>
+      <circle cx="200" cy="50" r="4.5" fill="#fef08a"/>
+      <circle cx="266" cy="47" r="4" fill="#fb923c"/>
+      <circle cx="332" cy="38" r="4" fill="#fde68a"/>
+      <!-- Terrace carpet -->
+      <path d="M36 148 L364 148 L400 250 L0 250Z" fill="#471323"/>
+      <path d="M54 154 L346 154 L384 246 L16 246Z" fill="none" stroke="#d97706" stroke-width="1.5" opacity="0.45"/>
+      <!-- Approach arcs -->
+      <path d="M168 108 Q128 134 114 176" stroke="#fb7185" stroke-width="2.2" fill="none" opacity="0.72"/>
+      <path d="M188 108 Q166 136 152 178" stroke="#c084fc" stroke-width="2.2" fill="none" opacity="0.72"/>
+      <path d="M212 108 Q234 136 254 180" stroke="#22d3ee" stroke-width="2.2" fill="none" opacity="0.72"/>
+      <path d="M232 108 Q272 134 294 176" stroke="#fbbf24" stroke-width="2.2" fill="none" opacity="0.72"/>
+      <!-- Golden chord arc + incoming glowing beat orbs -->
+      <path d="M132 138 Q200 118 272 138" stroke="#fde047" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+      <circle cx="132" cy="138" r="9" fill="#fb7185" stroke="#fffbeb" stroke-width="2"/>
+      <circle cx="272" cy="138" r="9" fill="#fbbf24" stroke="#fffbeb" stroke-width="2"/>
+      <!-- Bayan (clay/brass bass) -->
+      <ellipse cx="144" cy="190" rx="56" ry="44" fill="#7f1d1d" opacity="0.8"/>
+      <ellipse cx="144" cy="184" rx="52" ry="40" fill="#c26b36" stroke="#fde68a" stroke-width="4.5"/>
+      <ellipse cx="144" cy="184" rx="44" ry="34" fill="#f3dfc0"/>
+      <ellipse cx="151" cy="185" rx="19" ry="15" fill="#18181b" stroke="#c084fc" stroke-width="2.5"/>
+      <circle cx="109" cy="176" r="10" fill="rgba(251,113,133,0.28)" stroke="#fb7185" stroke-width="2.4"/>
+      <!-- Dayan (wood/brass treble) -->
+      <ellipse cx="262" cy="192" rx="48" ry="38" fill="#4c1d95" opacity="0.78"/>
+      <ellipse cx="262" cy="186" rx="45" ry="35" fill="#a16207" stroke="#fef08a" stroke-width="4.5"/>
+      <ellipse cx="262" cy="186" rx="38" ry="29" fill="#f6e6ca"/>
+      <ellipse cx="262" cy="186" rx="16" ry="12.5" fill="#18181b" stroke="#22d3ee" stroke-width="2.5"/>
+      <circle cx="294" cy="178" r="9.5" fill="rgba(251,191,36,0.3)" stroke="#fbbf24" stroke-width="2.4"/>
+      <!-- Floating glowing ripples -->
+      <ellipse cx="144" cy="184" rx="64" ry="49" fill="none" stroke="#fb7185" stroke-width="2" opacity="0.45"/>
+      <ellipse cx="262" cy="186" rx="56" ry="43" fill="none" stroke="#22d3ee" stroke-width="2" opacity="0.48"/>
     </svg>
   `,
   jugaadTower: `
@@ -255,7 +303,7 @@ const GAMES = [
     dots: ['#f87171', '#4ade80', '#fb923c', '#f1f5f9', '#c084fc', '#fb7185', '#fbbf24'],
     dotsLabel: '7 Sabjis · +80 to +400 pts',
     playable: true,
-    launchUrl: 'https://kheera-chor.vercel.app',
+    launchUrl: 'games/kheera-chor/',
     art: ART.kheeraChor,
   },
   {
@@ -269,7 +317,7 @@ const GAMES = [
     dots: ['#38bdf8', '#fbbf24', '#f97316', '#ec4899', '#f43f5e'],
     dotsLabel: '3 Zones · Turbo · Close Calls',
     playable: true,
-    launchUrl: 'https://chappal-drift.vercel.app',
+    launchUrl: 'games/chappal-drift/',
     art: ART.chappalDrift,
   },
   {
@@ -283,7 +331,7 @@ const GAMES = [
     dots: ['#d97706', '#16a34a', '#dc2626', '#eab308', '#c2410c'],
     dotsLabel: '4 Stations · Froth · Kulhad',
     playable: true,
-    launchUrl: 'https://chai-wala-rush.vercel.app',
+    launchUrl: 'games/chai-wala-rush/',
     art: ART.chaiWala,
   },
   {
@@ -335,10 +383,13 @@ const GAMES = [
     title: 'Tabla Pulse',
     subtitle: 'Rooftop Rhythm Jam',
     genre: 'Rhythm',
-    mode: 'Single-player · 2D',
+    mode: 'Single-player · 2D TS',
     description:
       'Tap glowing beats across brass rims and clay drums as tempos climb from chill dusk grooves to lightning finales.',
-    playable: false,
+    dots: ['#fb7185', '#c084fc', '#22d3ee', '#fbbf24', '#38bdf8'],
+    dotsLabel: '4 Talas · 82→196 BPM · Web Audio',
+    playable: true,
+    launchUrl: 'games/tabla-pulse/',
     art: ART.tablaPulse,
   },
   {
@@ -360,6 +411,60 @@ let activeGenre = 'All';
 let playableOnly = false;
 let searchTerm = '';
 
+const FEATURED = [
+  {
+    gameId: 'tabla-pulse',
+    tabLabel: 'Tabla Pulse',
+    tabBadge: 'NEW',
+    themeClass: 'theme-tabla',
+    eyebrow: 'FEATURED · NEW RELEASE',
+    titleHtml: 'Tap the brass.<br /><span>Ride the lightning.</span>',
+    descHtml:
+      'Lock into <strong>Tabla Pulse</strong> — a rooftop rhythm jam with synthesized Web Audio Bayan &amp; Dayan drums. Climb from chill dusk Dadra (82 BPM) to a storm-lit lightning finale (196 BPM).',
+    meta: ['2D Rhythm TS', 'Web Audio Tabla', '4 Escalating Talas', '2× Sam Pulse Fever', 'Keyboard & Touch'],
+    pills: [
+      { color: '#fb7185', label: 'D · Bayan Rim', value: 'GHE' },
+      { color: '#c084fc', label: 'F · Clay Bass', value: 'KA' },
+      { color: '#22d3ee', label: 'J · Syahi Ring', value: 'TIN' },
+      { color: '#fbbf24', label: 'K · Brass Rim', value: 'NA', gold: true },
+      { color: '#38bdf8', label: 'Lightning Finale', value: '196 BPM', gold: true },
+    ],
+    ctaLabel: 'Play Tabla Pulse',
+  },
+  {
+    gameId: 'kheera-chor',
+    tabLabel: 'Sabji Chor',
+    tabBadge: 'CLASSIC',
+    themeClass: '',
+    eyebrow: 'FEATURED · LIVE NOW',
+    titleHtml: 'Swipe the sabzi.<br /><span>Dodge the chappal.</span>',
+    descHtml:
+      'Jump straight into <strong>Sabji Chor</strong> — a 3D stealth-comedy heist across three lantern-lit Indian farmsteads. Swipe kheera, gajar, muli, baingan, spicy mirchi, and golden Shahi Kheeras while outsmarting Chacha and Sheru.',
+    meta: ['3D WebGL', '7 Sabji Types', '3 Nights', 'Comic Voices & Bubbles', 'Keyboard & Touch'],
+    pills: [
+      { color: '#f87171', label: 'Tamatar', value: '+80' },
+      { color: '#4ade80', label: 'Kheera', value: '+100' },
+      { color: '#fb923c', label: 'Gajar', value: '+140' },
+      { color: '#f1f5f9', label: 'Muli', value: '+160' },
+      { color: '#c084fc', label: 'Baingan', value: '+200' },
+      { color: '#fb7185', label: 'Mirchi', value: '+250' },
+      { color: '#fbbf24', label: 'Shahi Kheera', value: '+400', gold: true },
+    ],
+    ctaLabel: 'Play Sabji Chor',
+  },
+];
+
+let activeFeaturedId = 'tabla-pulse';
+
+const heroCard = document.getElementById('hero-card');
+const heroEyebrow = document.getElementById('hero-eyebrow');
+const heroTitle = document.getElementById('hero-title');
+const heroDesc = document.getElementById('hero-desc');
+const heroMeta = document.getElementById('hero-meta');
+const heroShowcase = document.getElementById('hero-showcase');
+const heroPlayLabel = document.getElementById('hero-play-label');
+const heroTabLink = document.getElementById('hero-tab-link');
+const featuredSwitcher = document.getElementById('featured-switcher');
 const heroArt = document.getElementById('hero-art');
 const filterPills = document.getElementById('filter-pills');
 const gamesGrid = document.getElementById('games-grid');
@@ -377,7 +482,48 @@ const closePlayerBtn = document.getElementById('close-player-btn');
 const fullscreenPlayerBtn = document.getElementById('fullscreen-player-btn');
 const playerFrameWrap = document.getElementById('player-frame-wrap');
 
-heroArt.innerHTML = ART.kheeraChor;
+function getActiveFeaturedGame() {
+  return GAMES.find((g) => g.id === activeFeaturedId) || GAMES[0];
+}
+
+function renderFeatured() {
+  const item = FEATURED.find((f) => f.gameId === activeFeaturedId) || FEATURED[0];
+  const game = GAMES.find((g) => g.id === item.gameId);
+  if (!game) return;
+
+  featuredSwitcher.innerHTML = '';
+  FEATURED.forEach((f) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.role = 'tab';
+    const isActive = f.gameId === item.gameId;
+    btn.ariaSelected = isActive ? 'true' : 'false';
+    btn.className = `featured-tab${isActive ? ' active' : ''}${f.themeClass ? ` ${f.themeClass}` : ''}`;
+    btn.innerHTML = `<span>${f.tabLabel}</span><span class="tab-badge">${f.tabBadge}</span>`;
+    btn.addEventListener('click', () => {
+      activeFeaturedId = f.gameId;
+      renderFeatured();
+    });
+    featuredSwitcher.appendChild(btn);
+  });
+
+  heroCard.className = `hero-card${item.themeClass ? ` ${item.themeClass}` : ''}`;
+  heroEyebrow.innerHTML = `<span class="live-dot"></span><span>${item.eyebrow}</span>`;
+  heroTitle.innerHTML = item.titleHtml;
+  heroDesc.innerHTML = item.descHtml;
+  heroMeta.innerHTML = item.meta.map((m) => `<span class="meta-chip">${m}</span>`).join('');
+  heroShowcase.innerHTML = item.pills
+    .map(
+      (p) =>
+        `<span class="veggie-pill${p.gold ? ' gold' : ''}"><i style="background:${p.color}"></i>${p.label} <b>${p.value}</b></span>`,
+    )
+    .join('');
+  heroPlayLabel.textContent = item.ctaLabel;
+  heroTabLink.href = game.launchUrl;
+  heroArt.innerHTML = game.art;
+}
+
+renderFeatured();
 
 function openPlayer(game) {
   if (!game || !game.playable) return;
@@ -399,7 +545,7 @@ function closePlayer() {
 }
 
 document.getElementById('hero-play-btn').addEventListener('click', () => {
-  openPlayer(GAMES[0]);
+  openPlayer(getActiveFeaturedGame());
 });
 
 closePlayerBtn.addEventListener('click', closePlayer);

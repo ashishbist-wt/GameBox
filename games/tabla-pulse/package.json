@@ -1,0 +1,16 @@
+{
+  "name": "tabla-pulse",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Tabla Pulse — tap glowing beats across brass rims and clay drums as tempos climb from chill dusk grooves to lightning finales.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}

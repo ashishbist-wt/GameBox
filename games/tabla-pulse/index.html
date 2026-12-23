@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Tabla Pulse — तबला पल्स</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html, body { background: #120d21; color: #fff7ed; margin: 0; overflow: hidden; }
+      .hidden { display: none !important; }
+    </style>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Slim Top Gameplay HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-left">
+          <div class="pill score-pill">
+            <span class="label">SCORE</span>
+            <strong id="hud-score">0</strong>
+            <span class="mult" id="hud-mult">×1</span>
+          </div>
+          <div class="pill combo-pill hidden" id="hud-combo">0 STREAK</div>
+          <div class="pill flow-pill" title="Groove Flow">
+            <span class="label">FLOW</span>
+            <div class="flow-track"><div class="flow-fill" id="hud-flow-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="pill stage-pill">
+            <span class="label" id="hud-stage-label">DUSK</span>
+            <strong id="hud-progress">0%</strong>
+          </div>
+          <button class="fever-btn hidden" id="btn-fever" type="button">SPACE · 2×</button>
+          <button class="icon-btn" id="btn-mute" title="Mute (M)" aria-label="Toggle Sound">🔊</button>
+          <button class="icon-btn" id="btn-pause" title="Pause (Esc / P)" aria-label="Pause">⏸</button>
+        </div>
+      </div>
+
+      <!-- Thin Progress Strip -->
+      <div id="progress-strip" class="hidden">
+        <div id="progress-fill"></div>
+      </div>
+
+      <!-- Title Overlay (keeps live drums clickable underneath!) -->
+      <div id="title-overlay" class="title-overlay">
+        <div class="title-card">
+          <div class="badge">तबला पल्स · ROOFTOP RHYTHM JAM</div>
+          <h1 class="title">TABLA <span>PULSE</span></h1>
+          <p class="tagline">
+            Tap glowing beats across brass rims &amp; clay drums as tempos climb from chill dusk grooves to lightning finales.
+          </p>
+
+          <div class="stage-picker" id="stage-picker" role="tablist" aria-label="Select groove"></div>
+
+          <div class="title-actions">
+            <button class="cta-btn" id="btn-play" type="button">START JAM →</button>
+            <div class="best-badge">
+              <span>BEST</span>
+              <strong id="title-best">0</strong>
+            </div>
+          </div>
+
+          <div class="key-hint">
+            <span><b>D</b> Bayan Rim</span>
+            <span><b>F</b> Clay Bass</span>
+            <span><b>J</b> Syahi Ring</span>
+            <span><b>K</b> Brass Rim</span>
+            <span><b>Space</b> 2× Pulse</span>
+          </div>
+          <div class="tap-tip">Tap the drums below to jam right now ♫</div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="card small">
+          <div class="badge">ज़रा रुको</div>
+          <h2>PAUSED</h2>
+          <div class="actions">
+            <button class="cta-btn" id="btn-resume" type="button">RESUME</button>
+            <button class="sec-btn" id="btn-restart-pause" type="button">RESTART</button>
+            <button class="sec-btn" id="btn-menu-pause" type="button">MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage Clear Overlay -->
+      <div id="clear-overlay" class="overlay hidden">
+        <div class="card small success">
+          <div class="badge success">वाह! STAGE CLEARED</div>
+          <h2 id="clear-title">DUSK GROOVE DONE!</h2>
+          <div class="rank-pill" id="clear-rank">S</div>
+          <p class="sub" id="clear-sub">Next tempo is turning up the heat!</p>
+          <div class="stats-grid" id="clear-stats"></div>
+          <div class="actions">
+            <button class="cta-btn" id="btn-next-stage" type="button">NEXT GROOVE →</button>
+            <button class="sec-btn" id="btn-retry-clear" type="button">REPLAY</button>
+            <button class="sec-btn" id="btn-menu-clear" type="button">MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory Overlay -->
+      <div id="victory-overlay" class="overlay hidden">
+        <div class="card small success">
+          <div class="badge success">उस्ताद! FINALE CONQUERED</div>
+          <h2>LIGHTNING MASTER!</h2>
+          <div class="rank-pill" id="victory-rank">S+</div>
+          <p class="sub">From chill dusk Dadra all the way to the storm finale!</p>
+          <div class="stats-grid" id="victory-stats"></div>
+          <div class="actions">
+            <button class="cta-btn" id="btn-play-again" type="button">PLAY FULL JOURNEY →</button>
+            <button class="sec-btn" id="btn-menu-victory" type="button">MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="gameover-overlay" class="overlay hidden">
+        <div class="card small danger">
+          <div class="badge danger">ताल टूट गई!</div>
+          <h2>GROOVE BROKEN</h2>
+          <p class="sub" id="go-sub">Keep hitting the rims to stay in the pocket.</p>
+          <div class="stats-grid" id="go-stats"></div>
+          <div class="actions">
+            <button class="cta-btn" id="btn-retry" type="button">TRY AGAIN →</button>
+            <button class="sec-btn" id="btn-menu-go" type="button">MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

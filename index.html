@@ -49,7 +49,7 @@
         <nav class="nav-links" aria-label="Primary">
           <a href="#featured">Featured</a>
           <a href="#catalog">All Games</a>
-          <span class="nav-stat"><span class="live-dot"></span>3 Playable · 6 Coming Soon</span>
+          <span class="nav-stat"><span class="live-dot"></span>4 Playable · 5 Coming Soon</span>
         </nav>
       </div>
     </header>
@@ -57,29 +57,31 @@
     <main id="top">
       <!-- Featured Hero Showcase -->
       <section id="featured" class="hero container">
-        <div class="hero-card">
+        <div class="featured-switcher" id="featured-switcher" role="tablist" aria-label="Featured games"></div>
+
+        <div class="hero-card" id="hero-card">
           <div class="hero-copy">
-            <div class="eyebrow">
+            <div class="eyebrow" id="hero-eyebrow">
               <span class="live-dot"></span>
               <span>FEATURED · LIVE NOW</span>
             </div>
-            <h1>
+            <h1 id="hero-title">
               Swipe the sabzi.<br />
               <span>Dodge the chappal.</span>
             </h1>
-            <p class="hero-desc">
+            <p class="hero-desc" id="hero-desc">
               Jump straight into <strong>Sabji Chor</strong> — a 3D stealth-comedy heist across
               three lantern-lit Indian farmsteads. Swipe kheera, gajar, muli, baingan, spicy mirchi,
               and golden Shahi Kheeras while outsmarting Chacha and Sheru.
             </p>
-            <div class="hero-meta">
+            <div class="hero-meta" id="hero-meta">
               <span class="meta-chip">3D WebGL</span>
               <span class="meta-chip">7 Sabji Types</span>
               <span class="meta-chip">3 Nights</span>
               <span class="meta-chip">Comic Voices &amp; Bubbles</span>
               <span class="meta-chip">Keyboard &amp; Touch</span>
             </div>
-            <div class="sabji-showcase" aria-label="Collectible sabji point values">
+            <div class="sabji-showcase" id="hero-showcase" aria-label="Featured highlights">
               <span class="veggie-pill"><i style="background:#f87171"></i>Tamatar <b>+80</b></span>
               <span class="veggie-pill"><i style="background:#4ade80"></i>Kheera <b>+100</b></span>
               <span class="veggie-pill"><i style="background:#fb923c"></i>Gajar <b>+140</b></span>
@@ -93,9 +95,9 @@
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
                   <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z" />
                 </svg>
-                Play Sabji Chor
+                <span id="hero-play-label">Play Sabji Chor</span>
               </button>
-              <a class="btn-secondary" href="https://kheera-chor.vercel.app" target="_blank" rel="noopener">
+              <a class="btn-secondary" id="hero-tab-link" href="games/kheera-chor/" target="_blank" rel="noopener">
                 Open Full Tab ↗
               </a>
             </div>
@@ -106,19 +108,19 @@
 
         <div class="dashboard-stats" aria-label="Arcade overview">
           <div class="dash-stat">
-            <strong>3</strong>
+            <strong>4</strong>
             <span>Playable Live</span>
+          </div>
+          <div class="dash-stat">
+            <strong>4</strong>
+            <span>Rhythm Talas</span>
           </div>
           <div class="dash-stat">
             <strong>7</strong>
             <span>Sabji Varieties</span>
           </div>
           <div class="dash-stat">
-            <strong>3</strong>
-            <span>Monsoon Zones</span>
-          </div>
-          <div class="dash-stat">
-            <strong>6</strong>
+            <strong>5</strong>
             <span>Upcoming Games</span>
           </div>
         </div>
@@ -188,7 +190,7 @@
         </div>
         <div class="player-bar-right">
           <button class="bar-btn" id="fullscreen-player-btn" title="Fullscreen">⛶ Fullscreen</button>
-          <a class="bar-btn" id="newtab-player-link" href="https://kheera-chor.vercel.app" target="_blank" rel="noopener">
+          <a class="bar-btn" id="newtab-player-link" href="games/kheera-chor/" target="_blank" rel="noopener">
             Open Tab ↗
           </a>
         </div>

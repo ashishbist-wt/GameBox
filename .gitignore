@@ -13,3 +13,5 @@ build/
 *.log
 .vscode/
 .idea/
+.vercel
+.env*

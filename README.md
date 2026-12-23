@@ -2,11 +2,13 @@
 
 A browser games hub featuring one main arcade webpage at the repository root and each game in its own self-contained folder under `games/`.
 
-## Live Deployments
-- **Game Hub Webpage (KhelBox):** https://khelbox-taupe.vercel.app
-- **Sabji Chor (3D Stealth Game):** https://kheera-chor.vercel.app
-- **Chappal Drift (3D Arcade Racer):** https://chappal-drift.vercel.app
-- **Chai Wala Rush (2D Train Kitchen):** https://chai-wala-rush.vercel.app
+## Live Deployment
+One Vercel project serves the hub and every game: https://khelbox-taupe.vercel.app
+
+- **Sabji Chor (3D Stealth Game):** `/games/kheera-chor/`
+- **Chappal Drift (3D Arcade Racer):** `/games/chappal-drift/`
+- **Chai Wala Rush (2D Train Kitchen):** `/games/chai-wala-rush/`
+- **Tabla Pulse (2D Rhythm Jam):** `/games/tabla-pulse/`
 
 ## Repository Structure
 ```text
@@ -32,6 +34,12 @@ GameBox/
         ├── tsconfig.json
         ├── vite.config.ts
         └── src/
+    └── tabla-pulse/        # Tabla Pulse 2D rooftop rhythm jam (TypeScript + Canvas + Vite)
+        ├── index.html
+        ├── package.json
+        ├── tsconfig.json
+        ├── vite.config.ts
+        └── src/
 ```
 
 ## Games
@@ -44,16 +52,17 @@ GameBox/
 | Bhel Builder | — | Coming Soon |
 | Gully Cricket '99 | — | Coming Soon |
 | Kite Duelist | — | Coming Soon |
-| Tabla Pulse | — | Coming Soon |
+| **Tabla Pulse** (2D Rooftop Rhythm Jam) | `games/tabla-pulse/` | Live |
 | Jugaad Tower | — | Coming Soon |
 
 ## Local Development
 
-### Run the Game Hub Page
+### Run the whole site
 ```bash
-python3 -m http.server 4173 --bind 127.0.0.1
+npm run build     # hub + all games into dist/
+npm run preview   # http://127.0.0.1:4173/
 ```
-Open `http://127.0.0.1:4173/`.
+Game links work only from the built site. To work on one game, run its own dev server.
 
 ### Run Kheera Chor
 ```bash
@@ -62,11 +71,10 @@ npm install
 npm run dev
 ```
 
-## Vercel Setup (Two Projects from One Repo)
-1. **Hub Webpage (`khelbox`):** Set Root Directory to `.` (static site, no build step).
-2. **Each Game (`kheera-chor`, etc.):** Set Root Directory to `games/<game-name>` (auto-detects Vite/framework).
+## Vercel Setup
+One project (`khelbox`) with Root Directory `.`. `vercel.json` runs `npm run build` and serves `dist/`.
 
 ## Adding a New Game
-1. Create a folder at `games/<new-game>/` with its own code and config.
-2. Deploy that folder as its own Vercel project.
-3. Update its entry in `app.js` with `playable: true` and its live `launchUrl`.
+1. Create a folder at `games/<new-game>/` with its own `package.json`, lockfile and Vite config using `base: './'`.
+2. Add its entry in `app.js` with `playable: true` and `launchUrl: 'games/<new-game>/'`.
+3. Deploy the `khelbox` project. `build.mjs` picks up the new folder automatically.
