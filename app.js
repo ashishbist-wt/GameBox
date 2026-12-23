@@ -25,13 +25,27 @@ const ART = {
       <circle cx="88" cy="192" r="24" fill="#3f8f3b"/>
       <circle cx="58" cy="170" r="5" fill="#ffd60a"/>
       <circle cx="78" cy="174" r="4" fill="#ffd60a"/>
-      <!-- Giant glowing Shahi Kheera -->
+      <!-- Giant glowing Shahi Kheera + colorful Sabji harvest! -->
       <g transform="translate(154,178) rotate(-22)">
         <ellipse cx="0" cy="0" rx="44" ry="15" fill="#fbbf24" stroke="#92400e" stroke-width="3"/>
         <ellipse cx="-8" cy="-4" rx="22" ry="4" fill="#fef08a" opacity="0.7"/>
         <circle cx="14" cy="4" r="2.2" fill="#b45309"/>
         <circle cx="-12" cy="5" r="2.2" fill="#b45309"/>
       </g>
+      <!-- Carrot (Gajar) -->
+      <g transform="translate(212,196) rotate(-18)">
+        <polygon points="-24,0 20,-8 20,8" fill="#f97316"/>
+        <path d="M20 -4 L30 -10 M20 0 L32 0 M20 4 L30 9" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+      <!-- Radish (Muli) -->
+      <g transform="translate(92,212) rotate(14)">
+        <polygon points="-20,0 16,-7 16,7" fill="#f8fafc"/>
+        <path d="M16 -3 L25 -8 M16 2 L27 3" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+      <!-- Eggplant (Baingan) + Tomato + Chili -->
+      <ellipse cx="242" cy="212" rx="14" ry="10" transform="rotate(-15 242 212)" fill="#6b21a8"/>
+      <circle cx="196" cy="216" r="10" fill="#e63946"/>
+      <path d="M136 212 Q150 228 166 216" stroke="#e11d48" stroke-width="5.5" fill="none" stroke-linecap="round"/>
       <!-- Sneaky Kheera Chor silhouette -->
       <g transform="translate(120,136)">
         <ellipse cx="0" cy="60" rx="18" ry="6" fill="#1e140c" opacity="0.35"/>
@@ -202,12 +216,12 @@ const ART = {
 const GAMES = [
   {
     id: 'kheera-chor',
-    title: 'Kheera Chor',
+    title: 'Sabji Chor',
     subtitle: '3D Stealth Comedy',
     genre: 'Stealth',
     mode: 'Single-player · 3D',
     description:
-      "Sneak past Chacha's swinging lantern and Sheru the napping dog across 3 Indian farmsteads to swipe golden Shahi Kheeras.",
+      "Swipe kheera, gajar, muli, baingan, spicy mirchi & golden Shahi Kheeras across 3 Indian farmsteads while dodging Chacha and Sheru.",
     playable: true,
     launchUrl: 'https://kheera-chor.vercel.app',
     art: ART.kheeraChor,

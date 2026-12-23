@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Kheera Chor — खीरा चोर</title>
+    <title>Sabji Chor — सब्ज़ी चोर</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -27,7 +27,7 @@
           <div class="hud-left">
             <div class="pill hearts-pill" id="hud-hearts" aria-label="Lives"></div>
             <div class="pill kheera-pill">
-              <span class="kheera-icon" aria-hidden="true">🥒</span>
+              <span class="kheera-icon" aria-hidden="true">🧺</span>
               <span id="hud-kheera">0 / 5</span>
             </div>
             <div class="pill golden-pill" id="hud-golden-wrap">
@@ -88,9 +88,11 @@
       <!-- Title Overlay -->
       <div id="title-overlay" class="overlay">
         <div class="title-card">
-          <div class="hindi-badge">खीरा चोर</div>
-          <h1 class="game-title">KHEERA<br /><span>CHOR</span></h1>
-          <p class="tagline">Steal the crunch. Dodge the chappal.</p>
+          <div class="hindi-badge">सब्ज़ी चोर</div>
+          <h1 class="game-title">SABJI<br /><span>CHOR</span></h1>
+          <p class="tagline">Swipe the sabzi. Dodge the chappal.</p>
+
+          <div class="sabji-strip" id="sabji-strip" aria-label="Sabji point values"></div>
 
           <div class="level-selector" id="level-selector"></div>
 
@@ -130,6 +132,7 @@
           <h2 id="win-title">ESCAPED!</h2>
           <div class="stars-row" id="win-stars"></div>
           <div class="stats-grid" id="win-stats"></div>
+          <div class="haul-row" id="win-haul"></div>
           <div class="modal-actions">
             <button class="cta-btn" id="btn-next">NEXT NIGHT →</button>
             <button class="sec-btn" id="btn-replay-win">REPLAY</button>

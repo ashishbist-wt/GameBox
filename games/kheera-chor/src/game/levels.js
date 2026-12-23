@@ -1,14 +1,89 @@
-// Three handcrafted Indian farmstead levels with escalating stealth-comedy challenge
+// Sabji registry + 3 handcrafted Indian farmstead levels for SABJI CHOR
+
+export const SABJI_TYPES = {
+  kheera: {
+    id: 'kheera',
+    name: 'Kheera',
+    hindi: 'खीरा',
+    points: 100,
+    color: '#4ade80',
+    dust: 0x74c69d,
+    sackColor: 0x4b9e3e,
+    toast: 'Kheera!',
+  },
+  tamatar: {
+    id: 'tamatar',
+    name: 'Tamatar',
+    hindi: 'टमाटर',
+    points: 80,
+    color: '#f87171',
+    dust: 0xef4444,
+    sackColor: 0xdc2626,
+    toast: 'Juicy Tamatar!',
+  },
+  gajar: {
+    id: 'gajar',
+    name: 'Gajar',
+    hindi: 'गाजर',
+    points: 140,
+    color: '#fb923c',
+    dust: 0xf97316,
+    sackColor: 0xf97316,
+    toast: 'Crunchy Gajar!',
+  },
+  muli: {
+    id: 'muli',
+    name: 'Muli',
+    hindi: 'मूली',
+    points: 160,
+    color: '#f1f5f9',
+    dust: 0xe2e8f0,
+    sackColor: 0xf8fafc,
+    toast: 'Fresh Muli!',
+  },
+  baingan: {
+    id: 'baingan',
+    name: 'Baingan',
+    hindi: 'बैंगन',
+    points: 200,
+    color: '#c084fc',
+    dust: 0x9333ea,
+    sackColor: 0x6b21a8,
+    toast: 'Big Baingan!',
+  },
+  mirchi: {
+    id: 'mirchi',
+    name: 'Mirchi',
+    hindi: 'मिर्च',
+    points: 250,
+    color: '#fb7185',
+    dust: 0xe11d48,
+    sackColor: 0xe11d48,
+    speedBoost: 4.0,
+    toast: 'TIKHI MIRCHI! Speed Boost!',
+  },
+  golden: {
+    id: 'golden',
+    name: 'Shahi Kheera',
+    hindi: 'शाही खीरा',
+    points: 400,
+    color: '#fbbf24',
+    dust: 0xfbbf24,
+    sackColor: 0xfbbf24,
+    golden: true,
+    toast: 'SHAHI KHEERA! Jackpot!',
+  },
+};
 
 export const LEVELS = [
   {
     id: 1,
     name: 'Sham ka Khet',
-    subtitle: 'Dusk Cucumber Patch',
+    subtitle: 'Dusk Sabzi Patch',
     theme: 'dusk',
     width: 30,
     depth: 26,
-    targetKheeras: 5,
+    targetSabjis: 5,
     startPebbles: 3,
     parTime: 48,
     spawn: { x: 0, z: 10.6 },
@@ -25,14 +100,12 @@ export const LEVELS = [
     hemiGround: 0x6b4b32,
     hemiIntensity: 0.9,
     groundKey: 'groundDusk',
-    // Rectangular cucumber soil beds (visual + slight visual guide)
     beds: [
       { x: -7.5, z: -2.5, w: 6, d: 3.4 },
       { x: 7.5, z: -2.5, w: 6, d: 3.4 },
       { x: 0, z: -7.5, w: 7.5, d: 3.2 },
       { x: -8.5, z: 4.5, w: 4.6, d: 2.8 },
     ],
-    // Solid obstacles (x, z, w, d, type)
     obstacles: [
       { x: 0, z: -1.5, w: 3.2, d: 1.8, type: 'charpai' },
       { x: -11.6, z: -8.2, w: 3.8, d: 3.4, type: 'haystack' },
@@ -43,7 +116,6 @@ export const LEVELS = [
       { x: -12.2, z: 1.4, w: 2.2, d: 2.2, type: 'crates' },
       { x: 12.2, z: 0.8, w: 2.2, d: 2.2, type: 'crates' },
     ],
-    // Tall hiding bushes (sarson / mustard & leafy vine patches)
     bushes: [
       { x: -4.6, z: 8.2, r: 1.9 },
       { x: 4.8, z: 8.2, r: 1.9 },
@@ -53,27 +125,23 @@ export const LEVELS = [
       { x: 5.4, z: -6.2, r: 1.8 },
       { x: 0, z: 4.0, r: 1.5 },
     ],
-    // Crunchy dry leaf patches (trigger noise ring if not sneaking!)
     leaves: [
       { x: -2.2, z: -4.2, r: 1.7 },
       { x: 3.4, z: -0.5, r: 1.6 },
     ],
-    // Refillable pebble piles
     pebblePiles: [
       { x: -10.5, z: 8.4 },
       { x: 10.2, z: 8.4 },
     ],
-    // Kheeras (normal + golden!)
-    kheeras: [
-      { x: -8.6, z: -2.6, golden: false },
-      { x: -6.4, z: -2.4, golden: false },
-      { x: 6.4, z: -2.6, golden: false },
-      { x: 8.6, z: -2.4, golden: false },
-      { x: -8.6, z: 4.5, golden: false },
-      { x: 0, z: -7.5, golden: true },
-      { x: 2.4, z: -7.4, golden: false },
+    sabjis: [
+      { x: -8.6, z: -2.6, type: 'kheera' },
+      { x: -6.4, z: -2.4, type: 'gajar' },
+      { x: 6.4, z: -2.6, type: 'muli' },
+      { x: 8.6, z: -2.4, type: 'tamatar' },
+      { x: -8.6, z: 4.5, type: 'baingan' },
+      { x: 0, z: -7.5, type: 'golden' },
+      { x: 2.4, z: -7.4, type: 'mirchi' },
     ],
-    // Patrolling Chachas
     guards: [
       {
         name: 'Chacha',
@@ -89,7 +157,6 @@ export const LEVELS = [
         ],
       },
     ],
-    // No dog in level 1 so players learn stealth comfortably; wait — let's include a tiny sleepy dog in L2 & L3!
     dogs: [],
     stringLights: [
       { a: [-14, 4.4, -12], b: [14, 4.4, -12] },
@@ -103,7 +170,7 @@ export const LEVELS = [
     theme: 'moon',
     width: 34,
     depth: 30,
-    targetKheeras: 7,
+    targetSabjis: 7,
     startPebbles: 4,
     parTime: 65,
     spawn: { x: 0, z: 12.6 },
@@ -160,16 +227,16 @@ export const LEVELS = [
       { x: 11.4, z: 10.8 },
       { x: 0, z: -3.2 },
     ],
-    kheeras: [
-      { x: -10.8, z: -7.2, golden: false },
-      { x: -8.2, z: -7.2, golden: false },
-      { x: 8.2, z: -7.2, golden: false },
-      { x: 10.8, z: -7.2, golden: false },
-      { x: -10.2, z: 3.2, golden: false },
-      { x: 10.2, z: 3.2, golden: false },
-      { x: -1.8, z: -10.2, golden: true },
-      { x: 1.8, z: -10.2, golden: false },
-      { x: 0, z: -0.6, golden: true, onWellEdge: true },
+    sabjis: [
+      { x: -10.8, z: -7.2, type: 'kheera' },
+      { x: -8.2, z: -7.2, type: 'gajar' },
+      { x: 8.2, z: -7.2, type: 'muli' },
+      { x: 10.8, z: -7.2, type: 'baingan' },
+      { x: -10.2, z: 3.2, type: 'tamatar' },
+      { x: 10.2, z: 3.2, type: 'mirchi' },
+      { x: -1.8, z: -10.2, type: 'golden' },
+      { x: 1.8, z: -10.2, type: 'gajar' },
+      { x: 0, z: -0.6, type: 'golden', onWellEdge: true },
     ],
     guards: [
       {
@@ -211,7 +278,7 @@ export const LEVELS = [
     theme: 'mandi',
     width: 36,
     depth: 32,
-    targetKheeras: 9,
+    targetSabjis: 9,
     startPebbles: 5,
     parTime: 82,
     spawn: { x: 0, z: 13.5 },
@@ -271,18 +338,18 @@ export const LEVELS = [
       { x: -8.2, z: -12.6 },
       { x: 8.2, z: -12.6 },
     ],
-    kheeras: [
-      { x: -12.6, z: -8.5, golden: false },
-      { x: -10.2, z: -8.5, golden: false },
-      { x: 10.2, z: -8.5, golden: false },
-      { x: 12.6, z: -8.5, golden: false },
-      { x: -2.2, z: -11.5, golden: false },
-      { x: 0, z: -11.5, golden: true },
-      { x: 2.2, z: -11.5, golden: false },
-      { x: -11.5, z: 3.5, golden: false },
-      { x: 11.5, z: 3.5, golden: false },
-      { x: -5.8, z: -2.0, golden: true, elevated: 1.28 },
-      { x: 5.8, z: -2.0, golden: true, elevated: 1.28 },
+    sabjis: [
+      { x: -12.6, z: -8.5, type: 'kheera' },
+      { x: -10.2, z: -8.5, type: 'gajar' },
+      { x: 10.2, z: -8.5, type: 'muli' },
+      { x: 12.6, z: -8.5, type: 'baingan' },
+      { x: -2.2, z: -11.5, type: 'tamatar' },
+      { x: 0, z: -11.5, type: 'golden' },
+      { x: 2.2, z: -11.5, type: 'mirchi' },
+      { x: -11.5, z: 3.5, type: 'baingan' },
+      { x: 11.5, z: 3.5, type: 'muli' },
+      { x: -5.8, z: -2.0, type: 'golden', elevated: 1.28 },
+      { x: 5.8, z: -2.0, type: 'golden', elevated: 1.28 },
     ],
     guards: [
       {

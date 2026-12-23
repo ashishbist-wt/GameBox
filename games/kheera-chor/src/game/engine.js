@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { createTextures } from './textures.js';
 import { SoundEngine } from './audio.js';
-import { LEVELS } from './levels.js';
+import { LEVELS, SABJI_TYPES } from './levels.js';
 import {
   createPlayerModel,
   createGuardModel,
   createDogModel,
-  createKheeraPickup,
+  createSabjiPickup,
   createVisionCone,
   createBushMesh,
   createObstacleMesh,
@@ -154,6 +154,7 @@ export class GameEngine {
     this.projectiles = [];
     this.soundRings = [];
     this.particles = [];
+    this.speechBubbles = [];
     this.labelEls = new Map();
     this.exitGate = null;
     this.gateUnlocked = false;
@@ -169,7 +170,9 @@ export class GameEngine {
       maxHearts: 3,
       stolen: 0,
       goldenStolen: 0,
-      goldenFlags: [],
+      stolenTypes: [],
+      stolenCounts: {},
+      speedBoostTimer: 0,
       score: 0,
       pebbles: 3,
       stamina: 1,
@@ -379,7 +382,21 @@ export class GameEngine {
   _clearWorldLabels() {
     this.labelEls.forEach((el) => el.remove());
     this.labelEls.clear();
+    this.speechBubbles.forEach((b) => b.el.remove());
+    this.speechBubbles = [];
     this.worldLabelsEl.innerHTML = '';
+  }
+
+  _sayBubble(text, getPos, style = 'chacha', duration = 1.65) {
+    const el = document.createElement('div');
+    el.className = `speech-bubble ${style}`;
+    el.textContent = text;
+    this.worldLabelsEl.appendChild(el);
+    this.speechBubbles.push({ el, getPos, life: duration, maxLife: duration });
+    if (this.speechBubbles.length > 5) {
+      const old = this.speechBubbles.shift();
+      old.el.remove();
+    }
   }
 
   _ensureLabel(key, className, text) {
@@ -728,17 +745,21 @@ export class GameEngine {
     );
     this.levelGroup.add(this.fireflies);
 
-    // Kheeras!
-    lv.kheeras.forEach((k, idx) => {
+    // Sabjis (kheera, gajar, muli, tamatar, baingan, mirchi, golden shahi kheera)!
+    lv.sabjis.forEach((k, idx) => {
       const elev = k.elevated || (k.onWellEdge ? 1.15 : 0);
-      const model = createKheeraPickup(this.textures, k.golden, elev);
+      const kind = k.type || 'kheera';
+      const meta = SABJI_TYPES[kind] || SABJI_TYPES.kheera;
+      const model = createSabjiPickup(this.textures, kind, elev);
       model.root.position.set(k.x, 0, k.z);
       this.levelGroup.add(model.root);
       this.kheeras.push({
         id: idx,
         x: k.x,
         z: k.z,
-        golden: !!k.golden,
+        type: kind,
+        meta,
+        golden: !!meta.golden,
         elevated: elev,
         collected: false,
         bobOffset: idx * 0.9,
@@ -761,7 +782,9 @@ export class GameEngine {
       maxHearts: 3,
       stolen: 0,
       goldenStolen: 0,
-      goldenFlags: [],
+      stolenTypes: [],
+      stolenCounts: {},
+      speedBoostTimer: 0,
       score: 0,
       pebbles: lv.startPebbles,
       stamina: 1,
@@ -925,29 +948,38 @@ export class GameEngine {
     k.collected = true;
     k.model.root.visible = false;
     const p = this.player;
+    const meta = k.meta || SABJI_TYPES.kheera;
     p.stolen++;
     if (k.golden) p.goldenStolen++;
-    p.goldenFlags.push(k.golden);
-    const pts = k.golden ? 350 : 100;
-    p.score += pts;
-    p.model.updateBag(p.stolen, p.goldenFlags);
+    p.stolenTypes.push(k.type);
+    p.stolenCounts[k.type] = (p.stolenCounts[k.type] || 0) + 1;
+    p.score += meta.points;
+    p.model.updateBag(p.stolen, p.stolenTypes);
 
-    this.sound.playPluck(k.golden);
-    this._spawnDust(k.x, k.elevated + 0.5, k.z, k.golden ? 0xfbbf24 : 0x74c69d, k.golden ? 16 : 10);
+    if (meta.speedBoost) {
+      p.speedBoostTimer = Math.max(p.speedBoostTimer, meta.speedBoost);
+      p.stamina = 1;
+    }
+
+    this.sound.playPluck(k.type);
+    this._spawnDust(k.x, k.elevated + 0.5, k.z, meta.dust, k.golden || k.type === 'mirchi' ? 16 : 10);
     this.camShake = Math.max(this.camShake, k.golden ? 0.16 : 0.08);
     // Sneaking while plucking keeps noise minimal!
     const noiseRadius = p.sneaking ? (k.golden ? 2.4 : 1.2) : k.golden ? 5.2 : 3.2;
-    this._emitSoundRing(k.x, k.z, noiseRadius, k.golden ? 0xfbbf24 : 0x86efac, 'player');
+    this._emitSoundRing(k.x, k.z, noiseRadius, k.golden ? 0xfbbf24 : meta.dust, 'player');
 
     if (k.golden) {
-      this.callbacks.onToast?.('SHAHI KHEERA! +350');
-    } else if (p.stolen === this.level.targetKheeras) {
-      this._unlockGate();
+      this._sayBubble('JACKPOT! ✨', () => ({ x: p.x, y: 2.05, z: p.z }), 'chor', 1.4);
+      this.callbacks.onToast?.(`+${meta.points} ${meta.toast}`);
+    } else if (k.type === 'mirchi') {
+      this._sayBubble('AAH! TIKHI!', () => ({ x: p.x, y: 2.05, z: p.z }), 'mirchi', 1.4);
+      this.callbacks.onToast?.(`+${meta.points} ${meta.toast}`);
     } else {
-      this.callbacks.onToast?.(`+${pts} Crunch!`);
+      this._sayBubble(`+${meta.points} ${meta.name}!`, () => ({ x: p.x, y: 1.95, z: p.z }), 'chor', 1.0);
+      this.callbacks.onToast?.(`+${meta.points} ${meta.name}`);
     }
 
-    if (!this.gateUnlocked && p.stolen >= this.level.targetKheeras) {
+    if (!this.gateUnlocked && p.stolen >= this.level.targetSabjis) {
       this._unlockGate();
     }
     this._emitHud();
@@ -961,7 +993,7 @@ export class GameEngine {
     this.exitGate.gateLight.color.setHex(0x4ade80);
     this.exitGate.gateLight.intensity = 3.2;
     this.exitArrow.visible = true;
-    this.callbacks.onToast?.('GATE OPEN! Escape with your kheeras!');
+    this.callbacks.onToast?.('GATE OPEN! Escape with your sabji!');
   }
 
   _spawnDust(x, y, z, colorHex, count = 7) {
@@ -1023,6 +1055,7 @@ export class GameEngine {
       if (d <= Math.max(radius + 1.5, source === 'pebble' ? dog.hearDist + 2 : dog.hearDist * 0.85)) {
         if (dog.state === 'sleep' || dog.state === 'return') {
           this.sound.playBark('curious');
+          this._sayBubble('Woof?', () => ({ x: dog.x, y: 1.45, z: dog.z }), 'sheru-warn', 1.2);
         }
         dog.state = 'investigate';
         dog.targetX = x;
@@ -1098,6 +1131,12 @@ export class GameEngine {
     this.sound.playBonk(sourceName);
     this._spawnDust(p.x, 0.9, p.z, 0xef4444, 14);
     this.callbacks.onScreenFlash?.('hit');
+    if (sourceName === 'Sheru') {
+      this._sayBubble('CHOMP! GRR!', () => ({ x: sx, y: 1.5, z: sz }), 'sheru', 1.4);
+    } else {
+      this._sayBubble('Le chappal!', () => ({ x: sx, y: 2.55, z: sz }), 'chacha', 1.4);
+    }
+    this._sayBubble('Aiyoo!', () => ({ x: p.x, y: 2.0, z: p.z }), 'chor', 1.1);
     this.callbacks.onToast?.(
       sourceName === 'Sheru' ? 'CHOMP! Sheru got your kurta!' : `BONK! ${sourceName}'s chappal struck!`
     );
@@ -1109,7 +1148,7 @@ export class GameEngine {
         levelIndex: this.levelIndex,
         sourceName,
         stolen: p.stolen,
-        target: this.level.targetKheeras,
+        target: this.level.targetSabjis,
         score: p.score,
         time: this.elapsed,
       });
@@ -1145,7 +1184,8 @@ export class GameEngine {
       levelIndex: this.levelIndex,
       isLastLevel: this.levelIndex === LEVELS.length - 1,
       stolen: p.stolen,
-      totalKheeras: this.level.kheeras.length,
+      totalSabjis: this.level.sabjis.length,
+      stolenCounts: { ...p.stolenCounts },
       goldenStolen: p.goldenStolen,
       time: this.elapsed,
       wasDetected: p.wasDetected,
@@ -1170,26 +1210,30 @@ export class GameEngine {
     p.dashCooldown = Math.max(0, p.dashCooldown - dt);
     p.invulnTimer = Math.max(0, p.invulnTimer - dt);
     p.leafCooldown = Math.max(0, p.leafCooldown - dt);
+    p.speedBoostTimer = Math.max(0, p.speedBoostTimer - dt);
 
     if (p.dashTimer > 0) {
       p.dashTimer = Math.max(0, p.dashTimer - dt);
       p.x += p.dashDir.x * 12.2 * dt;
       p.z += p.dashDir.z * 12.2 * dt;
     } else {
-      p.stamina = Math.min(1, p.stamina + dt * 0.34);
+      p.stamina = Math.min(1, p.stamina + dt * (p.speedBoostTimer > 0 ? 0.6 : 0.34));
       const mv = this._getMoveVector();
-      const speed = p.sneaking ? 3.5 : 6.2;
+      const boostMul = p.speedBoostTimer > 0 ? 1.42 : 1;
+      const speed = (p.sneaking ? 3.5 : 6.2) * boostMul;
       if (mv.len > 0.02) {
         p.x += mv.x * speed * mv.len * dt;
         p.z += mv.z * speed * mv.len * dt;
         const targetYaw = Math.atan2(mv.x, mv.z);
         p.yaw += angleDiff(p.yaw, targetYaw) * Math.min(1, dt * 14);
-        p.animPhase += dt * (p.sneaking ? 7.5 : 13.5);
+        p.animPhase += dt * (p.sneaking ? 7.5 : 13.5 * boostMul);
         p.stepTimer -= dt;
         if (p.stepTimer <= 0) {
           p.stepTimer = p.sneaking ? 0.42 : 0.25;
           this.sound.playStep(p.sneaking);
-          if (!p.sneaking && Math.random() < 0.45) {
+          if (p.speedBoostTimer > 0) {
+            this._spawnDust(p.x, 0.16, p.z, 0xf97316, 3);
+          } else if (!p.sneaking && Math.random() < 0.45) {
             this._spawnDust(p.x, 0.08, p.z, 0xd4b282, 2);
           }
         }
@@ -1336,11 +1380,15 @@ export class GameEngine {
             p.wasDetected = true;
             this.sound.playAlert(g.name);
             this.camShake = Math.max(this.camShake, 0.18);
+            const lines = ['Oye! Sabji chor!', 'Arre ruk ja!', 'Meri sabji chhod!'];
+            const line = lines[Math.floor(Math.random() * lines.length)];
+            this._sayBubble(line, () => ({ x: g.x, y: 2.55, z: g.z }), 'chacha', 1.8);
             this.callbacks.onToast?.(`OYE! ${g.name} spotted you!`);
           }
         } else if (g.state === 'patrol' && g.suspicion > 0.3) {
           g.state = 'investigate';
           this.sound.playSuspicious(g.name);
+          this._sayBubble('Kaun hai?', () => ({ x: g.x, y: 2.55, z: g.z }), 'chacha-warn', 1.35);
         }
       } else {
         g.suspicion = Math.max(0, g.suspicion - dt * (g.state === 'chase' ? 0.25 : 0.35));
@@ -1355,6 +1403,7 @@ export class GameEngine {
           if (g.stateTimer <= 0) {
             g.state = 'patrol';
             this.sound.sayChacha('giveUp', g.name === 'Tauji');
+            this._sayBubble('Bhaag gaya...', () => ({ x: g.x, y: 2.55, z: g.z }), 'chacha-warn', 1.3);
           }
         }
       }
@@ -1513,6 +1562,7 @@ export class GameEngine {
           dog.state = 'chase';
           p.wasDetected = true;
           this.sound.playBark('wake');
+          this._sayBubble('BHAU BHAU!', () => ({ x: dog.x, y: 1.55, z: dog.z }), 'sheru', 1.5);
           this.callbacks.onToast?.('BHAU BHAU! Sheru woke up!');
         }
       } else if (dog.state === 'chase') {
@@ -1639,6 +1689,21 @@ export class GameEngine {
   }
 
   _updateWorldFX(dt) {
+    // Update comic speech bubbles
+    for (let i = this.speechBubbles.length - 1; i >= 0; i--) {
+      const b = this.speechBubbles[i];
+      b.life -= dt;
+      if (b.life <= 0) {
+        b.el.remove();
+        this.speechBubbles.splice(i, 1);
+        continue;
+      }
+      const pos = b.getPos();
+      const lift = (1 - b.life / b.maxLife) * 0.45;
+      this._projectLabel(b.el, pos.x, pos.y + lift, pos.z, true);
+      b.el.style.opacity = b.life < 0.35 ? String(Math.max(0, b.life / 0.35)) : '1';
+    }
+
     // Drift ambient fireflies / dusk motes
     if (this.fireflies && this.fireflySeeds) {
       const attr = this.fireflies.geometry.getAttribute('position');
@@ -1798,21 +1863,24 @@ export class GameEngine {
     const p = this.player;
     const status = this.gateUnlocked
       ? 'GATE OPEN'
-      : p.hidden
-        ? 'HIDDEN'
-        : p.sneaking
-          ? 'SNEAKING'
-          : '';
+      : p.speedBoostTimer > 0
+        ? 'MIRCHI BOOST'
+        : p.hidden
+          ? 'HIDDEN'
+          : p.sneaking
+            ? 'SNEAKING'
+            : '';
     this.callbacks.onHudUpdate?.({
       hearts: p.hearts,
       maxHearts: p.maxHearts,
       stolen: p.stolen,
-      target: this.level.targetKheeras,
+      target: this.level.targetSabjis,
       goldenStolen: p.goldenStolen,
       score: p.score,
       pebbles: p.pebbles,
       time: this.elapsed,
       stamina: p.stamina,
+      speedBoost: p.speedBoostTimer > 0,
       status,
       gateUnlocked: this.gateUnlocked,
       hidden: p.hidden,

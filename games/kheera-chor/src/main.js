@@ -1,8 +1,8 @@
 import './style.css';
 import { GameEngine } from './game/engine.js';
-import { LEVELS } from './game/levels.js';
+import { LEVELS, SABJI_TYPES } from './game/levels.js';
 
-const STORAGE_KEY = 'kheera_chor_progress_v1';
+const STORAGE_KEY = 'sabji_chor_progress_v1';
 
 function loadProgress() {
   try {
@@ -36,7 +36,18 @@ const pauseOverlay = document.getElementById('pause-overlay');
 const winOverlay = document.getElementById('win-overlay');
 const loseOverlay = document.getElementById('lose-overlay');
 const levelSelector = document.getElementById('level-selector');
+const sabjiStrip = document.getElementById('sabji-strip');
 const toastContainer = document.getElementById('toast-container');
+
+function renderSabjiLegend() {
+  if (!sabjiStrip) return;
+  sabjiStrip.innerHTML = Object.values(SABJI_TYPES)
+    .map(
+      (s) =>
+        `<span class="sabji-chip"><span class="dot" style="background:${s.color}"></span>${s.name} <b>+${s.points}</b></span>`
+    )
+    .join('');
+}
 
 const hudHearts = document.getElementById('hud-hearts');
 const hudKheera = document.getElementById('hud-kheera');
@@ -76,7 +87,8 @@ function renderLevelSelector() {
     `;
     btn.addEventListener('click', () => {
       selectedLevel = idx;
-      renderLevelSelector();
+      renderSabjiLegend();
+renderLevelSelector();
       engine.previewLevel(idx);
     });
     levelSelector.appendChild(btn);
@@ -92,7 +104,8 @@ function setOverlay(mode) {
   if (mode === 'title') {
     lastHud.hidden = null;
     screenFx.className = '';
-    renderLevelSelector();
+    renderSabjiLegend();
+renderLevelSelector();
   }
 }
 
@@ -156,15 +169,19 @@ function updateHud(d) {
       statusBanner.textContent =
         d.status === 'GATE OPEN'
           ? '🚪 GATE OPEN — RUN!'
-          : d.status === 'HIDDEN'
-            ? '🌿 HIDDEN'
-            : '👣 SNEAKING';
+          : d.status === 'MIRCHI BOOST'
+            ? '🌶 MIRCHI SPEED BOOST!'
+            : d.status === 'HIDDEN'
+              ? '🌿 HIDDEN'
+              : '👣 SNEAKING';
       statusBanner.className = `status-banner show ${
         d.status === 'GATE OPEN'
           ? 'gate-state'
-          : d.status === 'HIDDEN'
-            ? 'hidden-state'
-            : 'sneak-state'
+          : d.status === 'MIRCHI BOOST'
+            ? 'mirchi-state'
+            : d.status === 'HIDDEN'
+              ? 'hidden-state'
+              : 'sneak-state'
       }`;
     } else {
       statusBanner.className = 'status-banner';
@@ -209,9 +226,10 @@ const engine = new GameEngine(canvas, worldLabels, {
     const winTitle = document.getElementById('win-title');
     const winStars = document.getElementById('win-stars');
     const winStats = document.getElementById('win-stats');
+    const winHaul = document.getElementById('win-haul');
     const btnNext = document.getElementById('btn-next');
 
-    winHindi.textContent = res.isLastLevel ? 'हीरा चोर! (LEGEND!)' : 'शाबाश चोर!';
+    winHindi.textContent = res.isLastLevel ? 'मंडी का राजा!' : 'शाबाश चोर!';
     winTitle.textContent = res.isLastLevel ? 'MASTER CHOR!' : 'ESCAPED!';
     winStars.innerHTML =
       '★'.repeat(res.stars) +
@@ -219,9 +237,18 @@ const engine = new GameEngine(canvas, worldLabels, {
     winStats.innerHTML = `
       <div class="stat-box"><div class="s-label">Total Score</div><div class="s-val gold">${res.score}</div></div>
       <div class="stat-box"><div class="s-label">Time</div><div class="s-val">${formatTime(res.time)}</div></div>
-      <div class="stat-box"><div class="s-label">Kheeras</div><div class="s-val">${res.stolen} / ${res.totalKheeras}</div></div>
+      <div class="stat-box"><div class="s-label">Sabjis</div><div class="s-val">${res.stolen} / ${res.totalSabjis}</div></div>
       <div class="stat-box"><div class="s-label">Shahi (Gold)</div><div class="s-val gold">${res.goldenStolen}</div></div>
     `;
+    if (winHaul) {
+      winHaul.innerHTML = Object.entries(res.stolenCounts || {})
+        .map(([key, count]) => {
+          const meta = SABJI_TYPES[key];
+          if (!meta) return '';
+          return `<span class="sabji-chip"><span class="dot" style="background:${meta.color}"></span>${meta.name} ×${count}</span>`;
+        })
+        .join('');
+    }
     btnNext.style.display = res.isLastLevel ? 'none' : 'inline-flex';
   },
   onLose: (res) => {
@@ -232,7 +259,7 @@ const engine = new GameEngine(canvas, worldLabels, {
         ? 'Sheru chased you right out of the khet!'
         : `${res.sourceName}'s flying chappal got the last laugh.`;
     stats.innerHTML = `
-      <div class="stat-box"><div class="s-label">Kheeras</div><div class="s-val">${res.stolen} / ${res.target}</div></div>
+      <div class="stat-box"><div class="s-label">Sabjis</div><div class="s-val">${res.stolen} / ${res.target}</div></div>
       <div class="stat-box"><div class="s-label">Score</div><div class="s-val gold">${res.score}</div></div>
     `;
   },
@@ -337,4 +364,5 @@ document.getElementById('tbtn-dash').addEventListener('touchstart', (e) => {
   engine.triggerDash();
 });
 
+renderSabjiLegend();
 renderLevelSelector();

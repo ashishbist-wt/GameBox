@@ -214,15 +214,31 @@ export function createPlayerModel(textures) {
     sackKheeras,
     kheeraMat,
     goldKheeraMat,
-    updateBag(count, goldenFlags = []) {
+    updateBag(count, typeList = []) {
       const grow = 1 + Math.min(count, 11) * 0.075;
       sackMesh.scale.set(grow, grow * 1.14, grow * 0.85);
+      const colorMap = {
+        kheera: 0x4b9e3e,
+        tamatar: 0xe63946,
+        gajar: 0xf97316,
+        muli: 0xf8fafc,
+        baingan: 0x6b21a8,
+        mirchi: 0xe11d48,
+      };
       sackKheeras.forEach((mesh, idx) => {
         mesh.visible = idx < count;
-        if (idx < count && goldenFlags[idx]) {
+        if (idx >= count) return;
+        const kind = typeList[idx] || 'kheera';
+        if (kind === 'golden') {
           mesh.material = goldKheeraMat;
-        } else {
+        } else if (kind === 'kheera') {
           mesh.material = kheeraMat;
+        } else {
+          if (!mesh.userData.customMat) {
+            mesh.userData.customMat = mat({ color: 0xffffff, roughness: 0.4 });
+          }
+          mesh.userData.customMat.color.setHex(colorMap[kind] || 0x4b9e3e);
+          mesh.material = mesh.userData.customMat;
         }
       });
     },
@@ -495,9 +511,10 @@ export function createDogModel() {
   return { root, bodyPivot, head, tail, legs, ears };
 }
 
-// ---------- KHEERA PICKUP (WITH VINE & BLOSSOM) ----------
-export function createKheeraPickup(textures, isGolden = false, elevated = 0) {
+// ---------- SABJI PICKUP (KHEERA, GAJAR, MULI, TAMATAR, BAINGAN, MIRCHI, SHAHI KHEERA) ----------
+export function createSabjiPickup(textures, type = 'kheera', elevated = 0) {
   const root = new THREE.Group();
+  const isGolden = type === 'golden';
 
   // Vine leaves bed underneath if on ground
   if (elevated <= 0.1) {
@@ -511,60 +528,155 @@ export function createKheeraPickup(textures, isGolden = false, elevated = 0) {
       leaf.receiveShadow = true;
       root.add(leaf);
     }
-    // Tiny yellow cucumber flower
     const flower = new THREE.Mesh(
       new THREE.SphereGeometry(0.085, 8, 8),
-      mat({ color: 0xffd166, emissive: 0xb45309, emissiveIntensity: 0.2 })
+      mat({
+        color: type === 'mirchi' ? 0xfb7185 : type === 'baingan' ? 0xc084fc : 0xffd166,
+        emissive: 0x78350f,
+        emissiveIntensity: 0.2,
+      })
     );
     flower.scale.set(1, 0.45, 1);
     flower.position.set(0.32, 0.14, 0.12);
     root.add(flower);
   }
 
-  // Hovering juicy kheera!
+  // Hovering stylized 3D veggie!
   const itemGroup = new THREE.Group();
-  itemGroup.position.y = elevated + 0.48;
+  itemGroup.position.y = elevated + 0.52;
 
-  const kMat = isGolden
-    ? mat({
-        map: textures.kheeraGold,
-        roughness: 0.2,
-        metalness: 0.45,
-        emissive: 0xf59e0b,
-        emissiveIntensity: 0.45,
-      })
-    : mat({
-        map: textures.kheera,
-        roughness: 0.34,
-        metalness: 0.06,
-        emissive: 0x1b5e20,
-        emissiveIntensity: 0.18,
-      });
+  let haloColor = 0xa7f3d0;
+  const stemMat = mat({ color: 0x2d6a4f, roughness: 0.7 });
 
-  const cuke = new THREE.Mesh(
-    new THREE.CapsuleGeometry(isGolden ? 0.16 : 0.14, isGolden ? 0.56 : 0.44, 8, 14),
-    kMat
-  );
-  cuke.rotation.z = Math.PI * 0.36;
-  cuke.castShadow = true;
-  itemGroup.add(cuke);
-
-  // Cute stem nub
-  const stem = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.025, 0.035, 0.12, 6),
-    mat({ color: 0x2d6a4f })
-  );
-  stem.position.set(-0.32, 0.14, 0);
-  stem.rotation.z = 1.1;
-  itemGroup.add(stem);
+  if (type === 'kheera' || isGolden) {
+    haloColor = isGolden ? 0xffd166 : 0xa7f3d0;
+    const kMat = isGolden
+      ? mat({
+          map: textures.kheeraGold,
+          roughness: 0.2,
+          metalness: 0.45,
+          emissive: 0xf59e0b,
+          emissiveIntensity: 0.45,
+        })
+      : mat({
+          map: textures.kheera,
+          roughness: 0.34,
+          metalness: 0.06,
+          emissive: 0x1b5e20,
+          emissiveIntensity: 0.18,
+        });
+    const cuke = new THREE.Mesh(
+      new THREE.CapsuleGeometry(isGolden ? 0.16 : 0.14, isGolden ? 0.56 : 0.44, 8, 14),
+      kMat
+    );
+    cuke.rotation.z = Math.PI * 0.36;
+    cuke.castShadow = true;
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.12, 6), stemMat);
+    stem.position.set(-0.32, 0.14, 0);
+    stem.rotation.z = 1.1;
+    itemGroup.add(cuke, stem);
+  } else if (type === 'gajar') {
+    haloColor = 0xfdba74;
+    const carrot = new THREE.Mesh(
+      new THREE.ConeGeometry(0.18, 0.72, 12),
+      mat({ color: 0xf97316, roughness: 0.52, emissive: 0x9a3412, emissiveIntensity: 0.16 })
+    );
+    carrot.rotation.z = Math.PI * 0.64;
+    carrot.castShadow = true;
+    itemGroup.add(carrot);
+    // Lush green carrot tops
+    for (let i = 0; i < 3; i++) {
+      const tuft = new THREE.Mesh(
+        new THREE.ConeGeometry(0.065, 0.28, 6),
+        mat({ color: 0x22c55e, roughness: 0.7 })
+      );
+      tuft.position.set(-0.36, 0.17 + (i - 1) * 0.04, (i - 1) * 0.07);
+      tuft.rotation.z = Math.PI * 0.22;
+      tuft.rotation.x = (i - 1) * 0.35;
+      itemGroup.add(tuft);
+    }
+  } else if (type === 'muli') {
+    haloColor = 0xe2e8f0;
+    const radish = new THREE.Mesh(
+      new THREE.ConeGeometry(0.17, 0.74, 12),
+      mat({ color: 0xf8fafc, roughness: 0.42, emissive: 0x475569, emissiveIntensity: 0.1 })
+    );
+    radish.rotation.z = Math.PI * 0.68;
+    radish.castShadow = true;
+    itemGroup.add(radish);
+    // Tall leafy green crown
+    for (let i = 0; i < 4; i++) {
+      const leaf = new THREE.Mesh(
+        new THREE.SphereGeometry(0.12, 7, 6),
+        mat({ color: 0x16a34a, roughness: 0.72 })
+      );
+      leaf.scale.set(0.5, 1.5, 0.85);
+      leaf.position.set(-0.34, 0.22, (i - 1.5) * 0.06);
+      leaf.rotation.z = 0.55 + (i % 2) * 0.2;
+      itemGroup.add(leaf);
+    }
+  } else if (type === 'tamatar') {
+    haloColor = 0xfca5a5;
+    const body = new THREE.Mesh(
+      new THREE.SphereGeometry(0.28, 16, 14),
+      mat({ color: 0xe63946, roughness: 0.26, metalness: 0.06, emissive: 0x7f1d1d, emissiveIntensity: 0.18 })
+    );
+    body.scale.set(1.06, 0.86, 1.06);
+    body.castShadow = true;
+    itemGroup.add(body);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 0.16, 6), stemMat);
+    stem.position.y = 0.27;
+    itemGroup.add(stem);
+    for (let i = 0; i < 5; i++) {
+      const sepal = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.16, 5), stemMat);
+      const a = (i / 5) * Math.PI * 2;
+      sepal.position.set(Math.cos(a) * 0.1, 0.23, Math.sin(a) * 0.1);
+      sepal.rotation.z = -Math.cos(a) * 1.1;
+      sepal.rotation.x = Math.sin(a) * 1.1;
+      itemGroup.add(sepal);
+    }
+  } else if (type === 'baingan') {
+    haloColor = 0xd8b4fe;
+    const bulb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.27, 14, 14),
+      mat({ color: 0x581c87, roughness: 0.22, metalness: 0.12, emissive: 0x3b0764, emissiveIntensity: 0.28 })
+    );
+    bulb.scale.set(0.95, 1.32, 0.95);
+    bulb.position.y = -0.04;
+    bulb.rotation.z = 0.24;
+    bulb.castShadow = true;
+    itemGroup.add(bulb);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.18, 7), stemMat);
+    cap.position.set(-0.08, 0.27, 0);
+    cap.rotation.z = 0.24;
+    const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.16, 6), stemMat);
+    stalk.position.set(-0.12, 0.38, 0);
+    stalk.rotation.z = 0.35;
+    itemGroup.add(cap, stalk);
+  } else if (type === 'mirchi') {
+    haloColor = 0xfb7185;
+    const chili = new THREE.Mesh(
+      new THREE.TorusGeometry(0.26, 0.075, 10, 18, Math.PI * 0.92),
+      mat({ color: 0xe11d48, roughness: 0.22, emissive: 0x9f1239, emissiveIntensity: 0.42 })
+    );
+    chili.rotation.z = Math.PI * 0.72;
+    chili.castShadow = true;
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.18, 6), stemMat);
+    stem.position.set(-0.17, 0.24, 0);
+    stem.rotation.z = 0.5;
+    itemGroup.add(chili, stem);
+    const glow = new THREE.PointLight(0xf43f5e, 1.6, 4.5);
+    glow.position.y = 0.18;
+    itemGroup.add(glow);
+  }
 
   // Glowing halo ring on ground (helps instant visual clarity)
   const halo = new THREE.Mesh(
     new THREE.RingGeometry(isGolden ? 0.5 : 0.4, isGolden ? 0.68 : 0.54, 24),
     new THREE.MeshBasicMaterial({
-      color: isGolden ? 0xffd166 : 0xa7f3d0,
+      color: haloColor,
       transparent: true,
-      opacity: isGolden ? 0.85 : 0.52,
+      opacity: isGolden ? 0.85 : 0.58,
       side: THREE.DoubleSide,
       depthWrite: false,
     })
@@ -573,7 +685,7 @@ export function createKheeraPickup(textures, isGolden = false, elevated = 0) {
   halo.position.y = elevated > 0.1 ? elevated + 0.05 : 0.04;
   root.add(halo);
 
-  // Extra sparkle beacon for golden kheeras
+  // Extra sparkle beacon for golden Shahi Kheera
   let beacon = null;
   if (isGolden) {
     beacon = new THREE.Mesh(
@@ -588,7 +700,7 @@ export function createKheeraPickup(textures, isGolden = false, elevated = 0) {
   }
 
   root.add(itemGroup);
-  return { root, itemGroup, halo, beacon, baseY: elevated + 0.48 };
+  return { root, itemGroup, halo, beacon, baseY: elevated + 0.52 };
 }
 
 // ---------- VISION CONE ON GROUND ----------

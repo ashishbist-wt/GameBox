@@ -113,6 +113,135 @@ body,
   animation: floatSlow 2.2s ease-in-out infinite;
 }
 
+/* ---------- Comic Speech Bubbles ---------- */
+.speech-bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.1;
+  white-space: nowrap;
+  padding: 5px 12px;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  will-change: transform, opacity;
+  z-index: 6;
+}
+
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-bottom: 0;
+}
+
+.speech-bubble.chacha {
+  background: #fef3c7;
+  color: #7c2d12;
+  border: 2px solid #dc2626;
+}
+.speech-bubble.chacha::after {
+  border-top-color: #dc2626;
+}
+
+.speech-bubble.chacha-warn {
+  background: #fffbeb;
+  color: #78350f;
+  border: 2px solid #f59e0b;
+}
+.speech-bubble.chacha-warn::after {
+  border-top-color: #f59e0b;
+}
+
+.speech-bubble.sheru {
+  background: #fee2e2;
+  color: #7f1d1d;
+  border: 2px solid #ef4444;
+}
+.speech-bubble.sheru::after {
+  border-top-color: #ef4444;
+}
+
+.speech-bubble.sheru-warn {
+  background: #fef9c3;
+  color: #713f12;
+  border: 2px solid #eab308;
+}
+.speech-bubble.sheru-warn::after {
+  border-top-color: #eab308;
+}
+
+.speech-bubble.chor {
+  background: #dcfce7;
+  color: #14532d;
+  border: 2px solid #22c55e;
+}
+.speech-bubble.chor::after {
+  border-top-color: #22c55e;
+}
+
+.speech-bubble.mirchi {
+  background: #ffe4e6;
+  color: #881337;
+  border: 2px solid #e11d48;
+}
+.speech-bubble.mirchi::after {
+  border-top-color: #e11d48;
+}
+
+.status-banner.mirchi-state {
+  background: linear-gradient(135deg, #e11d48, #f97316);
+  border: 1px solid #fecdd3;
+  color: #fff;
+  animation: pulseGlow 0.5s ease-in-out infinite alternate;
+}
+
+/* ---------- Sabji Legend Strip & Haul Chips ---------- */
+.sabji-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.sabji-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 248, 232, 0.08);
+  border: 1px solid rgba(255, 232, 185, 0.2);
+  font-size: 11px;
+  font-weight: 700;
+  color: #fef3c7;
+}
+
+.sabji-chip .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.sabji-chip b {
+  color: #fde68a;
+}
+
+.haul-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
 /* ---------- HUD ---------- */
 #hud {
   position: fixed;
