@@ -222,6 +222,8 @@ const GAMES = [
     mode: 'Single-player · 3D',
     description:
       "Swipe kheera, gajar, muli, baingan, spicy mirchi & golden Shahi Kheeras across 3 Indian farmsteads while dodging Chacha and Sheru.",
+    dots: ['#f87171', '#4ade80', '#fb923c', '#f1f5f9', '#c084fc', '#fb7185', '#fbbf24'],
+    dotsLabel: '7 Sabjis · +80 to +400 pts',
     playable: true,
     launchUrl: 'https://kheera-chor.vercel.app',
     art: ART.kheeraChor,
@@ -468,6 +470,13 @@ function renderGames() {
         </div>
         <h3 class="card-title">${game.title}</h3>
         <p class="card-desc">${game.description}</p>
+        ${
+          game.dots
+            ? `<div class="card-dots">${game.dots
+                .map((c) => `<i style="background:${c}"></i>`)
+                .join('')}<small>${game.dotsLabel}</small></div>`
+            : ''
+        }
         <div class="card-actions">${actionsHtml}</div>
       </div>
     `;

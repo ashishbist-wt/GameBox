@@ -56,6 +56,8 @@ const hudScore = document.getElementById('hud-score');
 const hudPebbles = document.getElementById('hud-pebbles');
 const hudTime = document.getElementById('hud-time');
 const hudStamina = document.getElementById('hud-stamina');
+const hudBoostWrap = document.getElementById('hud-boost-wrap');
+const hudBoost = document.getElementById('hud-boost');
 const statusBanner = document.getElementById('status-banner');
 const btnMute = document.getElementById('btn-mute');
 
@@ -117,6 +119,7 @@ const lastHud = {
   pebbles: '',
   timeStr: '',
   staminaPct: -1,
+  boostPct: -1,
   status: null,
   hidden: null,
 };
@@ -161,6 +164,14 @@ function updateHud(d) {
   if (staminaPct !== lastHud.staminaPct) {
     lastHud.staminaPct = staminaPct;
     hudStamina.style.width = `${staminaPct}%`;
+  }
+  const boostPct = Math.round((d.speedBoostPct || 0) * 100);
+  if (boostPct !== lastHud.boostPct) {
+    lastHud.boostPct = boostPct;
+    if (hudBoostWrap && hudBoost) {
+      hudBoostWrap.classList.toggle('hidden', boostPct <= 0);
+      hudBoost.style.width = `${boostPct}%`;
+    }
   }
 
   if (d.status !== lastHud.status) {

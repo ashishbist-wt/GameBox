@@ -1881,6 +1881,7 @@ export class GameEngine {
       time: this.elapsed,
       stamina: p.stamina,
       speedBoost: p.speedBoostTimer > 0,
+      speedBoostPct: clamp(p.speedBoostTimer / 4.0, 0, 1),
       status,
       gateUnlocked: this.gateUnlocked,
       hidden: p.hidden,

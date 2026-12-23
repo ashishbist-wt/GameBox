@@ -26,8 +26,9 @@
         <div class="hud-top">
           <div class="hud-left">
             <div class="pill hearts-pill" id="hud-hearts" aria-label="Lives"></div>
-            <div class="pill kheera-pill">
+            <div class="pill kheera-pill" title="Sabjis stolen">
               <span class="kheera-icon" aria-hidden="true">🧺</span>
+              <span class="label">SABJI</span>
               <span id="hud-kheera">0 / 5</span>
             </div>
             <div class="pill golden-pill" id="hud-golden-wrap">
@@ -58,8 +59,13 @@
         </div>
 
         <div class="hud-bottom">
-          <div class="stamina-wrap" title="Dash Stamina">
-            <div class="stamina-fill" id="hud-stamina"></div>
+          <div class="bars-row">
+            <div class="stamina-wrap" title="Dash Stamina">
+              <div class="stamina-fill" id="hud-stamina"></div>
+            </div>
+            <div class="boost-wrap hidden" id="hud-boost-wrap" title="Mirchi Speed Boost">
+              <div class="boost-fill" id="hud-boost"></div>
+            </div>
           </div>
           <div class="controls-strip" id="controls-strip">
             <span><kbd>WASD</kbd> Move</span>

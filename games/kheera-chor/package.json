@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Kheera Chor — a playful 3D stealth-comedy game where you sneak into an Indian farmstead to swipe prized cucumbers.",
+  "description": "Sabji Chor — a playful 3D stealth-comedy game where you sneak into an Indian farmstead to swipe prized veggies.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
