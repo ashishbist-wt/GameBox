@@ -1485,7 +1485,7 @@ export class GameEngine {
       }
     }
 
-    return { anyChase, anySleeping };
+    return anyChase;
   }
 
   _updateDogs(dt) {
