@@ -157,7 +157,17 @@ export const LEVELS = [
         ],
       },
     ],
-    dogs: [],
+    dogs: [
+      {
+        name: 'Sheru',
+        x: 6.8,
+        z: -7.6,
+        speed: 3.7,
+        chaseSpeed: 5.8,
+        hearDist: 6.6,
+        viewDist: 5.2,
+      },
+    ],
     stringLights: [
       { a: [-14, 4.4, -12], b: [14, 4.4, -12] },
       { a: [-14, 4.2, 12], b: [14, 4.2, 12] },

@@ -426,67 +426,124 @@ export class SoundEngine {
     this.sayChacha('alert', guardName === 'Tauji');
   }
 
-  // Expressive desi dog vocalizations (double bark / triple wake / curious woof / growl / snore)
+  // Rich multi-formant desi dog vocalizations (chest thump + dual vowel formants + breath rasp)
+  _synthSingleBark(startTime, { baseFreq = 260, intensity = 1.0, duration = 0.145, rising = false } = {}) {
+    const st = startTime;
+    const dur = duration;
+
+    // 1. Vocal cords (sawtooth routed into two parallel mouth/throat formant filters)
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sawtooth';
+    if (rising) {
+      osc.frequency.setValueAtTime(baseFreq * 0.85, st);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.65, st + dur * 0.45);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.15, st + dur);
+    } else {
+      osc.frequency.setValueAtTime(baseFreq * 1.15, st);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 2.05, st + 0.028);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.56, st + dur);
+    }
+
+    const f1 = this.ctx.createBiquadFilter();
+    f1.type = 'bandpass';
+    f1.frequency.setValueAtTime(rising ? 520 : 620, st);
+    f1.frequency.exponentialRampToValueAtTime(rising ? 780 : 390, st + dur);
+    f1.Q.value = 2.6;
+
+    const f2 = this.ctx.createBiquadFilter();
+    f2.type = 'bandpass';
+    f2.frequency.setValueAtTime(rising ? 1150 : 1420, st);
+    f2.frequency.exponentialRampToValueAtTime(rising ? 1480 : 880, st + dur);
+    f2.Q.value = 3.2;
+
+    const g1 = this.ctx.createGain();
+    g1.gain.setValueAtTime(0.001, st);
+    g1.gain.linearRampToValueAtTime(0.36 * intensity, st + 0.015);
+    g1.gain.exponentialRampToValueAtTime(0.001, st + dur);
+
+    const g2 = this.ctx.createGain();
+    g2.gain.setValueAtTime(0.001, st);
+    g2.gain.linearRampToValueAtTime(0.2 * intensity, st + 0.018);
+    g2.gain.exponentialRampToValueAtTime(0.001, st + dur * 0.9);
+
+    osc.connect(f1).connect(g1).connect(this.voiceGain);
+    osc.connect(f2).connect(g2).connect(this.voiceGain);
+    osc.start(st);
+    osc.stop(st + dur + 0.02);
+
+    // 2. Low chest thump for real "BHAU" punch
+    const chest = this.ctx.createOscillator();
+    chest.type = 'triangle';
+    chest.frequency.setValueAtTime(165, st);
+    chest.frequency.exponentialRampToValueAtTime(68, st + 0.09);
+    const cg = this.ctx.createGain();
+    cg.gain.setValueAtTime(0.001, st);
+    cg.gain.linearRampToValueAtTime(0.3 * intensity, st + 0.01);
+    cg.gain.exponentialRampToValueAtTime(0.001, st + 0.11);
+    chest.connect(cg).connect(this.voiceGain);
+    chest.start(st);
+    chest.stop(st + 0.12);
+
+    // 3. Attack & release breath rasp ("R-R-RUFF!")
+    const n = this.ctx.createBufferSource();
+    n.buffer = this.noiseBuffer;
+    const nf = this.ctx.createBiquadFilter();
+    nf.type = 'bandpass';
+    nf.frequency.setValueAtTime(1180, st);
+    nf.frequency.exponentialRampToValueAtTime(620, st + dur * 0.9);
+    nf.Q.value = 1.5;
+    const ng = this.ctx.createGain();
+    ng.gain.setValueAtTime(0.001, st);
+    ng.gain.linearRampToValueAtTime(0.24 * intensity, st + 0.014);
+    ng.gain.exponentialRampToValueAtTime(0.001, st + dur * 0.95);
+    n.connect(nf).connect(ng).connect(this.voiceGain);
+    n.start(st);
+    n.stop(st + dur + 0.01);
+  }
+
   playBark(style = 'chase') {
     if (!this._ready()) return;
     const t = this.ctx.currentTime;
-    this._duckMusic(0.32);
+    this._duckMusic(style === 'wake' ? 0.6 : 0.38);
 
     if (style === 'curious') {
-      const osc = this.ctx.createOscillator();
-      const f = this.ctx.createBiquadFilter();
-      const g = this.ctx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(195, t);
-      osc.frequency.exponentialRampToValueAtTime(385, t + 0.085);
-      osc.frequency.exponentialRampToValueAtTime(295, t + 0.16);
-      f.type = 'bandpass';
-      f.frequency.value = 640;
-      f.Q.value = 2.2;
-      g.gain.setValueAtTime(0.001, t);
-      g.gain.linearRampToValueAtTime(0.24, t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
-      osc.connect(f).connect(g).connect(this.voiceGain);
-      osc.start(t);
-      osc.stop(t + 0.19);
+      this._synthSingleBark(t, {
+        baseFreq: 215 + (Math.random() - 0.5) * 20,
+        intensity: 0.72,
+        duration: 0.17,
+        rising: true,
+      });
       return;
     }
 
-    const offsets = style === 'wake' ? [0, 0.145, 0.31] : [0, 0.16];
-    offsets.forEach((offset, idx) => {
-      const st = t + offset;
-      const osc = this.ctx.createOscillator();
-      const f = this.ctx.createBiquadFilter();
-      const g = this.ctx.createGain();
-      osc.type = 'sawtooth';
-      const base = (idx % 2 === 0 ? 295 : 248) + (Math.random() - 0.5) * 26;
-      osc.frequency.setValueAtTime(base, st);
-      osc.frequency.exponentialRampToValueAtTime(base * 1.95, st + 0.032);
-      osc.frequency.exponentialRampToValueAtTime(132, st + 0.12);
-      f.type = 'bandpass';
-      f.frequency.setValueAtTime(790, st);
-      f.frequency.exponentialRampToValueAtTime(470, st + 0.12);
-      f.Q.value = 2.1;
-      g.gain.setValueAtTime(0.001, st);
-      g.gain.linearRampToValueAtTime(0.32, st + 0.016);
-      g.gain.exponentialRampToValueAtTime(0.001, st + 0.135);
-      osc.connect(f).connect(g).connect(this.voiceGain);
-      osc.start(st);
-      osc.stop(st + 0.145);
+    if (style === 'wake') {
+      // Loud startled triple-bark: "BHAU! BHAU! BHAU!"
+      const hits = [
+        { off: 0, freq: 278, inten: 1.05, dur: 0.145 },
+        { off: 0.175, freq: 252, inten: 1.15, dur: 0.155 },
+        { off: 0.365, freq: 292, inten: 0.95, dur: 0.14 },
+      ];
+      hits.forEach((h) => {
+        this._synthSingleBark(t + h.off, {
+          baseFreq: h.freq + (Math.random() - 0.5) * 24,
+          intensity: h.inten,
+          duration: h.dur,
+        });
+      });
+      return;
+    }
 
-      const n = this.ctx.createBufferSource();
-      n.buffer = this.noiseBuffer;
-      const nf = this.ctx.createBiquadFilter();
-      nf.type = 'bandpass';
-      nf.frequency.value = 980;
-      nf.Q.value = 1.4;
-      const ng = this.ctx.createGain();
-      ng.gain.setValueAtTime(0.001, st);
-      ng.gain.linearRampToValueAtTime(0.15, st + 0.018);
-      ng.gain.exponentialRampToValueAtTime(0.001, st + 0.11);
-      n.connect(nf).connect(ng).connect(this.voiceGain);
-      n.start(st);
-      n.stop(st + 0.12);
+    // Punchy energetic chase double-bark
+    const hits = [
+      { off: 0, freq: 268, inten: 1.0, dur: 0.14 },
+      { off: 0.19, freq: 238, inten: 0.92, dur: 0.13 },
+    ];
+    hits.forEach((h) => {
+      this._synthSingleBark(t + h.off, {
+        baseFreq: h.freq + (Math.random() - 0.5) * 28,
+        intensity: h.inten,
+        duration: h.dur,
+      });
     });
   }
 
