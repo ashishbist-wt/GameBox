@@ -1,4 +1,3 @@
-import './style.css';
 import { GameEngine } from './game/engine.js';
 import { LEVELS, SABJI_TYPES } from './game/levels.js';
 
