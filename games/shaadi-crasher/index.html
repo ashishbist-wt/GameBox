@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Shaadi Crasher 3D</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="pill" id="hud-level">Haldi · 1/3</div>
+        <div class="pill accent" id="hud-jamun">Jamun 0/8</div>
+        <div class="pill" id="hud-time">65s</div>
+        <div class="pill hearts" id="hud-lives">❤❤❤</div>
+        <div class="pill score" id="hud-score">0</div>
+      </div>
+      <div class="hud-bottom">
+        <div class="meter-wrap">
+          <div class="meter-label">
+            <span id="suspicion-label">SUSPICION</span>
+            <span id="dash-status" class="ready">DASH READY</span>
+          </div>
+          <div class="meter-track">
+            <div id="suspicion-fill"></div>
+          </div>
+        </div>
+        <div id="combo-badge" class="hidden">x2</div>
+      </div>
+      <div id="banner" class="hidden"></div>
+      <div id="toast" class="hidden"></div>
+    </div>
+
+    <div id="overlay">
+      <div class="card">
+        <div class="eyebrow">3D WEDDING HEIST</div>
+        <h1 id="heading">Shaadi Crasher</h1>
+        <p id="detail">Sneak through three lavish 3D wedding functions. Swipe gulab jamuns off the banquet tables while dodging suspicious uncles and charging waiters.</p>
+        <p class="help"><strong>Move:</strong> arrows / WASD, or hold and drag. <strong>Dash:</strong> Space or DASH (knocks waiters flying!). <strong>Pause:</strong> Esc.</p>
+        <div class="themes">
+          <span class="chip haldi">Haldi</span>
+          <span class="chip sangeet">Sangeet</span>
+          <span class="chip reception">Reception</span>
+        </div>
+        <p class="help" id="best"></p>
+        <button id="start" type="button">Play</button>
+      </div>
+    </div>
+
+    <div class="tools">
+      <button id="dash" type="button">DASH</button>
+      <button id="mute" type="button" aria-label="Toggle sound">🔊</button>
+      <button id="pause" type="button" aria-label="Pause">⏸</button>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

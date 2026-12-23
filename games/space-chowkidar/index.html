@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Space Chowkidar</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <div id="overlay">
+      <div class="card">
+        <h1 id="heading">Space Chowkidar</h1>
+        <p id="detail">Aliens are raiding your colony! Protect the 3 Sintex water tanks across 5 escalating waves with your pressure-cooker cannon.</p>
+        <p class="help"><strong>Aim:</strong> mouse, touch or ← →. <strong>Fire:</strong> tap or Space. Hold until the cooker <em>whistles</em> for a piercing Seeti Blast — release in the glowing gold window for a <strong>Mega Seeti</strong>! Shoot alien plasma orbs and parachuting tiffins for power-ups.</p>
+        <div class="legend">
+          <span><i style="background:#38bdf8"></i>Shield</span>
+          <span><i style="background:#fbbf24"></i>Chai Turbo</span>
+          <span><i style="background:#a78bfa"></i>Triple Nozzle</span>
+          <span><i style="background:#fb7185"></i>Seeti Wave</span>
+        </div>
+        <p class="help" id="best"></p>
+        <button id="start" type="button">Play</button>
+      </div>
+    </div>
+    <div class="tools">
+      <button id="mute" type="button" aria-label="Toggle sound">🔊</button>
+      <button id="pause" type="button" aria-label="Pause">⏸</button>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

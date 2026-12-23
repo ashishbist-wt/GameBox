@@ -9,6 +9,8 @@ One Vercel project serves the hub and every game: https://khelbox-taupe.vercel.a
 - **Chappal Drift (3D Arcade Racer):** `/games/chappal-drift/`
 - **Chai Wala Rush (2D Train Kitchen):** `/games/chai-wala-rush/`
 - **Tabla Pulse (2D Rhythm Jam):** `/games/tabla-pulse/`
+- **Shaadi Crasher (3D Wedding Dash):** `/games/shaadi-crasher/`
+- **Space Chowkidar (2D Alien Defence):** `/games/space-chowkidar/`
 
 ## Repository Structure
 ```text
@@ -54,6 +56,8 @@ GameBox/
 | Kite Duelist | — | Coming Soon |
 | **Tabla Pulse** (2D Rooftop Rhythm Jam) | `games/tabla-pulse/` | Live |
 | Jugaad Tower | — | Coming Soon |
+| **Shaadi Crasher** | `games/shaadi-crasher/` | Live |
+| **Space Chowkidar** | `games/space-chowkidar/` | Live |
 
 ## Local Development
 
@@ -76,5 +80,5 @@ One project (`khelbox`) with Root Directory `.`. `vercel.json` runs `npm run bui
 
 ## Adding a New Game
 1. Create a folder at `games/<new-game>/` with its own `package.json`, lockfile and Vite config using `base: './'`.
-2. Add its entry in `app.js` with `playable: true` and `launchUrl: 'games/<new-game>/'`.
+2. Append its entry to the end of `GAMES` in `app.js` with `playable: true` and `launchUrl: 'games/<new-game>/'` (the hub automatically promotes the latest playable game to the hero banner and first card slot; you can also set an ISO `addedAt` date to control ordering explicitly).
 3. Deploy the `khelbox` project. `build.mjs` picks up the new folder automatically.

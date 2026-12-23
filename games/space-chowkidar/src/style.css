@@ -1,0 +1,98 @@
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, #171a38 0%, #090b1a 75%);
+  color: #fff7ed;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+body { display: grid; place-items: center; }
+canvas {
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.65);
+  border-radius: 6px;
+}
+.hidden { display: none !important; }
+#overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(6, 8, 22, 0.74);
+  backdrop-filter: blur(5px);
+  overflow: auto;
+}
+.card {
+  max-width: 470px;
+  text-align: center;
+  background: linear-gradient(180deg, #1d2144 0%, #131630 100%);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  border-radius: 20px;
+  padding: 24px 28px;
+}
+h1 {
+  margin: 0 0 8px;
+  font-size: 32px;
+  letter-spacing: -0.02em;
+  color: #fbbf24;
+  text-shadow: 0 2px 16px rgba(251, 191, 36, 0.35);
+}
+p { margin: 8px 0; line-height: 1.5; color: #e2e8f0; }
+.help { font-size: 13px; color: #a8b7d4; }
+.help strong { color: #fef08a; }
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0 6px;
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+#start {
+  margin-top: 12px;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 34px;
+  font-size: 16px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #4ade80, #22c55e);
+  color: #052e16;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(34, 197, 94, 0.35);
+  transition: transform 0.12s ease;
+}
+#start:hover { transform: scale(1.04); }
+.tools { position: fixed; right: 10px; bottom: 10px; display: flex; gap: 8px; z-index: 2; }
+.tools button {
+  border: 1px solid #ffffff33;
+  border-radius: 999px;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 12px;
+  background: #1c1633cc;
+  color: #fff7ed;
+  font-size: 16px;
+  cursor: pointer;
+}

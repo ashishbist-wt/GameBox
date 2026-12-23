@@ -273,6 +273,60 @@ const ART = {
       <ellipse cx="262" cy="186" rx="56" ry="43" fill="none" stroke="#22d3ee" stroke-width="2" opacity="0.48"/>
     </svg>
   `,
+  shaadiCrasher: `
+    <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
+      <rect width="400" height="250" fill="#831843"/>
+      <!-- Wedding tent drapes + marigold strings -->
+      <path d="M0 0 H400 V34 Q350 78 300 34 Q250 78 200 34 Q150 78 100 34 Q50 78 0 34Z" fill="#be123c"/>
+      <g fill="#fbbf24">
+        <circle cx="50" cy="66" r="6"/><circle cx="50" cy="82" r="5"/>
+        <circle cx="150" cy="66" r="6"/><circle cx="150" cy="82" r="5"/>
+        <circle cx="250" cy="66" r="6"/><circle cx="250" cy="82" r="5"/>
+        <circle cx="350" cy="66" r="6"/><circle cx="350" cy="82" r="5"/>
+      </g>
+      <!-- Buffet table -->
+      <rect x="54" y="174" width="292" height="16" rx="6" fill="#fde68a"/>
+      <path d="M62 190 H338 L326 250 H74Z" fill="#f8fafc"/>
+      <!-- Bowl of gulab jamun -->
+      <circle cx="176" cy="150" r="17" fill="#7c2d12"/>
+      <circle cx="208" cy="146" r="18" fill="#9a3412"/>
+      <circle cx="232" cy="154" r="15" fill="#7c2d12"/>
+      <path d="M146 154 H258 Q246 184 202 184 Q158 184 146 154Z" fill="#94a3b8"/>
+      <circle cx="202" cy="138" r="4" fill="#fed7aa" opacity="0.8"/>
+      <!-- A runaway jamun -->
+      <circle cx="298" cy="112" r="14" fill="#9a3412"/>
+      <path d="M262 132 Q276 112 278 118" stroke="#fde68a" stroke-width="3" stroke-dasharray="5 5" fill="none"/>
+    </svg>
+  `,
+  spaceChowkidar: `
+    <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
+      <rect width="400" height="250" fill="#0b1026"/>
+      <g fill="#fef9c3">
+        <circle cx="46" cy="40" r="2"/><circle cx="128" cy="78" r="1.5"/><circle cx="214" cy="30" r="2"/>
+        <circle cx="262" cy="108" r="1.5"/><circle cx="368" cy="34" r="2"/><circle cx="34" cy="116" r="1.5"/>
+      </g>
+      <!-- Alien saucer -->
+      <g transform="translate(300,74) rotate(10)">
+        <path d="M-22 -6 Q0 -40 22 -6Z" fill="#67e8f9" opacity="0.85"/>
+        <circle cx="0" cy="-16" r="7" fill="#4ade80"/>
+        <ellipse cx="0" cy="0" rx="46" ry="13" fill="#a78bfa"/>
+        <circle cx="-24" cy="2" r="3.5" fill="#fde047"/><circle cx="0" cy="5" r="3.5" fill="#fde047"/><circle cx="24" cy="2" r="3.5" fill="#fde047"/>
+      </g>
+      <!-- Rooftop with water tank -->
+      <rect x="0" y="194" width="400" height="56" fill="#312e81"/>
+      <rect x="0" y="190" width="400" height="8" fill="#6366f1"/>
+      <rect x="318" y="152" width="46" height="38" rx="6" fill="#1e293b"/>
+      <!-- Pressure-cooker cannon + blast -->
+      <g transform="translate(112,166)">
+        <rect x="8" y="-34" width="74" height="20" rx="8" fill="#94a3b8" transform="rotate(-24 8 -24)"/>
+        <rect x="-32" y="-22" width="62" height="46" rx="12" fill="#cbd5e1"/>
+        <rect x="-36" y="-28" width="70" height="10" rx="5" fill="#64748b"/>
+        <rect x="-6" y="-40" width="12" height="13" rx="3" fill="#0f172a"/>
+        <rect x="-60" y="-12" width="30" height="9" rx="4" fill="#0f172a"/>
+      </g>
+      <path d="M204 112 L248 92" stroke="#fde047" stroke-width="8" stroke-linecap="round" stroke-dasharray="14 14"/>
+    </svg>
+  `,
   jugaadTower: `
     <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
       <linearGradient id="jt-bg" x1="0" y1="0" x2="0" y2="1">
@@ -403,7 +457,66 @@ const GAMES = [
     playable: false,
     art: ART.jugaadTower,
   },
+  {
+    id: 'shaadi-crasher',
+    title: 'Shaadi Crasher',
+    subtitle: '3D Buffet Dash & Stealth',
+    genre: 'Action',
+    mode: 'Single-player · 3D',
+    description:
+      'Sneak through three lavish 3D wedding functions, swiping gulab jamuns while dodging suspicious uncles and charging waiters.',
+    dots: ['#22c55e', '#9a3412', '#fbbf24', '#1d4ed8'],
+    dotsLabel: '3D · 3 Functions · Dash · Combo',
+    heroTitleHtml: 'Crash the shaadi.<br /><span>Swipe the jamuns.</span>',
+    heroPills: [
+      { color: '#fde047', label: 'Haldi', value: '1/3' },
+      { color: '#e879f9', label: 'Sangeet', value: '2/3' },
+      { color: '#fb7185', label: 'Reception', value: '3/3' },
+      { color: '#fbbf24', label: 'Shahi Jamun', value: '2.5×', gold: true },
+    ],
+    playable: true,
+    launchUrl: 'games/shaadi-crasher/',
+    art: ART.shaadiCrasher,
+  },
+  {
+    id: 'space-chowkidar',
+    title: 'Space Chowkidar',
+    subtitle: 'Rooftop Alien Defence',
+    genre: 'Action',
+    mode: 'Single-player · 2D',
+    description:
+      'Defend your colony from 6 alien types, plasma orbs, and bosses with a pressure-cooker cannon, Mega Seeti blasts, and tiffin power-ups.',
+    dots: ['#4ade80', '#a78bfa', '#fde047', '#38bdf8'],
+    dotsLabel: '5 Waves · Mega Seeti · Power-ups',
+    heroTitleHtml: 'Charge the cooker.<br /><span>Blast the aliens.</span>',
+    heroPills: [
+      { color: '#38bdf8', label: 'Tarp Shield', value: '+2' },
+      { color: '#fbbf24', label: 'Chai Turbo', value: '2×' },
+      { color: '#a78bfa', label: 'Triple Nozzle', value: '3×' },
+      { color: '#fb7185', label: 'Seeti Wave', value: 'EMP' },
+      { color: '#fde047', label: 'Mega Seeti', value: 'PIERCE', gold: true },
+    ],
+    playable: true,
+    launchUrl: 'games/space-chowkidar/',
+    art: ART.spaceChowkidar,
+  },
 ];
+
+// Always bring the latest playable games to the front:
+// sort by optional `addedAt` date descending, falling back to reverse array order
+// so appending a new game at the end of GAMES puts it first automatically.
+const ORDERED_GAMES = GAMES.map((game, index) => ({
+  game,
+  index,
+  stamp: game.addedAt ? Date.parse(game.addedAt) || 0 : 0,
+}))
+  .sort((a, b) => {
+    if (a.game.playable !== b.game.playable) return a.game.playable ? -1 : 1;
+    if (!a.game.playable) return a.index - b.index;
+    if (b.stamp !== a.stamp) return b.stamp - a.stamp;
+    return b.index - a.index;
+  })
+  .map((entry) => entry.game);
 
 const GENRES = ['All', 'Stealth', 'Arcade', 'Puzzle', 'Action', 'Strategy', 'Sports', 'Rhythm'];
 
@@ -411,60 +524,13 @@ let activeGenre = 'All';
 let playableOnly = false;
 let searchTerm = '';
 
-const FEATURED = [
-  {
-    gameId: 'tabla-pulse',
-    tabLabel: 'Tabla Pulse',
-    tabBadge: 'NEW',
-    themeClass: 'theme-tabla',
-    eyebrow: 'FEATURED · NEW RELEASE',
-    titleHtml: 'Tap the brass.<br /><span>Ride the lightning.</span>',
-    descHtml:
-      'Lock into <strong>Tabla Pulse</strong> — a rooftop rhythm jam with synthesized Web Audio Bayan &amp; Dayan drums. Climb from chill dusk Dadra (82 BPM) to a storm-lit lightning finale (196 BPM).',
-    meta: ['2D Rhythm TS', 'Web Audio Tabla', '4 Escalating Talas', '2× Sam Pulse Fever', 'Keyboard & Touch'],
-    pills: [
-      { color: '#fb7185', label: 'D · Bayan Rim', value: 'GHE' },
-      { color: '#c084fc', label: 'F · Clay Bass', value: 'KA' },
-      { color: '#22d3ee', label: 'J · Syahi Ring', value: 'TIN' },
-      { color: '#fbbf24', label: 'K · Brass Rim', value: 'NA', gold: true },
-      { color: '#38bdf8', label: 'Lightning Finale', value: '196 BPM', gold: true },
-    ],
-    ctaLabel: 'Play Tabla Pulse',
-  },
-  {
-    gameId: 'kheera-chor',
-    tabLabel: 'Sabji Chor',
-    tabBadge: 'CLASSIC',
-    themeClass: '',
-    eyebrow: 'FEATURED · LIVE NOW',
-    titleHtml: 'Swipe the sabzi.<br /><span>Dodge the chappal.</span>',
-    descHtml:
-      'Jump straight into <strong>Sabji Chor</strong> — a 3D stealth-comedy heist across three lantern-lit Indian farmsteads. Swipe kheera, gajar, muli, baingan, spicy mirchi, and golden Shahi Kheeras while outsmarting Chacha and Sheru.',
-    meta: ['3D WebGL', '7 Sabji Types', '3 Nights', 'Comic Voices & Bubbles', 'Keyboard & Touch'],
-    pills: [
-      { color: '#f87171', label: 'Tamatar', value: '+80' },
-      { color: '#4ade80', label: 'Kheera', value: '+100' },
-      { color: '#fb923c', label: 'Gajar', value: '+140' },
-      { color: '#f1f5f9', label: 'Muli', value: '+160' },
-      { color: '#c084fc', label: 'Baingan', value: '+200' },
-      { color: '#fb7185', label: 'Mirchi', value: '+250' },
-      { color: '#fbbf24', label: 'Shahi Kheera', value: '+400', gold: true },
-    ],
-    ctaLabel: 'Play Sabji Chor',
-  },
-];
-
-let activeFeaturedId = 'tabla-pulse';
-
 const heroCard = document.getElementById('hero-card');
 const heroEyebrow = document.getElementById('hero-eyebrow');
 const heroTitle = document.getElementById('hero-title');
 const heroDesc = document.getElementById('hero-desc');
-const heroMeta = document.getElementById('hero-meta');
 const heroShowcase = document.getElementById('hero-showcase');
 const heroPlayLabel = document.getElementById('hero-play-label');
 const heroTabLink = document.getElementById('hero-tab-link');
-const featuredSwitcher = document.getElementById('featured-switcher');
 const heroArt = document.getElementById('hero-art');
 const filterPills = document.getElementById('filter-pills');
 const gamesGrid = document.getElementById('games-grid');
@@ -482,51 +548,66 @@ const closePlayerBtn = document.getElementById('close-player-btn');
 const fullscreenPlayerBtn = document.getElementById('fullscreen-player-btn');
 const playerFrameWrap = document.getElementById('player-frame-wrap');
 
-function getActiveFeaturedGame() {
-  return GAMES.find((g) => g.id === activeFeaturedId) || GAMES[0];
-}
+const featuredGame = ORDERED_GAMES.find((g) => g.playable);
 
 function renderFeatured() {
-  const item = FEATURED.find((f) => f.gameId === activeFeaturedId) || FEATURED[0];
-  const game = GAMES.find((g) => g.id === item.gameId);
+  const game = featuredGame;
   if (!game) return;
 
-  featuredSwitcher.innerHTML = '';
-  FEATURED.forEach((f) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.role = 'tab';
-    const isActive = f.gameId === item.gameId;
-    btn.ariaSelected = isActive ? 'true' : 'false';
-    btn.className = `featured-tab${isActive ? ' active' : ''}${f.themeClass ? ` ${f.themeClass}` : ''}`;
-    btn.innerHTML = `<span>${f.tabLabel}</span><span class="tab-badge">${f.tabBadge}</span>`;
-    btn.addEventListener('click', () => {
-      activeFeaturedId = f.gameId;
-      renderFeatured();
-    });
-    featuredSwitcher.appendChild(btn);
-  });
+  const pills =
+    game.heroPills ||
+    (game.dots ? game.dots.map((color, i) => ({ color, label: i === 0 ? game.genre : game.mode, value: '' })) : []);
 
-  heroCard.className = `hero-card${item.themeClass ? ` ${item.themeClass}` : ''}`;
-  heroEyebrow.innerHTML = `<span class="live-dot"></span><span>${item.eyebrow}</span>`;
-  heroTitle.innerHTML = item.titleHtml;
-  heroDesc.innerHTML = item.descHtml;
-  heroMeta.innerHTML = item.meta.map((m) => `<span class="meta-chip">${m}</span>`).join('');
-  heroShowcase.innerHTML = item.pills
+  heroEyebrow.innerHTML = `<span class="live-dot"></span><span>LATEST · LIVE NOW</span>`;
+  heroTitle.innerHTML = game.heroTitleHtml || `${game.title}.<br /><span>${game.subtitle}.</span>`;
+  heroDesc.innerHTML = `Jump straight into <strong>${game.title}</strong> — ${game.description}`;
+  heroShowcase.innerHTML = pills
     .map(
       (p) =>
-        `<span class="veggie-pill${p.gold ? ' gold' : ''}"><i style="background:${p.color}"></i>${p.label} <b>${p.value}</b></span>`,
+        `<span class="veggie-pill${p.gold ? ' gold' : ''}"><i style="background:${p.color}"></i>${p.label}${
+          p.value ? ` <b>${p.value}</b>` : ''
+        }</span>`,
     )
     .join('');
-  heroPlayLabel.textContent = item.ctaLabel;
+  heroPlayLabel.textContent = `Play ${game.title}`;
   heroTabLink.href = game.launchUrl;
   heroArt.innerHTML = game.art;
 }
 
 renderFeatured();
 
+// Play counts are kept in this browser only; there is no shared server-side counter.
+const PLAYS_KEY = 'khelbox:plays';
+
+function readPlays() {
+  try {
+    return JSON.parse(localStorage.getItem(PLAYS_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function playsLabel(id) {
+  const n = readPlays()[id] || 0;
+  return `Played ${n} ${n === 1 ? 'time' : 'times'} on this device`;
+}
+
+function recordPlay(id) {
+  const plays = readPlays();
+  plays[id] = (plays[id] || 0) + 1;
+  try {
+    localStorage.setItem(PLAYS_KEY, JSON.stringify(plays));
+  } catch {
+    return; // storage blocked: keep the game playable
+  }
+  // Update the text in place: re-rendering would detach a clicked link before it opens.
+  const el = document.querySelector(`[data-plays="${id}"]`);
+  if (el) el.textContent = playsLabel(id);
+}
+
 function openPlayer(game) {
   if (!game || !game.playable) return;
+  recordPlay(game.id);
   playerGameTitle.textContent = game.title;
   playerGameSub.textContent = game.subtitle;
   newtabPlayerLink.href = game.launchUrl;
@@ -545,9 +626,10 @@ function closePlayer() {
 }
 
 document.getElementById('hero-play-btn').addEventListener('click', () => {
-  openPlayer(getActiveFeaturedGame());
+  openPlayer(featuredGame);
 });
 
+heroTabLink.addEventListener('click', () => recordPlay(featuredGame.id));
 closePlayerBtn.addEventListener('click', closePlayer);
 fullscreenPlayerBtn.addEventListener('click', () => {
   if (!document.fullscreenElement) {
@@ -583,7 +665,7 @@ function renderFilters() {
 
 function renderGames() {
   const q = searchTerm.trim().toLowerCase();
-  const filtered = GAMES.filter((game) => {
+  const filtered = ORDERED_GAMES.filter((game) => {
     if (activeGenre !== 'All' && game.genre !== activeGenre) return false;
     if (playableOnly && !game.playable) return false;
     if (q) {
@@ -597,6 +679,7 @@ function renderGames() {
   emptyState.classList.toggle('hidden', filtered.length > 0);
 
   filtered.forEach((game) => {
+    const isLatest = featuredGame && game.id === featuredGame.id;
     const card = document.createElement('article');
     card.className = `game-card ${game.playable ? 'playable' : 'disabled'}`;
     if (!game.playable) {
@@ -604,7 +687,7 @@ function renderGames() {
     }
 
     const badgeHtml = game.playable
-      ? `<span class="card-badge live"><span class="live-dot"></span>Live</span>`
+      ? `<span class="card-badge live"><span class="live-dot"></span>${isLatest ? 'New' : 'Live'}</span>`
       : `<span class="card-badge soon">Coming Soon</span>`;
 
     const lockOverlay = game.playable
@@ -659,6 +742,7 @@ function renderGames() {
                 .join('')}<small>${game.dotsLabel}</small></div>`
             : ''
         }
+        ${game.playable ? `<p class="card-plays" data-plays="${game.id}">${playsLabel(game.id)}</p>` : ''}
         <div class="card-actions">${actionsHtml}</div>
       </div>
     `;
@@ -667,6 +751,7 @@ function renderGames() {
       card.querySelector(`[data-play="${game.id}"]`).addEventListener('click', () => {
         openPlayer(game);
       });
+      card.querySelector('.tab-icon-btn').addEventListener('click', () => recordPlay(game.id));
     }
 
     gamesGrid.appendChild(card);
