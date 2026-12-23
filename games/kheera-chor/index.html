@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Kheera Chor — खीरा चोर</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Fredoka:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Floating world-space UI indicators injected dynamically -->
+      <div id="world-labels"></div>
+
+      <!-- Subtle vignette / damage / stealth flash -->
+      <div id="screen-fx"></div>
+
+      <!-- Main HUD (visible during gameplay) -->
+      <div id="hud" class="hidden">
+        <div class="hud-top">
+          <div class="hud-left">
+            <div class="pill hearts-pill" id="hud-hearts" aria-label="Lives"></div>
+            <div class="pill kheera-pill">
+              <span class="kheera-icon" aria-hidden="true">🥒</span>
+              <span id="hud-kheera">0 / 5</span>
+            </div>
+            <div class="pill golden-pill" id="hud-golden-wrap">
+              <span class="gold-dot" aria-hidden="true">✦</span>
+              <span id="hud-golden">0</span>
+            </div>
+            <div class="pill score-pill">
+              <span class="label">SCORE</span>
+              <span id="hud-score">0</span>
+            </div>
+          </div>
+
+          <div class="hud-center">
+            <div class="status-banner" id="status-banner"></div>
+          </div>
+
+          <div class="hud-right">
+            <div class="pill pebble-pill" title="Decoy Pebbles (F)">
+              <span class="pebble-icon" aria-hidden="true">●</span>
+              <span id="hud-pebbles">3</span>
+            </div>
+            <div class="pill time-pill">
+              <span id="hud-time">0:00</span>
+            </div>
+            <button class="icon-btn" id="btn-mute" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+            <button class="icon-btn" id="btn-pause" title="Pause (Esc / P)" aria-label="Pause">⏸</button>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="stamina-wrap" title="Dash Stamina">
+            <div class="stamina-fill" id="hud-stamina"></div>
+          </div>
+          <div class="controls-strip" id="controls-strip">
+            <span><kbd>WASD</kbd> Move</span>
+            <span><kbd>Shift</kbd> Sneak</span>
+            <span><kbd>Space</kbd> Dash</span>
+            <span><kbd>E</kbd> Pluck</span>
+            <span><kbd>F</kbd> Pebble</span>
+            <span><kbd>Q</kbd>/<kbd>C</kbd> Camera</span>
+            <span><kbd>R</kbd> Restart</span>
+          </div>
+        </div>
+
+        <!-- Touch controls for mobile / tablet -->
+        <div class="touch-controls" id="touch-controls">
+          <div class="touch-pad" id="touch-pad">
+            <div class="touch-knob" id="touch-knob"></div>
+          </div>
+          <div class="touch-actions">
+            <button class="touch-btn" id="tbtn-sneak">Sneak</button>
+            <button class="touch-btn" id="tbtn-pebble">Stone</button>
+            <button class="touch-btn primary" id="tbtn-dash">Dash</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Title Overlay -->
+      <div id="title-overlay" class="overlay">
+        <div class="title-card">
+          <div class="hindi-badge">खीरा चोर</div>
+          <h1 class="game-title">KHEERA<br /><span>CHOR</span></h1>
+          <p class="tagline">Steal the crunch. Dodge the chappal.</p>
+
+          <div class="level-selector" id="level-selector"></div>
+
+          <div class="title-actions">
+            <button class="cta-btn" id="btn-play">
+              <span>PLAY</span>
+              <span class="arrow">→</span>
+            </button>
+          </div>
+
+          <div class="mini-hints">
+            <span><kbd>WASD</kbd> Move</span>
+            <span><kbd>Shift</kbd> Hide &amp; Sneak</span>
+            <span><kbd>Space</kbd> Dash</span>
+            <span><kbd>F</kbd> Decoy Stone</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="modal-card">
+          <div class="hindi-badge small">रुको ज़रा</div>
+          <h2>PAUSED</h2>
+          <div class="modal-actions">
+            <button class="cta-btn" id="btn-resume">RESUME</button>
+            <button class="sec-btn" id="btn-restart-pause">RESTART</button>
+            <button class="sec-btn" id="btn-menu-pause">MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Complete / Victory Overlay -->
+      <div id="win-overlay" class="overlay hidden">
+        <div class="modal-card win-card">
+          <div class="hindi-badge small" id="win-hindi">शाबाश चोर!</div>
+          <h2 id="win-title">ESCAPED!</h2>
+          <div class="stars-row" id="win-stars"></div>
+          <div class="stats-grid" id="win-stats"></div>
+          <div class="modal-actions">
+            <button class="cta-btn" id="btn-next">NEXT NIGHT →</button>
+            <button class="sec-btn" id="btn-replay-win">REPLAY</button>
+            <button class="sec-btn" id="btn-menu-win">MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Caught Overlay -->
+      <div id="lose-overlay" class="overlay hidden">
+        <div class="modal-card lose-card">
+          <div class="hindi-badge small danger">पकड़े गए!</div>
+          <h2>PAKDE GAYE!</h2>
+          <p class="modal-sub" id="lose-sub">Chacha's chappal found its mark.</p>
+          <div class="stats-grid" id="lose-stats"></div>
+          <div class="modal-actions">
+            <button class="cta-btn danger-btn" id="btn-retry">TRY AGAIN</button>
+            <button class="sec-btn" id="btn-menu-lose">MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Short toast notifications -->
+      <div id="toast-container"></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

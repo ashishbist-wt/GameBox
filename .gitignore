@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Deployment metadata
+.vercel/
+
+# OS & editor files
+.DS_Store
+*.log
+.vscode/
+.idea/
