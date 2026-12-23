@@ -6,6 +6,7 @@ A browser games hub featuring one main arcade webpage at the repository root and
 - **Game Hub Webpage (KhelBox):** https://khelbox-taupe.vercel.app
 - **Sabji Chor (3D Stealth Game):** https://kheera-chor.vercel.app
 - **Chappal Drift (3D Arcade Racer):** https://chappal-drift.vercel.app
+- **Chai Wala Rush (2D Train Kitchen):** https://chai-wala-rush.vercel.app
 
 ## Repository Structure
 ```text
@@ -25,6 +26,12 @@ GameBox/
         ├── tsconfig.json
         ├── vite.config.ts
         └── src/
+    └── chai-wala-rush/     # Chai Wala Rush 2D express train kitchen (TypeScript + Canvas + Vite)
+        ├── index.html
+        ├── package.json
+        ├── tsconfig.json
+        ├── vite.config.ts
+        └── src/
 ```
 
 ## Games
@@ -32,7 +39,7 @@ GameBox/
 | --- | --- | --- |
 | **Sabji Chor** (3D Stealth Comedy) | `games/kheera-chor/` | Live |
 | **Chappal Drift** (3D Monsoon Arcade) | `games/chappal-drift/` | Live |
-| Chai Wala Rush | — | Coming Soon |
+| **Chai Wala Rush** (2D Express Kitchen) | `games/chai-wala-rush/` | Live |
 | Auto Parkour | — | Coming Soon |
 | Bhel Builder | — | Coming Soon |
 | Gully Cricket '99 | — | Coming Soon |

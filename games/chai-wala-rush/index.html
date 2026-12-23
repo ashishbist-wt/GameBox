@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Chai Wala Rush — चाय वाला रश</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html, body { background: #1c0f08; color: #fff7ed; margin: 0; overflow: hidden; }
+      .hidden { display: none !important; }
+    </style>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Compact Top HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-left">
+          <div class="pill cash-pill">
+            <span class="label">SHIFT</span>
+            <strong id="hud-shift-cash">₹0</strong>
+            <span class="target" id="hud-target">/ ₹220</span>
+          </div>
+          <div class="pill hearts-pill" id="hud-lives" aria-label="Reputation"></div>
+          <div class="pill combo-pill hidden" id="hud-combo">×1</div>
+        </div>
+
+        <div class="hud-right">
+          <div class="pill timer-pill" id="hud-timer-pill">
+            <span class="label">TRAIN</span>
+            <strong id="hud-timer">36s</strong>
+          </div>
+          <div class="pill cups-pill">
+            <span aria-hidden="true">☕</span>
+            <strong id="hud-cups">0</strong>
+          </div>
+          <button class="icon-btn" id="btn-mute" title="Mute (M)" aria-label="Toggle Sound">🔊</button>
+          <button class="icon-btn" id="btn-pause" title="Pause (Esc / P)" aria-label="Pause">⏸</button>
+        </div>
+      </div>
+
+      <!-- Title Overlay -->
+      <div id="title-overlay" class="overlay">
+        <div class="card">
+          <div class="badge">चाय वाला रश · EXPRESS TAPRI</div>
+          <h1 class="title">CHAI WALA<br /><span>RUSH</span></h1>
+          <p class="tagline">
+            Boil, froth &amp; sling steaming cutting chai to impatient commuters before the local pulls out!
+          </p>
+
+          <div class="best-row">
+            <div><span>BEST EARNINGS</span><strong id="best-cash">₹0</strong></div>
+            <div><span>MOST CUPS</span><strong id="best-cups">0</strong></div>
+          </div>
+
+          <button class="cta-btn" id="btn-play">OPEN STALL →</button>
+
+          <div class="how-grid">
+            <div><b>1–3 / Q</b><span>Pour Chai Base</span></div>
+            <div><b>W E R T</b><span>Add Spices</span></div>
+            <div><b>Space</b><span>Froth Pull ★</span></div>
+            <div><b>A S D F</b><span>Sling to Train</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="card small">
+          <div class="badge">ज़रा रुको</div>
+          <h2>PAUSED</h2>
+          <div class="actions">
+            <button class="cta-btn" id="btn-resume">RESUME</button>
+            <button class="sec-btn" id="btn-restart-pause">RESTART</button>
+            <button class="sec-btn" id="btn-menu-pause">MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shift Clear Overlay -->
+      <div id="clear-overlay" class="overlay hidden">
+        <div class="card small success">
+          <div class="badge success">शाबाश! PLATFORM CLEARED</div>
+          <h2 id="clear-title">SHIFT 1 DONE!</h2>
+          <p class="sub" id="clear-sub">Next stop is getting busier!</p>
+          <div class="stats-grid" id="clear-stats"></div>
+          <div class="actions">
+            <button class="cta-btn" id="btn-next-shift">NEXT STATION →</button>
+            <button class="sec-btn" id="btn-menu-clear">MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="gameover-overlay" class="overlay hidden">
+        <div class="card small danger">
+          <div class="badge danger">गाड़ी छूट गई!</div>
+          <h2>RUSH OVER!</h2>
+          <p class="sub" id="go-sub">Too many commuters missed their chai.</p>
+          <div class="stats-grid" id="go-stats"></div>
+          <div class="actions">
+            <button class="cta-btn" id="btn-retry">BREW AGAIN →</button>
+            <button class="sec-btn" id="btn-menu-go">MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

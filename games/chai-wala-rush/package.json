@@ -1,0 +1,16 @@
+{
+  "name": "chai-wala-rush",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Chai Wala Rush — boil, froth, and sling steaming cutting chai to impatient commuters before the express local pulls out.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}

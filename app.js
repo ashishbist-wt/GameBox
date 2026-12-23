@@ -277,10 +277,13 @@ const GAMES = [
     title: 'Chai Wala Rush',
     subtitle: 'Express Train Kitchen',
     genre: 'Strategy',
-    mode: 'Single-player · 2D',
+    mode: 'Single-player · 2D TS',
     description:
       'Boil, froth, and sling steaming cutting chai to impatient commuters before the local pulls out of the platform.',
-    playable: false,
+    dots: ['#d97706', '#16a34a', '#dc2626', '#eab308', '#c2410c'],
+    dotsLabel: '4 Stations · Froth · Kulhad',
+    playable: true,
+    launchUrl: 'https://chai-wala-rush.vercel.app',
     art: ART.chaiWala,
   },
   {
