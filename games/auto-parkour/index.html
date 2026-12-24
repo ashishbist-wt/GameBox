@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Auto Parkour — Rooftop Rickshaw Physics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="canvas-wrap" aria-label="Auto Parkour 3D game canvas"></div>
+
+    <!-- Live Gameplay HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-left">
+        <div class="hud-pill score-pill">
+          <small>SCORE</small>
+          <strong id="hud-score">0</strong>
+        </div>
+        <div class="hud-pill">
+          <small>DIST</small>
+          <strong id="hud-dist">0m</strong>
+        </div>
+        <div class="hud-pill best-pill">
+          <small>BEST</small>
+          <strong id="hud-best">0</strong>
+        </div>
+        <div id="hud-combo" class="combo-badge hidden">×1</div>
+      </div>
+
+      <div class="hud-center">
+        <div id="hud-zone" class="zone-chip">Old Bazaar Dusk</div>
+      </div>
+
+      <div class="hud-right">
+        <div class="boost-box" aria-label="CNG Boost">
+          <span>CNG</span>
+          <div class="boost-track">
+            <div id="hud-boost-fill" class="boost-fill"></div>
+          </div>
+          <small id="hud-speed">50 km/h</small>
+        </div>
+        <button id="btn-horn" class="icon-btn" type="button" title="Horn (H)" aria-label="Honk horn">📣</button>
+        <button id="btn-mute" class="icon-btn" type="button" title="Mute (M)" aria-label="Toggle mute">🔊</button>
+      </div>
+    </div>
+
+    <!-- Dynamic Stunt Toast -->
+    <div id="stunt-toast" class="stunt-toast hidden" aria-live="polite">
+      <strong id="stunt-title">CHALO!</strong>
+      <span id="stunt-detail"></span>
+    </div>
+
+    <!-- Touch / On-screen Controls -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-left">
+        <button id="touch-left" class="touch-btn" type="button" aria-label="Backflip or brake">↺ Flip</button>
+        <button id="touch-right" class="touch-btn" type="button" aria-label="Frontflip or gas">↻ Lean</button>
+      </div>
+      <div class="touch-right">
+        <button id="touch-boost" class="touch-btn boost" type="button" aria-label="CNG Boost">🔥 CNG</button>
+        <button id="touch-jump" class="touch-btn jump" type="button" aria-label="Jump">▲ Jump</button>
+      </div>
+    </div>
+
+    <!-- Title Overlay -->
+    <div id="title-overlay" class="overlay">
+      <div class="card">
+        <div class="eyebrow">● 3D ROOFTOP PHYSICS</div>
+        <h1>Auto <span>Parkour</span></h1>
+        <p class="lead">
+          Launch your three-wheeled auto across sunset water tanks, swaying clotheslines, and wooden ramps high above rush-hour traffic.
+        </p>
+
+        <div class="controls-grid">
+          <div class="ctrl"><kbd>Space</kbd> / <kbd>↑</kbd><span>Jump &amp; Hold</span></div>
+          <div class="ctrl"><kbd>A</kbd> / <kbd>D</kbd><span>Mid-Air Flips</span></div>
+          <div class="ctrl"><kbd>Shift</kbd><span>CNG Boost</span></div>
+          <div class="ctrl"><kbd>H</kbd><span>Peep-Peep Horn</span></div>
+        </div>
+
+        <button id="btn-start" class="btn-play" type="button">
+          <span>Start Rooftop Run</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z" />
+          </svg>
+        </button>
+        <p class="best-line">High Score: <strong id="title-best">0</strong></p>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameover-overlay" class="overlay hidden">
+      <div class="card gameover-card">
+        <div id="go-badge" class="eyebrow rose">METER DOWN!</div>
+        <h2 id="go-reason">Fell into rush-hour traffic!</h2>
+        <div class="go-score-row">
+          <div>
+            <small>SCORE</small>
+            <strong id="go-score">0</strong>
+          </div>
+          <div>
+            <small>DISTANCE</small>
+            <strong id="go-dist">0m</strong>
+          </div>
+          <div>
+            <small>BEST</small>
+            <strong id="go-best">0</strong>
+          </div>
+        </div>
+        <div class="go-stats">
+          <span>🔄 <b id="go-flips">0</b> flips</span>
+          <span>👕 <b id="go-laundry">0</b> laundry</span>
+          <span>💧 <b id="go-tanks">0</b> tanks</span>
+          <span>☕ <b id="go-chai">0</b> chai</span>
+        </div>
+        <button id="btn-retry" class="btn-play" type="button">
+          <span>Ride Again</span>
+          <kbd class="btn-kbd">Space</kbd>
+        </button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

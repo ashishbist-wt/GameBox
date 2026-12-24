@@ -13,6 +13,7 @@ One Vercel project serves the hub and every game: https://khelbox-taupe.vercel.a
 - **Space Chowkidar (2D Alien Defence):** `/games/space-chowkidar/`
 - **Ludo 3D (3D Royal Board Game):** `/games/ludo-3d/`
 - **Saanp Seedhi 3D (3D Snakes & Ladders):** `/games/saanp-seedhi/`
+- **Auto Parkour (3D Rooftop Rickshaw Physics):** `/games/auto-parkour/`
 
 ## Repository Structure
 ```text
@@ -52,7 +53,7 @@ GameBox/
 | **Sabji Chor** (3D Stealth Comedy) | `games/kheera-chor/` | Live |
 | **Chappal Drift** (3D Monsoon Arcade) | `games/chappal-drift/` | Live |
 | **Chai Wala Rush** (2D Express Kitchen) | `games/chai-wala-rush/` | Live |
-| Auto Parkour | — | Coming Soon |
+| **Auto Parkour** (3D Rooftop Physics) | `games/auto-parkour/` | Live |
 | Bhel Builder | — | Coming Soon |
 | Gully Cricket '99 | — | Coming Soon |
 | Kite Duelist | — | Coming Soon |

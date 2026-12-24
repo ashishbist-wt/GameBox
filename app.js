@@ -146,20 +146,55 @@ const ART = {
   `,
   autoParkour: `
     <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
-      <linearGradient id="ap-bg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#0f766e"/>
-        <stop offset="100%" stop-color="#134e4a"/>
-      </linearGradient>
-      <rect width="400" height="250" fill="url(#ap-bg)"/>
-      <rect x="30" y="170" width="90" height="80" fill="#1e293b"/>
-      <rect x="165" y="140" width="110" height="110" fill="#0f172a"/>
-      <rect x="310" y="160" width="70" height="90" fill="#1e293b"/>
-      <rect x="205" y="114" width="38" height="26" rx="4" fill="#38bdf8"/>
+      <defs>
+        <linearGradient id="ap-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1d3f5e"/>
+          <stop offset="56%" stop-color="#c2654e"/>
+          <stop offset="100%" stop-color="#f7b96b"/>
+        </linearGradient>
+        <radialGradient id="ap-sun" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#ap-sky)"/>
+      <circle cx="292" cy="86" r="56" fill="url(#ap-sun)"/>
+      <circle cx="292" cy="86" r="22" fill="#fef3c7" opacity="0.95"/>
+      <!-- Distant skyline -->
+      <path d="M0 148 H36 V112 H76 V154 H116 V98 H158 V146 H224 V108 H266 V140 H314 V102 H356 V150 H400 V250 H0Z" fill="#3b263d" opacity="0.58"/>
+      <!-- Foreground rooftops -->
+      <rect x="0" y="168" width="128" height="82" fill="#9a5c44"/>
+      <rect x="0" y="162" width="132" height="8" fill="#cbd5e1"/>
+      <polygon points="86,162 128,162 128,142" fill="#f59e0b"/>
+      <rect x="192" y="150" width="118" height="100" fill="#7c6348"/>
+      <rect x="188" y="144" width="126" height="8" fill="#cbd5e1"/>
+      <rect x="334" y="166" width="66" height="84" fill="#4b7467"/>
+      <rect x="330" y="160" width="70" height="8" fill="#cbd5e1"/>
+      <!-- Syntex blue water tank -->
+      <rect x="218" y="114" width="38" height="30" rx="5" fill="#0284c7"/>
+      <line x1="218" y1="124" x2="256" y2="124" stroke="#38bdf8" stroke-width="2.5"/>
+      <line x1="218" y1="134" x2="256" y2="134" stroke="#38bdf8" stroke-width="2.5"/>
+      <rect x="216" y="109" width="42" height="6" rx="3" fill="#fbbf24"/>
+      <!-- Clothesline between roofs -->
+      <path d="M126 118 Q162 128 194 114" stroke="#1e293b" stroke-width="2" fill="none"/>
+      <rect x="142" y="122" width="12" height="18" rx="2" fill="#f43f5e" transform="rotate(-10 142 122)"/>
+      <rect x="160" y="124" width="12" height="20" rx="2" fill="#fbbf24" transform="rotate(8 160 124)"/>
+      <rect x="177" y="120" width="11" height="16" rx="2" fill="#38bdf8" transform="rotate(-6 177 120)"/>
+      <!-- Jump arc coins -->
+      <circle cx="132" cy="86" r="4.5" fill="#fde047"/>
+      <circle cx="164" cy="70" r="4.5" fill="#fde047"/>
+      <circle cx="198" cy="74" r="4.5" fill="#fde047"/>
+      <!-- Flying auto-rickshaw + CNG flame -->
       <g transform="translate(152,96) rotate(-18)">
-        <path d="M-36 16 L-36 -10 Q-20 -26 16 -22 L38 0 L38 16Z" fill="#22c55e"/>
-        <rect x="-36" y="-22" width="52" height="18" rx="6" fill="#fbbf24"/>
-        <circle cx="-20" cy="18" r="10" fill="#09090b"/>
-        <circle cx="24" cy="18" r="10" fill="#09090b"/>
+        <polygon points="-38,2 -68,-6 -68,12" fill="#38bdf8" opacity="0.85"/>
+        <polygon points="-38,2 -58,-2 -58,7" fill="#fef08a"/>
+        <path d="M-36 16 L-36 -10 Q-20 -26 16 -22 L38 0 L38 16Z" fill="#15803d"/>
+        <rect x="-36" y="2" width="74" height="14" rx="4" fill="#facc15"/>
+        <rect x="-36" y="-22" width="52" height="16" rx="6" fill="#1e293b"/>
+        <rect x="14" y="-12" width="14" height="14" rx="2" fill="#a5f3fc" opacity="0.75"/>
+        <circle cx="-20" cy="18" r="9.5" fill="#09090b" stroke="#facc15" stroke-width="2.5"/>
+        <circle cx="24" cy="18" r="9.5" fill="#09090b" stroke="#facc15" stroke-width="2.5"/>
+        <circle cx="40" cy="6" r="4" fill="#fef08a"/>
       </g>
     </svg>
   `,
@@ -477,6 +512,16 @@ const GAMES = [
       "Swipe kheera, gajar, muli, baingan, spicy mirchi & golden Shahi Kheeras across 3 Indian farmsteads while dodging Chacha and Sheru.",
     dots: ['#f87171', '#4ade80', '#fb923c', '#f1f5f9', '#c084fc', '#fb7185', '#fbbf24'],
     dotsLabel: '7 Sabjis · +80 to +400 pts',
+    heroTitleHtml: 'Swipe the sabzi.<br /><span>Dodge the chappal.</span>',
+    heroPills: [
+      { color: '#f87171', label: 'Tamatar', value: '+80' },
+      { color: '#4ade80', label: 'Kheera', value: '+100' },
+      { color: '#fb923c', label: 'Gajar', value: '+140' },
+      { color: '#f1f5f9', label: 'Muli', value: '+160' },
+      { color: '#c084fc', label: 'Baingan', value: '+200' },
+      { color: '#fb7185', label: 'Mirchi', value: '+250' },
+      { color: '#fbbf24', label: 'Shahi Kheera', value: '+400', gold: true },
+    ],
     playable: true,
     launchUrl: 'games/kheera-chor/',
     art: ART.kheeraChor,
@@ -514,10 +559,20 @@ const GAMES = [
     title: 'Auto Parkour',
     subtitle: 'Rooftop Rickshaw Physics',
     genre: 'Arcade',
-    mode: 'Single-player · 3D',
+    mode: 'Single-player · 3D TS',
     description:
-      'Launch a three-wheeled auto across rooftop water tanks, clotheslines, and ramps to beat rush-hour traffic.',
-    playable: false,
+      'Launch a three-wheeled auto across rooftop water tanks, swaying clotheslines, and wooden ramps while pulling mid-air flips high above rush-hour traffic.',
+    dots: ['#facc15', '#22c55e', '#38bdf8', '#fb7185'],
+    dotsLabel: '3D · Flips · CNG Boost · 3 Zones',
+    heroTitleHtml: 'Flip the auto.<br /><span>Skip the traffic.</span>',
+    heroPills: [
+      { color: '#facc15', label: 'Mid-Air Flips', value: '+250' },
+      { color: '#38bdf8', label: 'Tank Bounce', value: 'AIR' },
+      { color: '#fb7185', label: 'Laundry Smash', value: '+140' },
+      { color: '#4ade80', label: 'CNG Boost', value: 'TURBO', gold: true },
+    ],
+    playable: true,
+    launchUrl: 'games/auto-parkour/',
     art: ART.autoParkour,
   },
   {
@@ -688,13 +743,18 @@ let playableOnly = false;
 let searchTerm = '';
 
 const heroCard = document.getElementById('hero-card');
+const heroCopy = document.getElementById('hero-copy');
 const heroEyebrow = document.getElementById('hero-eyebrow');
 const heroTitle = document.getElementById('hero-title');
 const heroDesc = document.getElementById('hero-desc');
 const heroShowcase = document.getElementById('hero-showcase');
 const heroPlayLabel = document.getElementById('hero-play-label');
 const heroTabLink = document.getElementById('hero-tab-link');
-const heroArt = document.getElementById('hero-art');
+const heroDeck = document.getElementById('hero-deck');
+const deckDots = document.getElementById('deck-dots');
+const deckCaption = document.getElementById('deck-caption');
+const deckPrevBtn = document.getElementById('deck-prev-btn');
+const deckNextBtn = document.getElementById('deck-next-btn');
 const filterPills = document.getElementById('filter-pills');
 const gamesGrid = document.getElementById('games-grid');
 const emptyState = document.getElementById('empty-state');
@@ -711,33 +771,426 @@ const closePlayerBtn = document.getElementById('close-player-btn');
 const fullscreenPlayerBtn = document.getElementById('fullscreen-player-btn');
 const playerFrameWrap = document.getElementById('player-frame-wrap');
 
+const FEATURED_IDS = ['kheera-chor', 'ludo-3d', 'saanp-seedhi'];
+const featuredGames = FEATURED_IDS.map((id) => GAMES.find((g) => g.id === id && g.playable)).filter(Boolean);
 const featuredGame = ORDERED_GAMES.find((g) => g.playable);
+const AUTO_SCROLL_MS = 4200;
+let activeDeckIndex = 0;
+let deckBusy = false;
+let copySwapTimer = 0;
+let autoScrollTimer = 0;
+let deckPaused = false;
+let deckShuffleTimer = 0;
+let deckDoneTimer = 0;
 
-function renderFeatured() {
-  const game = featuredGame;
-  if (!game) return;
-
-  const pills =
-    game.heroPills ||
-    (game.dots ? game.dots.map((color, i) => ({ color, label: i === 0 ? game.genre : game.mode, value: '' })) : []);
-
-  heroEyebrow.innerHTML = `<span class="live-dot"></span><span>LATEST · LIVE NOW</span>`;
-  heroTitle.innerHTML = game.heroTitleHtml || `${game.title}.<br /><span>${game.subtitle}.</span>`;
-  heroDesc.innerHTML = `Jump straight into <strong>${game.title}</strong> — ${game.description}`;
-  heroShowcase.innerHTML = pills
-    .map(
-      (p) =>
-        `<span class="veggie-pill${p.gold ? ' gold' : ''}"><i style="background:${p.color}"></i>${p.label}${
-          p.value ? ` <b>${p.value}</b>` : ''
-        }</span>`,
-    )
-    .join('');
-  heroPlayLabel.textContent = `Play ${game.title}`;
-  heroTabLink.href = game.launchUrl;
-  heroArt.innerHTML = game.art;
+function stopAutoScroll() {
+  clearInterval(autoScrollTimer);
+  autoScrollTimer = 0;
 }
 
-renderFeatured();
+function startAutoScroll() {
+  stopAutoScroll();
+  if (featuredGames.length < 2) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  autoScrollTimer = setInterval(() => {
+    if (deckPaused || deckBusy || document.hidden || !playerModal.classList.contains('hidden')) return;
+    advanceDeck(1, -1);
+  }, AUTO_SCROLL_MS);
+}
+
+function restartAutoScroll() {
+  if (!deckPaused) startAutoScroll();
+}
+
+function hexToRgba(hex, alpha) {
+  const clean = (hex || '').replace('#', '');
+  if (clean.length !== 6) return `rgba(34, 197, 94, ${alpha})`;
+  const n = parseInt(clean, 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function activeFeaturedGame() {
+  return featuredGames[activeDeckIndex] || featuredGame;
+}
+
+function getDeckDepth(index) {
+  const total = featuredGames.length;
+  return (index - activeDeckIndex + total) % total;
+}
+
+function updateHeroCopy(game, animate = false) {
+  if (!game) return;
+  const apply = () => {
+    const pills =
+      game.heroPills ||
+      (game.dots ? game.dots.map((color, i) => ({ color, label: i === 0 ? game.genre : game.mode, value: '' })) : []);
+    const accentA = game.dots?.[0] || '#22c55e';
+    const accentB = game.dots?.[2] || game.dots?.[1] || '#fbbf24';
+
+    heroCard.style.setProperty('--hero-accent-1', hexToRgba(accentA, 0.22));
+    heroCard.style.setProperty('--hero-accent-2', hexToRgba(accentB, 0.22));
+
+    const isNewest = featuredGame && game.id === featuredGame.id;
+    const rankLabel = isNewest ? 'LATEST' : 'FEATURED';
+    heroEyebrow.innerHTML = `<span class="live-dot"></span><span>${rankLabel} · ${activeDeckIndex + 1} / ${featuredGames.length}</span>`;
+    heroTitle.innerHTML = game.heroTitleHtml || `${game.title}.<br /><span>${game.subtitle}.</span>`;
+    heroDesc.innerHTML = `Jump straight into <strong>${game.title}</strong> — ${game.description}`;
+    heroShowcase.innerHTML = pills
+      .map(
+        (p) =>
+          `<span class="veggie-pill${p.gold ? ' gold' : ''}"><i style="background:${p.color}"></i>${p.label}${
+            p.value ? ` <b>${p.value}</b>` : ''
+          }</span>`,
+      )
+      .join('');
+    heroPlayLabel.textContent = `Play ${game.title}`;
+    heroTabLink.href = game.launchUrl;
+    deckCaption.textContent = `${activeDeckIndex + 1} of ${featuredGames.length} · ${game.title}`;
+  };
+
+  if (!animate) {
+    apply();
+    return;
+  }
+  clearTimeout(copySwapTimer);
+  heroCopy.classList.add('is-swapping');
+  copySwapTimer = setTimeout(() => {
+    apply();
+    requestAnimationFrame(() => {
+      heroCopy.classList.remove('is-swapping');
+    });
+  }, 190);
+}
+
+function renderDeckDots() {
+  deckDots.innerHTML = '';
+  featuredGames.forEach((game, i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.role = 'tab';
+    dot.className = `deck-dot${i === activeDeckIndex ? ' active' : ''}`;
+    dot.ariaSelected = i === activeDeckIndex ? 'true' : 'false';
+    dot.ariaLabel = `Show ${game.title}`;
+    dot.title = game.title;
+    dot.addEventListener('click', () => selectDeckIndex(i));
+    deckDots.appendChild(dot);
+  });
+}
+
+function clearInlineCardStyles(card) {
+  card.style.removeProperty('--tx');
+  card.style.removeProperty('--ty');
+  card.style.removeProperty('--rot');
+  card.style.removeProperty('--sc');
+  card.style.removeProperty('opacity');
+  card.style.removeProperty('filter');
+  card.querySelector('.deck-swipe-badge.next')?.style.setProperty('opacity', '0');
+  card.querySelector('.deck-swipe-badge.prev')?.style.setProperty('opacity', '0');
+}
+
+function syncDeckDepths() {
+  heroDeck.querySelectorAll('.deck-card').forEach((card) => {
+    const idx = Number(card.dataset.index);
+    const depth = getDeckDepth(idx);
+    card.dataset.depth = String(depth);
+    card.setAttribute('aria-hidden', depth === 0 ? 'false' : 'true');
+    const playBtn = card.querySelector('.deck-card-play');
+    if (playBtn) playBtn.tabIndex = depth === 0 ? 0 : -1;
+    clearInlineCardStyles(card);
+  });
+  deckDots.querySelectorAll('.deck-dot').forEach((dot, i) => {
+    dot.classList.toggle('active', i === activeDeckIndex);
+    dot.ariaSelected = i === activeDeckIndex ? 'true' : 'false';
+  });
+}
+
+function advanceDeck(step, flungDir = null) {
+  if (deckBusy || featuredGames.length < 2) return;
+  const total = featuredGames.length;
+  const outIndex = activeDeckIndex;
+  const nextIndex = (activeDeckIndex + step + total) % total;
+  const outCard = heroDeck.querySelector(`.deck-card[data-index="${outIndex}"]`);
+  const dir = flungDir ?? (step > 0 ? -1 : 1);
+  const isCompact = window.innerWidth <= 1024;
+  const frontX = isCompact ? -54 : -56;
+
+  deckBusy = true;
+  clearTimeout(deckShuffleTimer);
+  clearTimeout(deckDoneTimer);
+  activeDeckIndex = nextIndex;
+  updateHeroCopy(activeFeaturedGame(), true);
+
+  if (outCard) {
+    outCard.classList.remove('is-dragging');
+    outCard.classList.add('is-leaving');
+    // Phase 1: arc smoothly out to the side while staying visible.
+    outCard.style.setProperty('--tx', `${frontX + dir * 64}%`);
+    outCard.style.setProperty('--ty', '-57%');
+    outCard.style.setProperty('--rot', `${dir * 12}deg`);
+    outCard.style.setProperty('--sc', '0.92');
+    outCard.style.filter = 'brightness(0.86)';
+    outCard.querySelector('.deck-swipe-badge.next')?.style.setProperty('opacity', '0');
+    outCard.querySelector('.deck-swipe-badge.prev')?.style.setProperty('opacity', '0');
+  }
+
+  // Slide the other two cards forward continuously underneath.
+  heroDeck.querySelectorAll('.deck-card').forEach((card) => {
+    const idx = Number(card.dataset.index);
+    if (idx === outIndex) return;
+    card.dataset.depth = String(getDeckDepth(idx));
+    card.setAttribute('aria-hidden', idx === nextIndex ? 'false' : 'true');
+    const playBtn = card.querySelector('.deck-card-play');
+    if (playBtn) playBtn.tabIndex = idx === nextIndex ? 0 : -1;
+    clearInlineCardStyles(card);
+  });
+  deckDots.querySelectorAll('.deck-dot').forEach((dot, i) => {
+    dot.classList.toggle('active', i === activeDeckIndex);
+    dot.ariaSelected = i === activeDeckIndex ? 'true' : 'false';
+  });
+
+  // Phase 2: tuck the departing card cleanly behind the stack with a continuous ease-in.
+  deckShuffleTimer = setTimeout(() => {
+    if (outCard) {
+      outCard.classList.remove('is-leaving');
+      outCard.dataset.depth = String(getDeckDepth(outIndex));
+      outCard.setAttribute('aria-hidden', 'true');
+      const playBtn = outCard.querySelector('.deck-card-play');
+      if (playBtn) playBtn.tabIndex = -1;
+      clearInlineCardStyles(outCard);
+    }
+  }, 260);
+
+  deckDoneTimer = setTimeout(() => {
+    deckBusy = false;
+  }, 660);
+}
+
+function selectDeckIndex(targetIndex) {
+  if (deckBusy || targetIndex === activeDeckIndex) return;
+  const total = featuredGames.length;
+  const forward = (targetIndex - activeDeckIndex + total) % total;
+  if (forward === 1) {
+    advanceDeck(1, -1);
+  } else if (forward === total - 1) {
+    advanceDeck(-1, 1);
+  } else {
+    activeDeckIndex = targetIndex;
+    updateHeroCopy(activeFeaturedGame(), true);
+    syncDeckDepths();
+  }
+  restartAutoScroll();
+}
+
+function buildFeaturedDeck() {
+  if (!featuredGames.length) return;
+  heroDeck.innerHTML = '';
+
+  const dragState = {
+    active: false,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    sampleX: 0,
+    sampleT: 0,
+    vx: 0,
+    dx: 0,
+    dy: 0,
+    moved: false,
+    card: null,
+  };
+
+  featuredGames.forEach((game, index) => {
+    const card = document.createElement('article');
+    card.className = 'deck-card';
+    card.dataset.index = String(index);
+    card.style.setProperty('--card-glow', hexToRgba(game.dots?.[0] || '#22c55e', 0.3));
+
+    const isNewest = featuredGame && game.id === featuredGame.id;
+    const badgeText = isNewest ? 'Latest' : index === 0 ? 'Featured' : 'Live';
+    card.innerHTML = `
+      <div class="deck-card-art">
+        <span class="deck-card-rank">${isNewest || index === 0 ? '<span class="live-dot"></span>' : ''}${badgeText}</span>
+        <span class="deck-swipe-badge next">Next →</span>
+        <span class="deck-swipe-badge prev">← Prev</span>
+        ${game.art}
+      </div>
+      <div class="deck-card-body">
+        <div class="deck-card-meta">
+          <small>${game.genre} · ${game.mode}</small>
+          <strong>${game.title}</strong>
+          <span>${game.subtitle}</span>
+        </div>
+        <button class="deck-card-play" type="button" aria-label="Play ${game.title}">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z" />
+          </svg>
+        </button>
+      </div>
+    `;
+
+    card.querySelector('.deck-card-play').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (getDeckDepth(index) !== 0) {
+        selectDeckIndex(index);
+        return;
+      }
+      openPlayer(game);
+    });
+
+    card.addEventListener('click', () => {
+      if (dragState.moved) return;
+      if (getDeckDepth(index) !== 0) {
+        selectDeckIndex(index);
+      }
+    });
+
+    card.addEventListener('pointerdown', (e) => {
+      if (deckBusy || getDeckDepth(index) !== 0) return;
+      if (e.target.closest('.deck-card-play')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+      const now = performance.now();
+      dragState.active = true;
+      deckPaused = true;
+      dragState.pointerId = e.pointerId;
+      dragState.startX = e.clientX;
+      dragState.startY = e.clientY;
+      dragState.sampleX = e.clientX;
+      dragState.sampleT = now;
+      dragState.vx = 0;
+      dragState.dx = 0;
+      dragState.dy = 0;
+      dragState.moved = false;
+      dragState.card = card;
+      card.classList.add('is-dragging');
+      heroDeck.classList.add('is-dragging-deck');
+      card.setPointerCapture?.(e.pointerId);
+    });
+
+    card.addEventListener('pointermove', (e) => {
+      if (!dragState.active || dragState.pointerId !== e.pointerId || dragState.card !== card) return;
+      const now = performance.now();
+      const dx = e.clientX - dragState.startX;
+      const dy = e.clientY - dragState.startY;
+      const dt = now - dragState.sampleT;
+      if (dt >= 16) {
+        dragState.vx = (e.clientX - dragState.sampleX) / dt;
+        dragState.sampleX = e.clientX;
+        dragState.sampleT = now;
+      }
+      dragState.dx = dx;
+      dragState.dy = dy;
+      if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+        dragState.moved = true;
+      }
+
+      const isCompact = window.innerWidth <= 1024;
+      const isMobile = window.innerWidth <= 680;
+      const frontX = isCompact ? -54 : -56;
+      const progress = Math.min(1, Math.abs(dx) / 140);
+      const pxOffset = dx * 0.95;
+      const pyOffset = dy * 0.24;
+      const rot = Math.max(-16, Math.min(16, dx * 0.055));
+
+      card.style.setProperty('--tx', `calc(${frontX}% + ${pxOffset}px)`);
+      card.style.setProperty('--ty', `calc(-52% + ${pyOffset}px)`);
+      card.style.setProperty('--rot', `${rot}deg`);
+      card.style.setProperty('--sc', `${1 - progress * 0.03}`);
+
+      const nextBadge = card.querySelector('.deck-swipe-badge.next');
+      const prevBadge = card.querySelector('.deck-swipe-badge.prev');
+      if (nextBadge) nextBadge.style.opacity = dx < -18 ? String(Math.min(1, (-dx - 18) / 70)) : '0';
+      if (prevBadge) prevBadge.style.opacity = dx > 18 ? String(Math.min(1, (dx - 18) / 70)) : '0';
+
+      // Gently lift the cards underneath in sync with drag progress.
+      const back1 = heroDeck.querySelector(`.deck-card[data-depth="1"]`);
+      const back2 = heroDeck.querySelector(`.deck-card[data-depth="2"]`);
+      const b1X = isMobile ? -45 : -44;
+      const b2X = isMobile ? -36 : isCompact ? -35 : -34;
+      const b1Rot = isMobile ? 4.5 : 5.5;
+      const b2Rot = isMobile ? 9.5 : 11.5;
+      if (back1) {
+        back1.style.setProperty('--tx', `${b1X + progress * (frontX - b1X)}%`);
+        back1.style.setProperty('--ty', `${-47 - progress * 5}%`);
+        back1.style.setProperty('--rot', `${b1Rot - progress * (b1Rot + (isMobile ? 0.6 : 1))}deg`);
+        back1.style.setProperty('--sc', `${0.935 + progress * 0.065}`);
+        back1.style.opacity = String(0.92 + progress * 0.08);
+      }
+      if (back2) {
+        back2.style.setProperty('--tx', `${b2X + progress * (b1X - b2X)}%`);
+        back2.style.setProperty('--ty', `${-42 - progress * 5}%`);
+        back2.style.setProperty('--rot', `${b2Rot - progress * (b2Rot - b1Rot)}deg`);
+        back2.style.setProperty('--sc', `${0.87 + progress * 0.065}`);
+        back2.style.opacity = String(0.78 + progress * 0.14);
+      }
+    });
+
+    const finishDrag = (e) => {
+      if (!dragState.active || dragState.pointerId !== e.pointerId || dragState.card !== card) return;
+      const dx = dragState.dx;
+      const velocity = dragState.vx;
+      dragState.active = false;
+      dragState.pointerId = null;
+      dragState.card = null;
+      card.classList.remove('is-dragging');
+      heroDeck.classList.remove('is-dragging-deck');
+      card.releasePointerCapture?.(e.pointerId);
+
+      const shouldSwipe = Math.abs(dx) > 78 || (Math.abs(dx) > 28 && Math.abs(velocity) > 0.35);
+      if (shouldSwipe) {
+        const dir = dx < 0 ? -1 : 1;
+        advanceDeck(dir < 0 ? 1 : -1, dir);
+      } else {
+        syncDeckDepths();
+      }
+      deckPaused = heroCard.matches(':hover');
+      restartAutoScroll();
+      setTimeout(() => {
+        dragState.moved = false;
+      }, 0);
+    };
+
+    card.addEventListener('pointerup', finishDrag);
+    card.addEventListener('pointercancel', finishDrag);
+    heroDeck.appendChild(card);
+  });
+
+  renderDeckDots();
+  updateHeroCopy(activeFeaturedGame(), false);
+  syncDeckDepths();
+}
+
+buildFeaturedDeck();
+startAutoScroll();
+heroCard.addEventListener('pointerenter', () => {
+  deckPaused = true;
+});
+heroCard.addEventListener('pointerleave', () => {
+  deckPaused = false;
+  restartAutoScroll();
+});
+deckPrevBtn.addEventListener('click', () => {
+  advanceDeck(-1, 1);
+  restartAutoScroll();
+});
+deckNextBtn.addEventListener('click', () => {
+  advanceDeck(1, -1);
+  restartAutoScroll();
+});
+heroDeck.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    advanceDeck(-1, 1);
+    restartAutoScroll();
+  } else if (e.key === 'ArrowRight') {
+    e.preventDefault();
+    advanceDeck(1, -1);
+    restartAutoScroll();
+  }
+});
 
 // Play counts are kept in this browser only; there is no shared server-side counter.
 const PLAYS_KEY = 'khelbox:plays';
@@ -789,10 +1242,10 @@ function closePlayer() {
 }
 
 document.getElementById('hero-play-btn').addEventListener('click', () => {
-  openPlayer(featuredGame);
+  openPlayer(activeFeaturedGame());
 });
 
-heroTabLink.addEventListener('click', () => recordPlay(featuredGame.id));
+heroTabLink.addEventListener('click', () => recordPlay(activeFeaturedGame().id));
 closePlayerBtn.addEventListener('click', closePlayer);
 fullscreenPlayerBtn.addEventListener('click', () => {
   if (!document.fullscreenElement) {
