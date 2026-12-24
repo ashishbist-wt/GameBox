@@ -1,6 +1,6 @@
 import { JungleYatraEngine } from './game/engine';
 import { JungleRenderer } from './game/renderer';
-import type { HudSnapshot, InputState, PowerId } from './game/types';
+import { BEAST_POWERS, type HudSnapshot, type InputState, type PowerId } from './game/types';
 
 const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
 const hud = document.getElementById('hud') as HTMLDivElement;
@@ -31,6 +31,17 @@ const goSub = document.getElementById('go-sub') as HTMLElement;
 
 const btnMute = document.getElementById('btn-mute') as HTMLButtonElement;
 const btnMuteTitle = document.getElementById('btn-mute-title') as HTMLButtonElement;
+const pwrBeast = document.getElementById('pwr-beast') as HTMLButtonElement;
+const beastIcon = document.getElementById('beast-icon') as HTMLElement;
+const beastName = document.getElementById('beast-name') as HTMLElement;
+const beastCharges = document.getElementById('beast-charges') as HTMLElement;
+const beastCd = document.getElementById('cd-beast') as HTMLElement;
+const bossHud = document.getElementById('boss-hud') as HTMLDivElement;
+const bossTitle = document.getElementById('boss-title') as HTMLElement;
+const bossReward = document.getElementById('boss-reward') as HTMLElement;
+const bossBarFill = document.getElementById('boss-bar-fill') as HTMLElement;
+const spiritStrip = document.getElementById('spirit-strip') as HTMLDivElement;
+let lastSpiritSig = '';
 
 function formatTime(sec: number): string {
   const s = Math.max(0, Math.floor(sec));
@@ -88,6 +99,17 @@ function updateHud(s: HudSnapshot): void {
     zoneBanner.classList.add('hidden');
   }
 
+  if (s.activeBoss && s.phase === 'playing') {
+    const meta = BEAST_POWERS[s.activeBoss.kind];
+    bossHud.classList.remove('hidden');
+    bossTitle.textContent = `👑 STAGE ${s.activeBoss.stage} · ${s.activeBoss.name.toUpperCase()} (${s.activeBoss.hindi})`;
+    bossReward.textContent = `Unlocks: ${meta.icon} ${s.activeBoss.rewardMove} ∞`;
+    const bpct = Math.max(0, Math.min(100, (s.activeBoss.hp / s.activeBoss.maxHp) * 100));
+    bossBarFill.style.width = `${bpct}%`;
+  } else {
+    bossHud.classList.add('hidden');
+  }
+
   if (s.diceRollingText && s.phase === 'playing') {
     diceBanner.classList.remove('hidden');
     diceBanner.textContent = `🎲 ${s.diceRollingText}`;
@@ -100,6 +122,55 @@ function updateHud(s: HudSnapshot): void {
   updatePowerButton('flute', s.cooldowns.flute, false);
   updatePowerButton('gulli', s.cooldowns.gulli, false);
 
+  if (s.beastPower) {
+    const meta = BEAST_POWERS[s.beastPower.kind];
+    pwrBeast.classList.remove('is-empty');
+    pwrBeast.classList.add('is-active');
+    pwrBeast.style.setProperty('--beast-color', meta.accent);
+    pwrBeast.title = `${meta.name}: ${meta.moveName} (R / C) · Passive: ${meta.passiveLabel}`;
+    beastIcon.textContent = meta.icon;
+    beastName.textContent = meta.moveName.split(' ')[1] || meta.moveName;
+    beastCharges.classList.remove('hidden');
+    beastCharges.textContent = s.beastPower.permanent ? '∞' : `×${s.beastPower.charges}`;
+    const onCd = s.beastCooldown > 0.05;
+    pwrBeast.classList.toggle('on-cd', onCd);
+    if (onCd) beastCd.textContent = s.beastCooldown.toFixed(1);
+  } else {
+    pwrBeast.classList.add('is-empty');
+    pwrBeast.classList.remove('is-active', 'on-cd');
+    pwrBeast.title = 'Defeat an animal or Stage Boss to steal its power!';
+    beastIcon.textContent = '✨';
+    beastName.textContent = 'Spirit';
+    beastCharges.classList.add('hidden');
+  }
+
+  // Unlocked permanent Boss Spirits switcher chips
+  const sig = `${s.unlockedSpirits.join(',')}|${s.beastPower?.kind ?? ''}|${s.beastPower?.permanent ? 'p' : 't'}`;
+  if (sig !== lastSpiritSig) {
+    lastSpiritSig = sig;
+    if (s.unlockedSpirits.length === 0) {
+      spiritStrip.classList.add('hidden');
+      spiritStrip.innerHTML = '';
+    } else {
+      spiritStrip.classList.remove('hidden');
+      spiritStrip.innerHTML = '';
+      for (const kind of s.unlockedSpirits) {
+        const meta = BEAST_POWERS[kind];
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        const isSel = s.beastPower?.kind === kind && Boolean(s.beastPower.permanent);
+        chip.className = `spirit-chip${isSel ? ' is-selected' : ''}`;
+        chip.textContent = `${meta.icon} ${meta.moveName.split(' ')[1] || meta.moveName}`;
+        chip.title = `Switch to permanent ${meta.name} (${meta.passiveLabel})`;
+        chip.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          engine.selectBeastPower(kind);
+        });
+        spiritStrip.appendChild(chip);
+      }
+    }
+  }
+
   if (s.phase === 'victory' && lastPhase !== 'victory') {
     victorySub.textContent = `Reached Shrine 100 in ${formatTime(s.stats.elapsedSec)}! Best: ${
       s.bestTimeSec !== null ? formatTime(s.bestTimeSec) : formatTime(s.stats.elapsedSec)
@@ -107,10 +178,10 @@ function updateHud(s: HudSnapshot): void {
     victoryStats.innerHTML = `
       <div class="stat-box"><span>SCORE</span><strong>${s.stats.score}</strong></div>
       <div class="stat-box"><span>TIME</span><strong>${formatTime(s.stats.elapsedSec)}</strong></div>
-      <div class="stat-box"><span>LADDERS CLIMBED</span><strong>${s.stats.laddersClimbed}</strong></div>
-      <div class="stat-box"><span>ANIMALS BESTED</span><strong>${s.stats.animalsAvoidedOrBeaten}</strong></div>
-      <div class="stat-box"><span>DICE ROLLED</span><strong>${s.stats.diceRolled} (max ${s.stats.highestRoll || '—'})</strong></div>
-      <div class="stat-box"><span>KNOCKBACKS</span><strong>${s.stats.timesKnockedBack}</strong></div>
+      <div class="stat-box"><span>BOSSES DEFEATED</span><strong>${s.stats.bossesDefeated} / 5</strong></div>
+      <div class="stat-box"><span>BEASTS DEFEATED</span><strong>${s.stats.animalsDefeated}</strong></div>
+      <div class="stat-box"><span>SPIRIT POWERS USED</span><strong>${s.stats.beastPowersUsed}</strong></div>
+      <div class="stat-box"><span>DICE / KNOCKBACKS</span><strong>${s.stats.diceRolled} / ${s.stats.timesKnockedBack}</strong></div>
     `;
   }
 
@@ -119,8 +190,8 @@ function updateHud(s: HudSnapshot): void {
     goStats.innerHTML = `
       <div class="stat-box"><span>FURTHEST</span><strong>${s.stats.furthestMilestone} / 100</strong></div>
       <div class="stat-box"><span>SCORE</span><strong>${s.stats.score}</strong></div>
-      <div class="stat-box"><span>LADDERS</span><strong>${s.stats.laddersClimbed}</strong></div>
-      <div class="stat-box"><span>ANIMALS BESTED</span><strong>${s.stats.animalsAvoidedOrBeaten}</strong></div>
+      <div class="stat-box"><span>BEASTS DEFEATED</span><strong>${s.stats.animalsDefeated}</strong></div>
+      <div class="stat-box"><span>SPIRIT POWERS</span><strong>${s.stats.beastPowersUsed}</strong></div>
     `;
   }
 
@@ -160,6 +231,7 @@ const queued = {
   shield: false,
   flute: false,
   gulli: false,
+  beast: false,
 };
 
 window.addEventListener('keydown', (e) => {
@@ -190,6 +262,11 @@ window.addEventListener('keydown', (e) => {
   if (code === 'KeyE' || code === 'KeyJ') queued.shield = true;
   if (code === 'KeyF' || code === 'KeyL') queued.flute = true;
   if (code === 'KeyQ' || code === 'KeyX' || code === 'KeyZ') queued.gulli = true;
+  if (code === 'KeyR' || code === 'KeyC') queued.beast = true;
+  if (code === 'Tab') {
+    e.preventDefault();
+    engine.cycleBeastPower();
+  }
 });
 
 window.addEventListener('keyup', (e) => {
@@ -219,6 +296,7 @@ const powerTriggers: [string, keyof typeof queued][] = [
   ['pwr-shield', 'shield'],
   ['pwr-flute', 'flute'],
   ['pwr-gulli', 'gulli'],
+  ['pwr-beast', 'beast'],
 ];
 for (const [id, key] of powerTriggers) {
   document.getElementById(id)?.addEventListener('pointerdown', (e) => {
@@ -264,12 +342,14 @@ function loop(now: number): void {
     shieldPressed: queued.shield,
     flutePressed: queued.flute,
     gulliPressed: queued.gulli,
+    beastPressed: queued.beast,
   };
   queued.jump = false;
   queued.dash = false;
   queued.shield = false;
   queued.flute = false;
   queued.gulli = false;
+  queued.beast = false;
 
   engine.step(dt, input);
   renderer.render(engine);

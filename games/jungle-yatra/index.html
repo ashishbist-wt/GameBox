@@ -77,6 +77,20 @@
 
         <div id="dice-banner" class="dice-banner hidden"></div>
 
+        <!-- Stage Guardian Boss Health Bar -->
+        <div id="boss-hud" class="boss-hud hidden">
+          <div class="boss-head">
+            <span id="boss-title">👑 STAGE 1 · NAGA KING</span>
+            <small id="boss-reward">Reward: Venom Spit ∞</small>
+          </div>
+          <div class="boss-bar-track">
+            <div class="boss-bar-fill" id="boss-bar-fill"></div>
+          </div>
+        </div>
+
+        <!-- Unlocked Permanent Boss Spirits Switcher -->
+        <div id="spirit-strip" class="spirit-strip hidden" aria-label="Unlocked boss spirits"></div>
+
         <!-- Bottom Power Dock -->
         <div class="power-dock">
           <button class="power-btn" id="pwr-dash" data-power="dash" title="Vayu Dash (Shift / K)">
@@ -102,6 +116,13 @@
             <span class="pwr-name">Gulli</span>
             <kbd>Q</kbd>
             <span class="pwr-cd" id="cd-gulli"></span>
+          </button>
+          <button class="power-btn beast-btn is-empty" id="pwr-beast" title="Defeat an animal to steal its power! (R / C)">
+            <span class="beast-charges hidden" id="beast-charges">×0</span>
+            <span class="pwr-icon" id="beast-icon">✨</span>
+            <span class="pwr-name" id="beast-name">Spirit</span>
+            <kbd id="beast-key">R</kbd>
+            <span class="pwr-cd" id="cd-beast"></span>
           </button>
         </div>
 
@@ -140,10 +161,10 @@
           <button class="cta-btn" id="btn-play">START YATRA →</button>
 
           <div class="tips-grid">
-            <div><b>← → / A D</b><span>Run &amp; explore</span></div>
-            <div><b>Space ×2</b><span>Super Leap</span></div>
-            <div><b>Shift · E</b><span>Dash &amp; Kavach</span></div>
-            <div><b>F · Q</b><span>Bansuri &amp; Gulli</span></div>
+            <div><b>← → / Space ×2</b><span>Run &amp; Super Leap</span></div>
+            <div><b>Shift · E · F</b><span>Dash, Kavach, Bansuri</span></div>
+            <div><b>Stomp / Q</b><span>Defeat wild &amp; boss beasts</span></div>
+            <div><b>R · Tab</b><span>Use / swap Spirit Power</span></div>
           </div>
 
           <div class="title-utility">

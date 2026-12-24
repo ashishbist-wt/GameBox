@@ -10,6 +10,136 @@ export type PickupKind = 'marigold' | 'mango' | 'shieldCharm' | 'fluteCharm';
 
 export type PowerId = 'dash' | 'shield' | 'flute' | 'gulli';
 
+export interface BeastPowerMeta {
+  kind: AnimalKind;
+  name: string;
+  moveName: string;
+  icon: string;
+  color: string;
+  accent: string;
+  maxCharges: number;
+  passiveLabel: string;
+}
+
+export const BEAST_POWERS: Record<AnimalKind, BeastPowerMeta> = {
+  monkey: {
+    kind: 'monkey',
+    name: 'Monkey Spirit',
+    moveName: 'Vine Swing',
+    icon: '🐒',
+    color: '#d97706',
+    accent: '#fde68a',
+    maxCharges: 4,
+    passiveLabel: 'Higher Jump',
+  },
+  cobra: {
+    kind: 'cobra',
+    name: 'Cobra Spirit',
+    moveName: 'Venom Spit',
+    icon: '🐍',
+    color: '#16a34a',
+    accent: '#86efac',
+    maxCharges: 5,
+    passiveLabel: 'Piercing Spit',
+  },
+  croc: {
+    kind: 'croc',
+    name: 'Croc Spirit',
+    moveName: 'Tidal Snap',
+    icon: '🐊',
+    color: '#0891b2',
+    accent: '#67e8f9',
+    maxCharges: 4,
+    passiveLabel: 'Water Walk',
+  },
+  bhalu: {
+    kind: 'bhalu',
+    name: 'Bhalu Spirit',
+    moveName: 'Ground Slam',
+    icon: '🐻',
+    color: '#b45309',
+    accent: '#fcd34d',
+    maxCharges: 3,
+    passiveLabel: '½ Knockback',
+  },
+  tiger: {
+    kind: 'tiger',
+    name: 'Tiger Spirit',
+    moveName: 'Apex Pounce',
+    icon: '🐯',
+    color: '#ea580c',
+    accent: '#fdba74',
+    maxCharges: 3,
+    passiveLabel: 'Fast Sprint',
+  },
+};
+
+export interface EquippedBeastPower {
+  kind: AnimalKind;
+  charges: number;
+  maxCharges: number;
+  permanent?: boolean;
+}
+
+export interface BossHudInfo {
+  name: string;
+  hindi: string;
+  kind: AnimalKind;
+  stage: number;
+  hp: number;
+  maxHp: number;
+  rewardMove: string;
+}
+
+export interface SpiritOrb {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  kind: AnimalKind;
+  life: number;
+}
+
+export interface VenomProjectile {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+  life: number;
+  alive: boolean;
+}
+
+export interface TidalWave {
+  x: number;
+  y: number;
+  vx: number;
+  dir: 1 | -1;
+  r: number;
+  life: number;
+  maxLife: number;
+  hitIds: number[];
+}
+
+export interface ShockwaveRing {
+  x: number;
+  y: number;
+  r: number;
+  maxR: number;
+  color: string;
+  alpha: number;
+}
+
+export interface VineSwingState {
+  anchorX: number;
+  anchorY: number;
+  length: number;
+  angle: number;
+  angVel: number;
+  timer: number;
+  facing: 1 | -1;
+}
+
 export interface BiomeDef {
   id: BiomeId;
   name: string;
@@ -224,6 +354,15 @@ export interface Animal {
   animTime: number;
   hitFlash: number;
   hasDealtHit: boolean;
+  hp: number;
+  maxHp: number;
+  defeated: boolean;
+  isBoss?: boolean;
+  bossName?: string;
+  bossHindi?: string;
+  bossStage?: number;
+  scale?: number;
+  gateX?: number;
 }
 
 export interface CoconutProjectile {
@@ -326,6 +465,11 @@ export interface Player {
   ladderT: number;
   ladderFromX: number;
   ladderFromY: number;
+  vineSwing: VineSwingState | null;
+  pounceTimer: number;
+  slamActive: boolean;
+  beastPower: EquippedBeastPower | null;
+  beastCooldown: number;
   squashX: number;
   squashY: number;
   runCycle: number;
@@ -346,6 +490,9 @@ export interface RunStats {
   diceRolled: number;
   highestRoll: number;
   animalsAvoidedOrBeaten: number;
+  animalsDefeated: number;
+  bossesDefeated: number;
+  beastPowersUsed: number;
   timesKnockedBack: number;
   hitsTaken: number;
 }
@@ -367,6 +514,10 @@ export interface HudSnapshot {
   cooldowns: PowerCooldowns;
   shieldActive: boolean;
   dashActive: boolean;
+  beastPower: EquippedBeastPower | null;
+  beastCooldown: number;
+  unlockedSpirits: AnimalKind[];
+  activeBoss: BossHudInfo | null;
   diceRollingText: string | null;
   zoneBanner: { name: string; hindi: string; milestone: number } | null;
   stats: RunStats;
@@ -383,4 +534,5 @@ export interface InputState {
   shieldPressed: boolean;
   flutePressed: boolean;
   gulliPressed: boolean;
+  beastPressed: boolean;
 }

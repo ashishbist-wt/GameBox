@@ -28,18 +28,18 @@ function makeRng(seed: number): () => number {
   };
 }
 
-function animalStats(kind: AnimalKind): { w: number; h: number; kb: number } {
+function animalStats(kind: AnimalKind): { w: number; h: number; kb: number; hp: number } {
   switch (kind) {
     case 'cobra':
-      return { w: 46, h: 46, kb: 4 };
+      return { w: 46, h: 46, kb: 4, hp: 2 };
     case 'monkey':
-      return { w: 44, h: 46, kb: 3 };
+      return { w: 44, h: 46, kb: 3, hp: 1 };
     case 'croc':
-      return { w: 78, h: 38, kb: 4 };
+      return { w: 78, h: 38, kb: 4, hp: 2 };
     case 'bhalu':
-      return { w: 68, h: 56, kb: 5 };
+      return { w: 68, h: 56, kb: 5, hp: 2 };
     case 'tiger':
-      return { w: 74, h: 48, kb: 6 };
+      return { w: 74, h: 48, kb: 6, hp: 3 };
   }
 }
 
@@ -98,6 +98,9 @@ export function generateWorld(seed = 20261224): GeneratedWorld {
       animTime: rng() * 10,
       hitFlash: 0,
       hasDealtHit: false,
+      hp: stats.hp,
+      maxHp: stats.hp,
+      defeated: false,
     });
   };
 
@@ -176,14 +179,14 @@ export function generateWorld(seed = 20261224): GeneratedWorld {
     }
   }
 
-  // --- Classic Saanp Seedhi Shortcut "Ladders" ---
+  // --- Classic Saanp Seedhi Shortcut "Ladders" (placed safely before each Stage Boss!) ---
   const ladderSpecs: [number, number, LadderKind][] = [
     [7.2, 16.0, 'bamboo'],
     [20.6, 29.8, 'vine'],
-    [34.2, 42.2, 'vine'],
-    [49.6, 58.6, 'tortoise'],
-    [63.2, 72.8, 'bamboo'],
-    [75.4, 83.2, 'lotus'],
+    [31.0, 37.2, 'vine'],
+    [49.6, 56.6, 'tortoise'],
+    [63.2, 72.2, 'bamboo'],
+    [72.8, 77.0, 'lotus'],
     [86.8, 93.6, 'vine'],
   ];
 
@@ -225,7 +228,6 @@ export function generateWorld(seed = 20261224): GeneratedWorld {
   addAnimal('cobra', 9.8);
   addAnimal('monkey', 11.7, 0, -195);
   addAnimal('cobra', 14.8);
-  addAnimal('monkey', 18.2, 0, -210);
 
   // Zone 2: Bamboo Grove — Cobras, Monkeys, first Bhalu!
   addAnimal('cobra', 23.0);
@@ -233,15 +235,12 @@ export function generateWorld(seed = 20261224): GeneratedWorld {
   addAnimal('bhalu', 28.9);
   addAnimal('cobra', 31.8);
   addAnimal('monkey', 34.4, 0, -215);
-  addAnimal('bhalu', 38.0);
-  addAnimal('cobra', 39.8);
 
   // Zone 3: Monsoon River — Crocs already at gaps + riverbank Cobras & Monkeys
   addAnimal('cobra', 41.9);
   addAnimal('monkey', 45.5, 0, -198);
   addAnimal('cobra', 50.1);
   addAnimal('bhalu', 54.0);
-  addAnimal('cobra', 58.6);
 
   // Zone 4: Ancient Ruins — Mixed pack + first Bengal Tiger!
   addAnimal('cobra', 62.6);
@@ -249,17 +248,64 @@ export function generateWorld(seed = 20261224): GeneratedWorld {
   addAnimal('bhalu', 68.8);
   addAnimal('tiger', 71.9);
   addAnimal('cobra', 75.8);
-  addAnimal('monkey', 77.6, 0, -205);
-  addAnimal('bhalu', 79.4);
 
-  // Zone 5: Tiger's Ridge — Exciting finale run to Shrine 100!
+  // Zone 5: Tiger's Ridge — Exciting finale run to Final Boss & Shrine 100!
   addAnimal('tiger', 82.6);
   addAnimal('cobra', 85.4);
   addAnimal('bhalu', 87.6);
   addAnimal('monkey', 90.2, 0, -210);
   addAnimal('tiger', 92.4);
-  addAnimal('cobra', 95.1);
-  addAnimal('tiger', 97.4);
+
+  // --- Stage Guardian Bosses (Defeat each to permanently absorb its Beast Power & shatter the Stage Seal!) ---
+  const addBoss = (
+    stage: number,
+    kind: AnimalKind,
+    milestone: number,
+    bossName: string,
+    bossHindi: string,
+    hp: number,
+    scale: number,
+    yOverride?: number,
+  ) => {
+    const base = animalStats(kind);
+    const x = milestoneToX(milestone);
+    const y = yOverride ?? (kind === 'monkey' ? -158 : 0);
+    animals.push({
+      id: nextAnimalId++,
+      kind,
+      homeX: x,
+      homeY: y,
+      x,
+      y,
+      vx: 0,
+      vy: 0,
+      w: Math.round(base.w * scale),
+      h: Math.round(base.h * scale),
+      facing: -1,
+      state: 'patrol',
+      stateTimer: 0.4,
+      attackCooldown: 0.7,
+      knockbackMilestones: Math.max(3, base.kb - 1),
+      animTime: 0,
+      hitFlash: 0,
+      hasDealtHit: false,
+      hp,
+      maxHp: hp,
+      defeated: false,
+      isBoss: true,
+      bossName,
+      bossHindi,
+      bossStage: stage,
+      scale,
+      gateX: x + 120,
+    });
+  };
+
+  addBoss(1, 'cobra', 19.1, 'Naga King', 'नागराज', 5, 1.55);
+  addBoss(2, 'monkey', 39.1, 'Vanar Chief', 'वानर सरदार', 5, 1.5, -148);
+  addBoss(3, 'croc', 59.0, 'Raja Magarmach', 'मगर राजा', 6, 1.48, 0);
+  addBoss(4, 'bhalu', 79.0, 'Kala Bhalu', 'काला भालू', 7, 1.52);
+  addBoss(5, 'tiger', 97.6, 'Sher-e-Jung', 'शेर-ए-जंग', 8, 1.58);
 
   // --- Trail Collectibles: Marigolds, Golden Mangoes (heal!), Power Charms ---
   for (let m = 2.8; m <= 98; m += 3.2) {
@@ -307,6 +353,8 @@ export function resetWorldDynamicState(world: GeneratedWorld): void {
     a.attackCooldown = 0.6;
     a.hitFlash = 0;
     a.hasDealtHit = false;
+    a.hp = a.maxHp;
+    a.defeated = false;
   }
   void WORLD;
 }

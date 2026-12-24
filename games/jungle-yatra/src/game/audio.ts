@@ -177,4 +177,61 @@ export class SoundEngine {
       this.tone(f, f * 0.96, 0.28, 'triangle', 0.1, i * 0.16);
     });
   }
+
+  public stomp(): void {
+    this.tone(280, 560, 0.11, 'triangle', 0.14);
+    this.noise(0.06, 0.08, 650);
+  }
+
+  public animalDefeat(): void {
+    this.tone(330, 660, 0.14, 'triangle', 0.13);
+    this.tone(495, 990, 0.18, 'sine', 0.12, 0.05);
+    this.noise(0.12, 0.08, 1200, 0.02);
+  }
+
+  public absorbSpirit(): void {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, i) => {
+      this.tone(f, f * 1.03, 0.18, 'sine', 0.11, i * 0.05);
+    });
+  }
+
+  public vineSwing(): void {
+    this.noise(0.24, 0.1, 950);
+    this.tone(260, 620, 0.18, 'triangle', 0.09);
+  }
+
+  public venomSpit(): void {
+    this.noise(0.14, 0.1, 2200);
+    this.tone(720, 240, 0.13, 'sawtooth', 0.075);
+  }
+
+  public tidalSnap(): void {
+    this.noise(0.26, 0.15, 720);
+    this.tone(180, 90, 0.18, 'square', 0.09);
+  }
+
+  public groundSlam(): void {
+    this.tone(140, 42, 0.32, 'sawtooth', 0.18);
+    this.noise(0.28, 0.18, 320);
+  }
+
+  public tigerPounce(): void {
+    this.tone(340, 120, 0.19, 'sawtooth', 0.13);
+    this.noise(0.24, 0.14, 1500, 0.02);
+  }
+
+  public bossDefeat(): void {
+    const fanfare = [261.63, 329.63, 392.0, 523.25, 659.25, 783.99];
+    fanfare.forEach((f, i) => {
+      this.tone(f, f * 1.02, i === 5 ? 0.55 : 0.16, 'triangle', 0.13, i * 0.075);
+      this.tone(f / 2, f / 2, 0.25, 'sine', 0.08, i * 0.075);
+    });
+    this.noise(0.35, 0.12, 850, 0.04);
+  }
+
+  public sealBreak(): void {
+    this.tone(587, 1174, 0.24, 'sine', 0.13);
+    this.noise(0.22, 0.12, 1800);
+  }
 }

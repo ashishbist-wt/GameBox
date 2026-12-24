@@ -2,6 +2,9 @@ import { SoundEngine } from './audio';
 import {
   type AmbientMote,
   type Animal,
+  type AnimalKind,
+  BEAST_POWERS,
+  type BossHudInfo,
   type CoconutProjectile,
   FINISH_X,
   type FloatingText,
@@ -14,6 +17,10 @@ import {
   type Player,
   type PowerCooldowns,
   type RunStats,
+  type ShockwaveRing,
+  type SpiritOrb,
+  type TidalWave,
+  type VenomProjectile,
   WORLD,
   getBiomeForMilestone,
   milestoneToX,
@@ -36,6 +43,10 @@ export class JungleYatraEngine {
   public cooldowns: PowerCooldowns = { dash: 0, shield: 0, flute: 0, gulli: 0 };
   public coconuts: CoconutProjectile[] = [];
   public pebbles: PebbleProjectile[] = [];
+  public venomBolts: VenomProjectile[] = [];
+  public tidalWaves: TidalWave[] = [];
+  public shockRings: ShockwaveRing[] = [];
+  public spiritOrbs: SpiritOrb[] = [];
   public fluteWaves: FluteWave[] = [];
   public particles: Particle[] = [];
   public popups: FloatingText[] = [];
@@ -49,6 +60,7 @@ export class JungleYatraEngine {
   public shakeTimer = 0;
   public shakeAmp = 0;
   public hitStopTimer = 0;
+  public unlockedSpirits: AnimalKind[] = [];
   public diceRollingText: string | null = null;
   public failReason = '';
 
@@ -64,6 +76,9 @@ export class JungleYatraEngine {
     diceRolled: 0,
     highestRoll: 0,
     animalsAvoidedOrBeaten: 0,
+    animalsDefeated: 0,
+    bossesDefeated: 0,
+    beastPowersUsed: 0,
     timesKnockedBack: 0,
     hitsTaken: 0,
   };
@@ -146,6 +161,11 @@ export class JungleYatraEngine {
       ladderT: 0,
       ladderFromX: startX,
       ladderFromY: 0,
+      vineSwing: null,
+      pounceTimer: 0,
+      slamActive: false,
+      beastPower: null,
+      beastCooldown: 0,
       squashX: 1,
       squashY: 1,
       runCycle: 0,
@@ -177,10 +197,15 @@ export class JungleYatraEngine {
     this.cooldowns = { dash: 0, shield: 0, flute: 0, gulli: 0 };
     this.coconuts = [];
     this.pebbles = [];
+    this.venomBolts = [];
+    this.tidalWaves = [];
+    this.shockRings = [];
+    this.spiritOrbs = [];
     this.fluteWaves = [];
     this.particles = [];
     this.popups = [];
     this.scoredAnimals.clear();
+    this.unlockedSpirits = [];
     this.shakeTimer = 0;
     this.hitStopTimer = 0;
     this.diceRollingText = null;
@@ -200,6 +225,9 @@ export class JungleYatraEngine {
       diceRolled: 0,
       highestRoll: 0,
       animalsAvoidedOrBeaten: 0,
+      animalsDefeated: 0,
+      bossesDefeated: 0,
+      beastPowersUsed: 0,
       timesKnockedBack: 0,
       hitsTaken: 0,
     };
@@ -225,9 +253,14 @@ export class JungleYatraEngine {
     this.player = this.createPlayer();
     this.coconuts = [];
     this.pebbles = [];
+    this.venomBolts = [];
+    this.tidalWaves = [];
+    this.shockRings = [];
+    this.spiritOrbs = [];
     this.fluteWaves = [];
     this.particles = [];
     this.popups = [];
+    this.unlockedSpirits = [];
     this.diceRollingText = null;
     this.emitHud();
   }
@@ -235,6 +268,40 @@ export class JungleYatraEngine {
   public toggleMute(): void {
     this.sound.toggleMute();
     this.emitHud();
+  }
+
+  public selectBeastPower(kind: AnimalKind): void {
+    if (!this.unlockedSpirits.includes(kind)) return;
+    const meta = BEAST_POWERS[kind];
+    this.player.beastPower = {
+      kind,
+      charges: meta.maxCharges,
+      maxCharges: meta.maxCharges,
+      permanent: true,
+    };
+    this.player.beastCooldown = 0;
+    this.sound.pickup(false);
+    this.emitHud();
+  }
+
+  public cycleBeastPower(): void {
+    if (this.unlockedSpirits.length < 2) return;
+    const curIdx = this.player.beastPower
+      ? this.unlockedSpirits.indexOf(this.player.beastPower.kind)
+      : -1;
+    const nextKind = this.unlockedSpirits[(curIdx + 1) % this.unlockedSpirits.length];
+    this.selectBeastPower(nextKind);
+  }
+
+  private nextBossSealX(fromX: number): number | null {
+    let best: number | null = null;
+    for (const a of this.world.animals) {
+      if (!a.isBoss || a.defeated || !a.gateX) continue;
+      if (a.gateX > fromX - 24) {
+        if (best === null || a.gateX < best) best = a.gateX;
+      }
+    }
+    return best;
   }
 
   public isOverRiverGap(x: number): { x: number; w: number } | null {
@@ -324,6 +391,7 @@ export class JungleYatraEngine {
     this.updatePickups();
     this.updateAnimals(dt);
     this.updateProjectiles(dt);
+    this.updateBeastEntities(dt);
     this.updateFluteWaves(dt);
     this.updateParticles(dt);
     this.updatePopups(dt);
@@ -394,10 +462,56 @@ export class JungleYatraEngine {
     p.shieldTimer = Math.max(0, p.shieldTimer - dt);
     p.flutePoseTimer = Math.max(0, p.flutePoseTimer - dt);
     p.gulliPoseTimer = Math.max(0, p.gulliPoseTimer - dt);
+    p.beastCooldown = Math.max(0, p.beastCooldown - dt);
 
     // Relax squash & stretch smoothly
     p.squashX += (1 - p.squashX) * Math.min(1, dt * 14);
     p.squashY += (1 - p.squashY) * Math.min(1, dt * 14);
+
+    // Swinging on a Monkey Spirit Vine!
+    if (p.vineSwing) {
+      const vs = p.vineSwing;
+      vs.timer += dt;
+      // Pendulum physics driving cleanly forward
+      const angAccel = (-18.5 * Math.sin(vs.angle)) * dt;
+      vs.angVel += angAccel;
+      vs.angle += vs.angVel * dt;
+      p.x = vs.anchorX + Math.sin(vs.angle) * vs.length;
+      p.y = vs.anchorY + Math.cos(vs.angle) * vs.length;
+      p.facing = vs.facing;
+      p.vx = Math.cos(vs.angle) * vs.angVel * vs.length;
+      p.vy = -Math.sin(vs.angle) * vs.angVel * vs.length;
+      p.invulnTimer = Math.max(p.invulnTimer, 0.25);
+
+      if (Math.random() < 0.45) {
+        this.particles.push({
+          x: p.x,
+          y: p.y - 24,
+          vx: -vs.facing * 40,
+          vy: 15,
+          size: 3.5,
+          color: '#86efac',
+          alpha: 0.85,
+          life: 0.3,
+          maxLife: 0.3,
+          gravity: 140,
+          shape: 'leaf',
+        });
+      }
+
+      const releaseEarly = input.jumpPressed && vs.timer > 0.14;
+      const reachedEnd = (vs.facing === 1 && vs.angle > 0.92) || (vs.facing === -1 && vs.angle < -0.92) || vs.timer > 0.88;
+      if (releaseEarly || reachedEnd) {
+        p.vineSwing = null;
+        p.vx = vs.facing * 470;
+        p.vy = -510;
+        p.jumpsLeft = 1;
+        p.invulnTimer = Math.max(p.invulnTimer, 0.4);
+        this.sound.jump(true);
+        this.spawnBurst(p.x, p.y - 20, '#86efac', 9, 'leaf', 140);
+      }
+      return;
+    }
 
     // Riding a shortcut ladder!
     if (p.ladderActive) {
@@ -482,6 +596,48 @@ export class JungleYatraEngine {
     if (input.dashPressed && this.cooldowns.dash <= 0 && p.knockbackTimer <= 0) {
       this.activateDash();
     }
+    if (input.beastPressed && p.beastPower && p.beastCooldown <= 0 && p.knockbackTimer <= 0) {
+      this.activateBeastPower();
+    }
+
+    // Tiger Apex Pounce active movement!
+    if (p.pounceTimer > 0) {
+      p.pounceTimer -= dt;
+      p.invulnTimer = Math.max(p.invulnTimer, 0.25);
+      p.x += p.vx * dt;
+      p.vy += 1250 * dt;
+      p.y += p.vy * dt;
+      if (p.y >= 0 && !this.isOverRiverGap(p.x)) {
+        p.y = 0;
+        p.vy = 0;
+        p.onGround = true;
+      }
+      if (Math.random() < 0.85) {
+        this.particles.push({
+          x: p.x - p.facing * 12,
+          y: p.y - 22 - Math.random() * 20,
+          vx: -p.facing * 120,
+          vy: (Math.random() - 0.5) * 60,
+          size: 4.5 + Math.random() * 3.5,
+          color: Math.random() < 0.5 ? '#fb923c' : '#fde047',
+          alpha: 0.95,
+          life: 0.28,
+          maxLife: 0.28,
+          gravity: 0,
+          shape: 'star',
+        });
+      }
+      // Slash any animal in our pounce arc!
+      for (const a of this.world.animals) {
+        if (a.defeated) continue;
+        if (Math.hypot(p.x - a.x, p.y - 28 - (a.y - a.h * 0.5)) < Math.max(a.w, a.h) * 0.65 + 24) {
+          this.damageAnimal(a, 3, p.x, p.y - 28, 'POUNCED!');
+        }
+      }
+      if (p.pounceTimer <= 0) p.vx *= 0.55;
+      p.x = Math.max(WORLD.startX - 40, Math.min(FINISH_X + 20, p.x));
+      return;
+    }
 
     // Knockback lock
     if (p.knockbackTimer > 0) {
@@ -513,7 +669,8 @@ export class JungleYatraEngine {
       // Standard left-right movement
       const move = (input.right ? 1 : 0) - (input.left ? 1 : 0);
       p.crouching = input.down && p.onGround;
-      const maxSpeed = p.crouching ? WORLD.runSpeed * 0.45 : WORLD.runSpeed;
+      const speedMult = p.beastPower?.kind === 'tiger' ? 1.18 : 1;
+      const maxSpeed = (p.crouching ? WORLD.runSpeed * 0.45 : WORLD.runSpeed) * speedMult;
       const targetVx = move * maxSpeed;
       const accel = p.onGround ? 18 : 11;
       p.vx += (targetVx - p.vx) * Math.min(1, dt * accel);
@@ -541,8 +698,10 @@ export class JungleYatraEngine {
       }
     }
 
-    // Clamp world horizontal bounds
-    p.x = Math.max(WORLD.startX - 40, Math.min(FINISH_X + 20, p.x));
+    // Clamp world horizontal bounds (and respect undefeated Stage Boss Seal!)
+    const sealX = this.nextBossSealX(p.x);
+    const maxWorldX = sealX !== null ? sealX - 18 : FINISH_X + 20;
+    p.x = Math.max(WORLD.startX - 40, Math.min(maxWorldX, p.x));
 
     // Jump buffering & coyote time
     if (p.onGround) {
@@ -559,8 +718,9 @@ export class JungleYatraEngine {
     }
 
     if (p.jumpBufferTimer > 0 && p.knockbackTimer <= 0 && p.dashTimer <= 0) {
+      const jumpMult = p.beastPower?.kind === 'monkey' ? 1.16 : 1;
       if (p.coyoteTimer > 0) {
-        p.vy = WORLD.jumpVel;
+        p.vy = WORLD.jumpVel * jumpMult;
         p.onGround = false;
         p.coyoteTimer = 0;
         p.jumpBufferTimer = 0;
@@ -571,7 +731,7 @@ export class JungleYatraEngine {
         this.spawnBurst(p.x, p.y - 2, '#f5e6c8', 6, 'circle', 90);
       } else if (p.jumpsLeft > 0) {
         // Super Leap (Double Jump)!
-        p.vy = WORLD.doubleJumpVel;
+        p.vy = WORLD.doubleJumpVel * jumpMult;
         p.jumpBufferTimer = 0;
         p.jumpsLeft -= 1;
         p.squashX = 0.74;
@@ -623,20 +783,41 @@ export class JungleYatraEngine {
       }
     }
 
-    // Ground collision (unless over a river gap!)
+    // Ground collision (or Croc Spirit Water Walk across river gaps!)
     if (!p.onGround && p.vy >= 0) {
       const gap = this.isOverRiverGap(p.x);
-      if (!gap && prevY <= WORLD.groundY + 10 && p.y >= WORLD.groundY) {
+      const canWaterWalk = p.beastPower?.kind === 'croc';
+      if ((!gap || canWaterWalk) && prevY <= WORLD.groundY + 10 && p.y >= WORLD.groundY) {
         p.y = WORLD.groundY;
         p.vy = 0;
         p.onGround = true;
+        if (gap && canWaterWalk && Math.abs(p.vx) > 25 && Math.random() < 0.45) {
+          this.particles.push({
+            x: p.x - p.facing * 8,
+            y: 2,
+            vx: -p.facing * 45,
+            vy: -35,
+            size: 3.8,
+            color: '#67e8f9',
+            alpha: 0.85,
+            life: 0.28,
+            maxLife: 0.28,
+            gravity: 160,
+            shape: 'circle',
+          });
+        }
       }
     }
 
     if (!wasOnGround && p.onGround) {
       p.squashX = 1.24;
       p.squashY = 0.78;
-      this.sound.land();
+      if (p.slamActive) {
+        p.slamActive = false;
+        this.triggerGroundSlamImpact();
+      } else {
+        this.sound.land();
+      }
     }
 
     // Fell into a monsoon river gap!
@@ -713,16 +894,223 @@ export class JungleYatraEngine {
     this.player.gulliPoseTimer = 0.25;
     this.sound.gulli();
     const dir = this.player.facing;
+    const startX = this.player.x + dir * 20;
+    const startY = this.player.y - 38;
+    let vx = dir * WORLD.gulliSpeed;
+    let vy = -135;
+
+    // Gentle auto-aim toward the closest living animal in front (makes overhead monkeys super fun to hit!)
+    let bestTarget: Animal | null = null;
+    let bestDist = 470;
+    for (const a of this.world.animals) {
+      if (a.defeated) continue;
+      const dx = (a.x - startX) * dir;
+      if (dx < 16 || dx > 470) continue;
+      const dist = Math.hypot(a.x - startX, a.y - a.h * 0.5 - startY);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestTarget = a;
+      }
+    }
+    if (bestTarget) {
+      const tx = bestTarget.x;
+      const ty = bestTarget.y - bestTarget.h * 0.55;
+      const flight = Math.max(0.14, Math.hypot(tx - startX, ty - startY) / WORLD.gulliSpeed);
+      vx = (tx - startX) / flight;
+      vy = (ty - startY - 0.5 * 420 * flight * flight) / flight;
+      const mag = Math.hypot(vx, vy) || 1;
+      vx = (vx / mag) * WORLD.gulliSpeed;
+      vy = (vy / mag) * WORLD.gulliSpeed;
+    }
+
     this.pebbles.push({
-      x: this.player.x + dir * 20,
-      y: this.player.y - 38,
-      vx: dir * WORLD.gulliSpeed,
-      vy: -135,
+      x: startX,
+      y: startY,
+      vx,
+      vy,
       r: 6.5,
       life: 1.0,
       alive: true,
     });
-    this.spawnBurst(this.player.x + dir * 22, this.player.y - 38, '#fcd34d', 4, 'circle', 90);
+    this.spawnBurst(startX + dir * 2, startY, '#fcd34d', 4, 'circle', 90);
+  }
+
+  private activateBeastPower(): void {
+    const p = this.player;
+    if (!p.beastPower) return;
+    const kind = p.beastPower.kind;
+    const isPerm = Boolean(p.beastPower.permanent);
+    if (!isPerm) p.beastPower.charges -= 1;
+    this.stats.beastPowersUsed += 1;
+
+    if (kind === 'monkey') {
+      const anchorX = p.x + p.facing * 155;
+      const anchorY = Math.min(-210, p.y - 195);
+      const length = Math.max(125, Math.min(245, Math.hypot(p.x - anchorX, p.y - 36 - anchorY)));
+      const angle = Math.atan2(p.x - anchorX, p.y - 36 - anchorY);
+      p.vineSwing = {
+        anchorX,
+        anchorY,
+        length,
+        angle,
+        angVel: p.facing * 3.1,
+        timer: 0,
+        facing: p.facing,
+      };
+      p.beastCooldown = isPerm ? 2.4 : 0.55;
+      p.onGround = false;
+      this.sound.vineSwing();
+      this.addPopup(p.x, p.y - 78, 'VINE SWING!', '#fde68a', 1.05);
+    } else if (kind === 'cobra') {
+      p.beastCooldown = isPerm ? 1.5 : 0.4;
+      const dir = p.facing;
+      this.venomBolts.push({
+        x: p.x + dir * 22,
+        y: p.y - 34,
+        vx: dir * 880,
+        vy: 0,
+        r: 9,
+        life: 0.9,
+        alive: true,
+      });
+      this.sound.venomSpit();
+      this.addPopup(p.x, p.y - 74, 'VENOM SPIT!', '#86efac', 1.0);
+      this.spawnBurst(p.x + dir * 26, p.y - 34, '#4ade80', 8, 'circle', 130);
+    } else if (kind === 'croc') {
+      p.beastCooldown = isPerm ? 2.1 : 0.55;
+      const dir = p.facing;
+      this.tidalWaves.push({
+        x: p.x + dir * 26,
+        y: p.y - 18,
+        vx: dir * 560,
+        dir,
+        r: 34,
+        life: 0.72,
+        maxLife: 0.72,
+        hitIds: [],
+      });
+      this.sound.tidalSnap();
+      this.addShake(5, 0.14);
+      this.addPopup(p.x, p.y - 74, 'TIDAL SNAP!', '#67e8f9', 1.05);
+      this.spawnBurst(p.x + dir * 24, p.y - 18, '#38bdf8', 12, 'circle', 170);
+    } else if (kind === 'bhalu') {
+      p.beastCooldown = isPerm ? 2.8 : 0.7;
+      p.slamActive = true;
+      p.invulnTimer = Math.max(p.invulnTimer, 0.8);
+      if (p.onGround) {
+        p.vy = -280;
+        p.onGround = false;
+      } else {
+        p.vy = Math.max(p.vy, 760);
+      }
+      this.addPopup(p.x, p.y - 78, 'GROUND SLAM!', '#fcd34d', 1.1);
+    } else if (kind === 'tiger') {
+      p.beastCooldown = isPerm ? 2.4 : 0.65;
+      p.pounceTimer = 0.42;
+      p.invulnTimer = Math.max(p.invulnTimer, 0.55);
+      p.vx = p.facing * 690;
+      p.vy = -340;
+      p.onGround = false;
+      p.squashX = 1.3;
+      p.squashY = 0.76;
+      this.sound.tigerPounce();
+      this.addShake(6, 0.16);
+      this.addPopup(p.x, p.y - 78, 'APEX POUNCE!', '#fdba74', 1.15);
+      this.spawnBurst(p.x, p.y - 24, '#fb923c', 12, 'star', 200);
+    }
+
+    if (p.beastPower && !p.beastPower.permanent && p.beastPower.charges <= 0) {
+      if (this.unlockedSpirits.length > 0) {
+        const fallback = this.unlockedSpirits[this.unlockedSpirits.length - 1];
+        const meta = BEAST_POWERS[fallback];
+        p.beastPower = { kind: fallback, charges: meta.maxCharges, maxCharges: meta.maxCharges, permanent: true };
+      } else {
+        p.beastPower = null;
+      }
+    }
+    this.emitHud();
+  }
+
+  private triggerGroundSlamImpact(): void {
+    const p = this.player;
+    this.sound.groundSlam();
+    this.addShake(11, 0.28);
+    this.hitStopTimer = 0.05;
+    this.shockRings.push({ x: p.x, y: p.y - 4, r: 22, maxR: 290, color: '#fbbf24', alpha: 0.95 });
+    this.shockRings.push({ x: p.x, y: p.y - 4, r: 10, maxR: 210, color: '#fb923c', alpha: 0.9 });
+    this.spawnBurst(p.x, p.y - 6, '#fcd34d', 20, 'circle', 240);
+
+    for (const a of this.world.animals) {
+      if (a.defeated) continue;
+      if (Math.hypot(a.x - p.x, a.y - p.y) <= 290) {
+        this.damageAnimal(a, 3, p.x, p.y, 'CRUSHED!');
+      }
+    }
+    for (const c of this.coconuts) {
+      if (c.alive && Math.hypot(c.x - p.x, c.y - p.y) <= 290) {
+        c.alive = false;
+        this.spawnBurst(c.x, c.y, '#92400e', 6, 'circle', 110);
+      }
+    }
+  }
+
+  private damageAnimal(a: Animal, amount: number, hitX: number, hitY: number, word = 'BONKED!'): void {
+    if (a.defeated) return;
+    // Sleeping regular animals take instant KO; sleeping Stage Bosses take double damage!
+    const effective = a.state === 'sleep' ? (a.isBoss ? amount * 2 : a.hp) : amount;
+    a.hp = Math.max(0, a.hp - effective);
+    a.hitFlash = 0.28;
+    a.vx = 0;
+
+    if (a.hp <= 0) {
+      a.defeated = true;
+      this.stats.animalsDefeated += 1;
+      const meta = BEAST_POWERS[a.kind];
+      if (a.isBoss) {
+        this.stats.bossesDefeated += 1;
+        this.scoreAnimalOnce(a, 650);
+        this.player.hearts = Math.min(this.player.maxHearts, this.player.hearts + 1);
+        this.sound.bossDefeat();
+        this.sound.sealBreak();
+        this.addShake(13, 0.38);
+        this.hitStopTimer = 0.08;
+        this.addPopup(a.x, a.y - a.h - 40, `👑 ${a.bossName?.toUpperCase()} DEFEATED!`, '#fde047', 1.45);
+        this.spawnBurst(a.x, a.y - a.h * 0.5, '#fde047', 30, 'star', 290);
+        this.spawnBurst(a.x, a.y - a.h * 0.5, meta.color, 26, 'star', 250);
+        if (a.gateX) {
+          this.spawnBurst(a.gateX, -110, '#67e8f9', 22, 'star', 260);
+          this.addPopup(a.gateX, -150, 'SEAL BROKEN →', '#67e8f9', 1.25);
+        }
+      } else {
+        this.scoreAnimalOnce(a, 180);
+        this.sound.animalDefeat();
+        this.addShake(6, 0.14);
+        this.hitStopTimer = 0.04;
+        this.addPopup(a.x, a.y - a.h - 24, `${meta.icon} DEFEATED!`, meta.accent, 1.15);
+        this.spawnBurst(a.x, a.y - a.h * 0.5, meta.color, 18, 'star', 220);
+      }
+
+      // Launch magnetized Beast Spirit Orb right into the player!
+      this.spiritOrbs.push({
+        x: a.x,
+        y: a.y - a.h * 0.5,
+        vx: (Math.random() - 0.5) * 90,
+        vy: a.isBoss ? -310 : -240,
+        kind: a.kind,
+        life: 6.0,
+      });
+      if (a.isBoss && !this.unlockedSpirits.includes(a.kind)) {
+        this.unlockedSpirits.push(a.kind);
+      }
+      this.emitHud();
+    } else {
+      a.state = 'stunned';
+      a.stateTimer = a.isBoss ? 1.0 : 2.6;
+      this.sound.bonk();
+      this.addShake(a.isBoss ? 5 : 3.5, 0.09);
+      this.addPopup(a.x, a.y - a.h - 20, a.isBoss ? `${word} (${a.hp}/${a.maxHp})` : word, '#fcd34d', 0.95);
+      this.spawnBurst(hitX, hitY, '#fde047', 9, 'star', 150);
+    }
   }
 
   private scoreAnimalOnce(a: Animal, pts: number): void {
@@ -773,7 +1161,9 @@ export class JungleYatraEngine {
           s.rolling = false;
           s.displayFace = s.finalFace;
           const jumpMilestones = Math.max(2, Math.round(s.finalFace * 1.45));
-          p.diceBoostTargetX = Math.min(FINISH_X - 40, p.x + jumpMilestones * WORLD.milestonePx);
+          const rawTarget = Math.min(FINISH_X - 40, p.x + jumpMilestones * WORLD.milestonePx);
+          const sealX = this.nextBossSealX(p.x);
+          p.diceBoostTargetX = sealX !== null ? Math.min(rawTarget, sealX - 180) : rawTarget;
           p.diceBoostTimer = 1.65;
           p.invulnTimer = Math.max(p.invulnTimer, 2.0);
           this.stats.diceRolled += 1;
@@ -842,6 +1232,7 @@ export class JungleYatraEngine {
     const pRight = p.x + WORLD.playerW * 0.42;
 
     for (const a of this.world.animals) {
+      if (a.defeated) continue;
       a.animTime += dt;
       a.hitFlash = Math.max(0, a.hitFlash - dt);
       a.attackCooldown = Math.max(0, a.attackCooldown - dt);
@@ -1035,25 +1426,30 @@ export class JungleYatraEngine {
       }
 
       // Collision check with player (only when animal is awake and active)
-      if (p.ladderActive || p.diceBoostTimer > 0) continue;
+      if (p.ladderActive || p.diceBoostTimer > 0 || p.pounceTimer > 0 || p.vineSwing) continue;
       const aLeft = a.x - a.w * 0.4;
       const aRight = a.x + a.w * 0.4;
       const aTop = a.y - a.h * 0.85;
       const aBot = a.y - 2;
       if (pRight > aLeft && pLeft < aRight && p.y > aTop && pTop < aBot) {
+        // Stomp from above = bounce & deal 2 dmg!
+        const isStomp = p.vy > 80 && p.y < a.y - a.h * 0.35;
+        if (isStomp) {
+          p.vy = -510;
+          p.jumpsLeft = 1;
+          p.invulnTimer = Math.max(p.invulnTimer, 0.35);
+          p.squashX = 1.25;
+          p.squashY = 0.78;
+          this.sound.stomp();
+          this.damageAnimal(a, 2, a.x, aTop, 'STOMP!');
+          continue;
+        }
         if (p.shieldTimer > 0) {
           // Kavach Shield blocks & stuns the animal!
           p.shieldTimer = 0;
           p.invulnTimer = Math.max(p.invulnTimer, 0.75);
-          a.state = 'stunned';
-          a.stateTimer = 2.6;
-          a.hitFlash = 0.35;
-          this.scoreAnimalOnce(a, 100);
+          this.damageAnimal(a, 1, a.x, a.y - a.h * 0.5, 'BLOCKED!');
           this.sound.shieldBlock();
-          this.addShake(6, 0.16);
-          this.hitStopTimer = 0.045;
-          this.addPopup(a.x, a.y - a.h - 24, 'BLOCKED!', '#fde047', 1.2);
-          this.spawnBurst(a.x, a.y - a.h * 0.5, '#fde047', 14, 'star', 200);
         } else if (p.dashTimer <= 0 && p.invulnTimer <= 0 && !a.hasDealtHit) {
           a.hasDealtHit = true;
           const labelMap: Record<Animal['kind'], string> = {
@@ -1083,16 +1479,17 @@ export class JungleYatraEngine {
     this.spawnBurst(p.x, p.y - 26, '#fb7185', 14, 'star', 190);
 
     if (knockbackMilestones > 0) {
+      const kbReduced = p.beastPower?.kind === 'bhalu' ? Math.max(1, Math.ceil(knockbackMilestones / 2)) : knockbackMilestones;
       this.stats.timesKnockedBack += 1;
       const curM = xToMilestone(p.x);
-      const targetM = Math.max(1, curM - knockbackMilestones);
+      const targetM = Math.max(1, curM - kbReduced);
       let safeX = milestoneToX(targetM);
       // Avoid dropping player directly inside a river gap!
       const gap = this.isOverRiverGap(safeX);
       if (gap) safeX = gap.x - 42;
       p.x = safeX;
       p.y = -22;
-      this.addPopup(p.x + 28, p.y - 76, `${word} -${knockbackMilestones}`, color, 1.25);
+      this.addPopup(p.x + 28, p.y - 76, `${word} -${kbReduced}`, color, 1.25);
     } else {
       this.addPopup(p.x, p.y - 76, word, color, 1.2);
     }
@@ -1161,26 +1558,114 @@ export class JungleYatraEngine {
         }
       }
       if (!pb.alive) continue;
-      // Bonk & stun animals!
+      // Bonk & damage animals!
       for (const a of this.world.animals) {
-        if (a.state === 'sleep' || a.state === 'stunned') continue;
+        if (a.defeated) continue;
         const ay = a.y - a.h * 0.5;
-        if (Math.hypot(pb.x - a.x, pb.y - ay) < Math.max(a.w, a.h) * 0.52) {
+        if (Math.hypot(pb.x - a.x, pb.y - ay) < Math.max(a.w, a.h) * 0.56 + 6) {
           pb.alive = false;
-          a.state = 'stunned';
-          a.stateTimer = 3.2;
-          a.hitFlash = 0.25;
-          a.vx = 0;
-          this.scoreAnimalOnce(a, 90);
-          this.sound.bonk();
-          this.addShake(4, 0.1);
-          this.addPopup(a.x, a.y - a.h - 20, 'BONKED!', '#fcd34d', 1.0);
-          this.spawnBurst(pb.x, pb.y, '#fde047', 10, 'star', 160);
+          this.damageAnimal(a, 1, pb.x, pb.y, 'BONKED!');
           break;
         }
       }
     }
     this.pebbles = this.pebbles.filter((pb) => pb.alive);
+  }
+
+  private updateBeastEntities(dt: number): void {
+    const p = this.player;
+    const py = p.y - 30;
+
+    // Magnetized Beast Spirit Orbs fly smoothly into the player!
+    for (const orb of this.spiritOrbs) {
+      orb.life -= dt;
+      const dx = p.x - orb.x;
+      const dy = py - orb.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      orb.vx += (dx / dist) * 1450 * dt;
+      orb.vy += (dy / dist) * 1450 * dt;
+      orb.vx *= Math.pow(0.25, dt);
+      orb.vy *= Math.pow(0.25, dt);
+      orb.x += orb.vx * dt;
+      orb.y += orb.vy * dt;
+
+      if (dist < 32 || orb.life <= 0) {
+        orb.life = 0;
+        const meta = BEAST_POWERS[orb.kind];
+        const isUnlocked = this.unlockedSpirits.includes(orb.kind);
+        p.beastPower = {
+          kind: orb.kind,
+          charges: meta.maxCharges,
+          maxCharges: meta.maxCharges,
+          permanent: isUnlocked,
+        };
+        p.beastCooldown = 0;
+        this.sound.absorbSpirit();
+        this.addPopup(
+          p.x,
+          p.y - 98,
+          isUnlocked ? `${meta.icon} ${meta.moveName.toUpperCase()} UNLOCKED ∞!` : `${meta.icon} ${meta.moveName.toUpperCase()}!`,
+          meta.accent,
+          isUnlocked ? 1.35 : 1.25,
+        );
+        this.spawnBurst(p.x, p.y - 30, meta.color, 18, 'star', 210);
+        this.emitHud();
+      }
+    }
+    this.spiritOrbs = this.spiritOrbs.filter((o) => o.life > 0);
+
+    // Cobra Venom Spit bolts (straight piercing!)
+    for (const vb of this.venomBolts) {
+      if (!vb.alive) continue;
+      vb.life -= dt;
+      vb.x += vb.vx * dt;
+      if (vb.life <= 0) {
+        vb.alive = false;
+        continue;
+      }
+      for (const c of this.coconuts) {
+        if (c.alive && Math.hypot(vb.x - c.x, vb.y - c.y) < c.r + vb.r + 6) {
+          c.alive = false;
+          this.spawnBurst(c.x, c.y, '#4ade80', 8, 'circle', 120);
+        }
+      }
+      for (const a of this.world.animals) {
+        if (a.defeated) continue;
+        if (Math.hypot(vb.x - a.x, vb.y - (a.y - a.h * 0.5)) < Math.max(a.w, a.h) * 0.55 + vb.r) {
+          vb.alive = false;
+          this.damageAnimal(a, 2, vb.x, vb.y, 'VENOM!');
+          break;
+        }
+      }
+    }
+    this.venomBolts = this.venomBolts.filter((v) => v.alive);
+
+    // Croc Tidal Snap Waves
+    for (const tw of this.tidalWaves) {
+      tw.life -= dt;
+      tw.x += tw.vx * dt;
+      for (const c of this.coconuts) {
+        if (c.alive && Math.hypot(tw.x - c.x, tw.y - c.y) < c.r + tw.r) {
+          c.alive = false;
+          this.spawnBurst(c.x, c.y, '#38bdf8', 7, 'circle', 110);
+        }
+      }
+      for (const a of this.world.animals) {
+        if (a.defeated || tw.hitIds.includes(a.id)) continue;
+        if (Math.hypot(tw.x - a.x, tw.y - (a.y - a.h * 0.5)) < Math.max(a.w, a.h) * 0.6 + tw.r * 0.8) {
+          tw.hitIds.push(a.id);
+          this.damageAnimal(a, 2, a.x, a.y - a.h * 0.5, 'SNAPPED!');
+        }
+      }
+    }
+    this.tidalWaves = this.tidalWaves.filter((t) => t.life > 0);
+
+    // Bhalu Ground Slam Shockwave Rings
+    for (const sr of this.shockRings) {
+      sr.r += dt * 520;
+      sr.alpha = Math.max(0, 1 - sr.r / sr.maxR);
+    }
+    this.shockRings = this.shockRings.filter((sr) => sr.r < sr.maxR);
   }
 
   private updateFluteWaves(dt: number): void {
@@ -1239,6 +1724,22 @@ export class JungleYatraEngine {
   public emitHud(): void {
     const m = xToMilestone(this.player.x);
     const biome = getBiomeForMilestone(m);
+    let activeBoss: BossHudInfo | null = null;
+    for (const a of this.world.animals) {
+      if (!a.isBoss || a.defeated) continue;
+      if (Math.abs(this.player.x - a.x) < 680) {
+        activeBoss = {
+          name: a.bossName || 'Guardian',
+          hindi: a.bossHindi || '',
+          kind: a.kind,
+          stage: a.bossStage || 1,
+          hp: a.hp,
+          maxHp: a.maxHp,
+          rewardMove: BEAST_POWERS[a.kind].moveName,
+        };
+        break;
+      }
+    }
     this.callbacks.onHudUpdate({
       phase: this.phase,
       milestone: Math.floor(m),
@@ -1256,6 +1757,10 @@ export class JungleYatraEngine {
       cooldowns: { ...this.cooldowns },
       shieldActive: this.player.shieldTimer > 0,
       dashActive: this.player.dashTimer > 0 || this.player.diceBoostTimer > 0,
+      beastPower: this.player.beastPower ? { ...this.player.beastPower } : null,
+      beastCooldown: this.player.beastCooldown,
+      unlockedSpirits: [...this.unlockedSpirits],
+      activeBoss,
       diceRollingText: this.diceRollingText,
       zoneBanner: this.zoneBanner,
       stats: { ...this.stats },
