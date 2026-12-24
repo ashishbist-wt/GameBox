@@ -13,6 +13,7 @@ One Vercel project serves the hub and every game: https://khelbox-taupe.vercel.a
 - **Space Chowkidar (2D Alien Defence):** `/games/space-chowkidar/`
 - **Ludo 3D (3D Royal Board Game):** `/games/ludo-3d/`
 - **Saanp Seedhi 3D (3D Snakes & Ladders):** `/games/saanp-seedhi/`
+- **Jungle Yatra (2D Saanp Seedhi Adventure):** `/games/jungle-yatra/`
 - **Auto Parkour (3D Rooftop Rickshaw Physics):** `/games/auto-parkour/`
 - **Bhel Builder (2D Cozy Snack Puzzle):** `/games/bhel-builder/`
 - **Kite Duelist (3D Terrace Wind Combat):** `/games/kite-duelist/`
@@ -65,6 +66,7 @@ GameBox/
 | **Space Chowkidar** | `games/space-chowkidar/` | Live |
 | **Ludo 3D** (3D Royal Courtyard Board) | `games/ludo-3d/` | Live |
 | **Saanp Seedhi 3D** (3D Snakes & Ladders) | `games/saanp-seedhi/` | Live |
+| **Jungle Yatra** (2D Saanp Seedhi Adventure) | `games/jungle-yatra/` | Live |
 
 ## Local Development
 

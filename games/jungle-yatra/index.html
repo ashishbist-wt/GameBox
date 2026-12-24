@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Jungle Yatra — Saanp Seedhi Adventure</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: #14362d;
+        color: #fff8e7;
+        overflow: hidden;
+        touch-action: manipulation;
+      }
+      .hidden { display: none !important; }
+    </style>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Jungle Yatra game canvas"></canvas>
+
+      <!-- Active HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-top">
+          <div class="hud-group">
+            <div class="pill score-pill">
+              <span class="pill-label">SCORE</span>
+              <strong id="hud-score">0</strong>
+            </div>
+            <div class="pill hearts-pill" id="hud-hearts" aria-label="Hearts"></div>
+            <div class="pill marigold-pill">
+              <span>🌼</span>
+              <strong id="hud-marigolds">0</strong>
+            </div>
+          </div>
+
+          <div class="hud-journey">
+            <div class="journey-meta">
+              <span id="hud-biome">Village Edge</span>
+              <strong id="hud-milestone">1 / 100</strong>
+            </div>
+            <div class="journey-track">
+              <div class="journey-fill" id="journey-fill"></div>
+              <div class="journey-zones">
+                <i style="left:20%"></i>
+                <i style="left:40%"></i>
+                <i style="left:60%"></i>
+                <i style="left:80%"></i>
+              </div>
+              <span class="journey-runner" id="journey-runner">🧭</span>
+              <span class="journey-goal">🛕</span>
+            </div>
+          </div>
+
+          <div class="hud-group hud-right">
+            <div class="pill time-pill">
+              <span class="pill-label">TIME</span>
+              <strong id="hud-time">0:00</strong>
+            </div>
+            <button class="icon-btn" id="btn-mute" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+            <button class="icon-btn" id="btn-pause" title="Pause (Esc / P)" aria-label="Pause">⏸</button>
+          </div>
+        </div>
+
+        <div id="zone-banner" class="zone-banner hidden">
+          <small id="zone-hindi">गाँव की पगडंडी</small>
+          <strong id="zone-title">Village Edge</strong>
+        </div>
+
+        <div id="dice-banner" class="dice-banner hidden"></div>
+
+        <!-- Bottom Power Dock -->
+        <div class="power-dock">
+          <button class="power-btn" id="pwr-dash" data-power="dash" title="Vayu Dash (Shift / K)">
+            <span class="pwr-icon">💨</span>
+            <span class="pwr-name">Dash</span>
+            <kbd>Shift</kbd>
+            <span class="pwr-cd" id="cd-dash"></span>
+          </button>
+          <button class="power-btn" id="pwr-shield" data-power="shield" title="Kavach Shield (E / J)">
+            <span class="pwr-icon">🛡</span>
+            <span class="pwr-name">Kavach</span>
+            <kbd>E</kbd>
+            <span class="pwr-cd" id="cd-shield"></span>
+          </button>
+          <button class="power-btn" id="pwr-flute" data-power="flute" title="Bansuri Flute (F / L)">
+            <span class="pwr-icon">🎶</span>
+            <span class="pwr-name">Bansuri</span>
+            <kbd>F</kbd>
+            <span class="pwr-cd" id="cd-flute"></span>
+          </button>
+          <button class="power-btn" id="pwr-gulli" data-power="gulli" title="Gulli Slingshot (Q / X)">
+            <span class="pwr-icon">🪨</span>
+            <span class="pwr-name">Gulli</span>
+            <kbd>Q</kbd>
+            <span class="pwr-cd" id="cd-gulli"></span>
+          </button>
+        </div>
+
+        <!-- Touch D-Pad (shown on touch/compact screens) -->
+        <div class="touch-pad touch-left">
+          <button class="touch-btn" id="touch-left" aria-label="Move Left">◀</button>
+          <button class="touch-btn" id="touch-right" aria-label="Move Right">▶</button>
+        </div>
+        <div class="touch-pad touch-right">
+          <button class="touch-btn" id="touch-duck" aria-label="Duck">▼</button>
+          <button class="touch-btn jump-btn" id="touch-jump" aria-label="Jump">▲</button>
+        </div>
+      </div>
+
+      <!-- Title Overlay -->
+      <div id="title-overlay" class="overlay">
+        <div class="card title-card">
+          <div class="badge">वन यात्रा · SAANP SEEDHI ADVENTURE</div>
+          <h1 class="title">JUNGLE<br /><span>YATRA</span></h1>
+          <p class="tagline">
+            Journey left to right across <strong>100 milestones</strong>! Climb bamboo shortcuts, roll lucky dice shrines, outsmart wild animals, and reach the hilltop shrine.
+          </p>
+
+          <div class="best-banner">
+            <div>
+              <span>BEST SCORE</span>
+              <strong id="title-best-score">0</strong>
+            </div>
+            <div class="divider"></div>
+            <div>
+              <span>FASTEST RUN</span>
+              <strong id="title-best-time">—</strong>
+            </div>
+          </div>
+
+          <button class="cta-btn" id="btn-play">START YATRA →</button>
+
+          <div class="tips-grid">
+            <div><b>← → / A D</b><span>Run &amp; explore</span></div>
+            <div><b>Space ×2</b><span>Super Leap</span></div>
+            <div><b>Shift · E</b><span>Dash &amp; Kavach</span></div>
+            <div><b>F · Q</b><span>Bansuri &amp; Gulli</span></div>
+          </div>
+
+          <div class="title-utility">
+            <button class="mini-toggle" id="btn-mute-title" aria-label="Toggle Sound">🔊 Sound On</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="card small-card">
+          <div class="badge">विश्राम · TAKE A BREATHER</div>
+          <h2>PAUSED</h2>
+          <p class="sub">The jungle holds its breath for you.</p>
+          <div class="actions">
+            <button class="cta-btn" id="btn-resume">RESUME</button>
+            <button class="sec-btn" id="btn-restart-pause">RESTART</button>
+            <button class="sec-btn" id="btn-menu-pause">MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory Overlay -->
+      <div id="victory-overlay" class="overlay hidden">
+        <div class="card small-card victory-card">
+          <div class="badge gold">शिखर दर्शन · MILESTONE 100</div>
+          <h2>SHRINE REACHED!</h2>
+          <p class="sub" id="victory-sub">You conquered every wild beast from Village Edge to Tiger's Ridge!</p>
+          <div class="stats-grid" id="victory-stats"></div>
+          <div class="actions">
+            <button class="cta-btn" id="btn-play-again">PLAY AGAIN →</button>
+            <button class="sec-btn" id="btn-menu-victory">MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="gameover-overlay" class="overlay hidden">
+        <div class="card small-card gameover-card">
+          <div class="badge danger">यात्रा रुकी · JOURNEY HALTED</div>
+          <h2>OUT OF HEARTS</h2>
+          <p class="sub" id="go-sub">The jungle got the best of you this time.</p>
+          <div class="stats-grid" id="go-stats"></div>
+          <div class="actions">
+            <button class="cta-btn" id="btn-retry">RETRY YATRA →</button>
+            <button class="sec-btn" id="btn-menu-go">MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

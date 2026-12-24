@@ -536,6 +536,72 @@ const ART = {
       <path d="M352 188 Q357 196 352 202 Q347 196 352 188Z" fill="#fde047"/>
     </svg>
   `,
+  jungleYatra: `
+    <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="jy-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#164d47"/>
+          <stop offset="56%" stop-color="#2d7a64"/>
+          <stop offset="100%" stop-color="#f5c97a"/>
+        </linearGradient>
+        <radialGradient id="jy-sun" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#jy-sky)"/>
+      <circle cx="315" cy="70" r="60" fill="url(#jy-sun)"/>
+      <circle cx="315" cy="70" r="24" fill="#fef3c7"/>
+      <!-- Rolling jungle hills -->
+      <path d="M0 156 Q90 120 190 150 T400 132 L400 250 L0 250Z" fill="#1b5748"/>
+      <path d="M0 176 Q110 152 230 178 T400 162 L400 250 L0 250Z" fill="#154434"/>
+      <!-- Distant hilltop shrine silhouette at 100 -->
+      <g transform="translate(332,126)" fill="#f59e0b" opacity="0.9">
+        <path d="M-20 26 L-12 -4 Q0 -26 12 -4 L20 26Z"/>
+        <circle cx="0" cy="-18" r="4" fill="#fef08a"/>
+      </g>
+      <!-- Trail ground -->
+      <rect x="0" y="196" width="400" height="54" fill="#6b4226"/>
+      <rect x="0" y="190" width="400" height="12" fill="#4c9e47"/>
+      <!-- Bamboo shortcut ladder + arc -->
+      <path d="M108 188 Q195 62 290 122" stroke="#fde047" stroke-width="3.5" fill="none" stroke-dasharray="10 8" opacity="0.8"/>
+      <g stroke="#eab308" stroke-width="4.5" stroke-linecap="round">
+        <line x1="92" y1="194" x2="112" y2="122"/>
+        <line x1="112" y1="194" x2="132" y2="122"/>
+        <line x1="96" y1="176" x2="116" y2="176" stroke="#fde047" stroke-width="3"/>
+        <line x1="101" y1="158" x2="121" y2="158" stroke="#fde047" stroke-width="3"/>
+        <line x1="106" y1="140" x2="126" y2="140" stroke="#fde047" stroke-width="3"/>
+      </g>
+      <!-- Milestone stone -->
+      <rect x="34" y="160" width="24" height="32" rx="10" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+      <text x="46" y="182" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="11" fill="#1e293b">1</text>
+      <!-- Lucky die glowing above pedestal -->
+      <g transform="translate(216,138) rotate(-14)">
+        <rect x="-15" y="-15" width="30" height="30" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="2.5"/>
+        <circle cx="-6" cy="-6" r="2.6" fill="#b91c1c"/>
+        <circle cx="6" cy="6" r="2.6" fill="#b91c1c"/>
+        <circle cx="0" cy="0" r="2.6" fill="#b91c1c"/>
+      </g>
+      <!-- Traveler with Kavach aura & flowing saffron scarf -->
+      <g transform="translate(154,158)">
+        <circle cx="0" cy="8" r="28" fill="#fde047" opacity="0.2" stroke="#fde047" stroke-width="2.5"/>
+        <path d="M-8 0 Q-28 -2 -38 8" stroke="#f97316" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <rect x="-8" y="-2" width="16" height="22" rx="6" fill="#0f766e"/>
+        <circle cx="0" cy="-12" r="9.5" fill="#d9915b"/>
+        <rect x="-9" y="-17" width="18" height="4" rx="2" fill="#e11d48"/>
+      </g>
+      <!-- Fierce Bengal Tiger ambush ahead -->
+      <g transform="translate(284,174)">
+        <ellipse cx="0" cy="0" rx="28" ry="13" fill="#ea580c"/>
+        <rect x="-12" y="-12" width="4" height="14" fill="#18181b"/>
+        <rect x="-1" y="-12" width="4" height="14" fill="#18181b"/>
+        <rect x="10" y="-11" width="4" height="13" fill="#18181b"/>
+        <circle cx="-24" cy="-6" r="12" fill="#f97316"/>
+        <circle cx="-28" cy="-9" r="2.5" fill="#fef08a"/>
+        <path d="M24 -4 Q38 -20 34 -28" stroke="#ea580c" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
+  `,
 };
 
 const GAMES = [
@@ -773,6 +839,27 @@ const GAMES = [
     playable: true,
     launchUrl: 'games/saanp-seedhi/',
     art: ART.saanpSeedhi,
+  },
+  {
+    id: 'jungle-yatra',
+    title: 'Jungle Yatra',
+    subtitle: 'Saanp Seedhi Adventure',
+    genre: 'Action',
+    mode: 'Single-player · 2D TS',
+    description:
+      'Journey left to right across 100 jungle milestones! Climb bamboo shortcuts, roll lucky dice shrines, dodge cobras, monkeys, bears, crocs & tigers, and unleash Bansuri, Kavach & Vayu Dash powers.',
+    dots: ['#34d399', '#fbbf24', '#38bdf8', '#fb7185'],
+    dotsLabel: '100 Milestones · 5 Animals · 5 Powers',
+    heroTitleHtml: 'Dodge the wild.<br /><span>Reach shrine 100.</span>',
+    heroPills: [
+      { color: '#34d399', label: 'Shortcuts', value: '7' },
+      { color: '#fbbf24', label: 'Dice Shrines', value: '6' },
+      { color: '#38bdf8', label: 'Powers', value: '5' },
+      { color: '#fb7185', label: 'Finish on', value: '100', gold: true },
+    ],
+    playable: true,
+    launchUrl: 'games/jungle-yatra/',
+    art: ART.jungleYatra,
   },
 ];
 
