@@ -831,10 +831,11 @@ export class GameEngine {
       });
     });
 
-    // Dogs (Sheru)
+    // Dogs (Sheru) — pick a fresh random open sleeping spot on every run!
     lv.dogs.forEach((dDef, idx) => {
+      const spot = this._pickDogSleepSpot(dDef, lv);
       const dm = createDogModel();
-      dm.root.position.set(dDef.x, 0, dDef.z);
+      dm.root.position.set(spot.x, 0, spot.z);
       const cone = createVisionCone(dDef.viewDist, 0.85, 0xffb703);
       cone.material.opacity = 0.14;
       dm.root.add(cone);
@@ -842,11 +843,11 @@ export class GameEngine {
       this.dogs.push({
         id: `dog-${idx}`,
         name: dDef.name,
-        homeX: dDef.x,
-        homeZ: dDef.z,
-        x: dDef.x,
-        z: dDef.z,
-        yaw: 0,
+        homeX: spot.x,
+        homeZ: spot.z,
+        x: spot.x,
+        z: spot.z,
+        yaw: spot.yaw,
         radius: 0.44,
         speed: dDef.speed,
         chaseSpeed: dDef.chaseSpeed,
@@ -854,8 +855,8 @@ export class GameEngine {
         viewDist: dDef.viewDist,
         state: 'sleep', // sleep | investigate | chase | return
         suspicion: 0,
-        targetX: dDef.x,
-        targetZ: dDef.z,
+        targetX: spot.x,
+        targetZ: spot.z,
         stateTimer: 0,
         barkTimer: 0,
         slideSign: 1,
@@ -871,6 +872,62 @@ export class GameEngine {
     this.callbacks.onModeChange?.(mode);
     this.callbacks.onLevelChange?.(this.levelIndex, this.level);
     this._emitHud();
+  }
+
+  _pickDogSleepSpot(dDef, lv) {
+    const margin = 2.4;
+    const minPlayerDist = 7.0;
+    const minX = -lv.width / 2 + margin;
+    const maxX = lv.width / 2 - margin;
+    const minZ = -lv.depth / 2 + margin;
+    // Keep Sheru out of the immediate south entrance corridor
+    const maxZ = Math.min(lv.depth / 2 - margin, lv.spawn.z - 4.0);
+
+    for (let attempt = 0; attempt < 80; attempt++) {
+      const x = minX + Math.random() * (maxX - minX);
+      const z = minZ + Math.random() * Math.max(2, maxZ - minZ);
+
+      if (Math.hypot(x - lv.spawn.x, z - lv.spawn.z) < minPlayerDist) continue;
+
+      let blocked = false;
+      for (const box of this.colliders) {
+        if (Math.abs(x - box.x) < box.w / 2 + 1.05 && Math.abs(z - box.z) < box.d / 2 + 1.05) {
+          blocked = true;
+          break;
+        }
+      }
+      if (blocked) continue;
+
+      // Stay off raised plowed khet beds so Sheru naps cleanly on flat farm paths
+      for (const bed of lv.beds || []) {
+        if (Math.abs(x - bed.x) < bed.w / 2 + 0.8 && Math.abs(z - bed.z) < bed.d / 2 + 0.8) {
+          blocked = true;
+          break;
+        }
+      }
+      if (blocked) continue;
+
+      // Avoid hiding bushes and trip stones
+      for (const bush of lv.bushes || []) {
+        if (Math.hypot(x - bush.x, z - bush.z) < bush.r + 0.9) {
+          blocked = true;
+          break;
+        }
+      }
+      if (blocked) continue;
+
+      for (const st of this.tripStones || []) {
+        if (Math.hypot(x - st.x, z - st.z) < st.r + 0.85) {
+          blocked = true;
+          break;
+        }
+      }
+      if (blocked) continue;
+
+      return { x, z, yaw: Math.random() * Math.PI * 2 };
+    }
+
+    return { x: dDef.x, z: dDef.z, yaw: Math.random() * Math.PI * 2 };
   }
 
   triggerDash() {
