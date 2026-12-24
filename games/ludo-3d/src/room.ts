@@ -1,7 +1,7 @@
-// Online rooms over WebRTC (PeerJS). The host's browser owns the real match state: it rolls every
+// Online rooms. Browsers talk through the site's own WebSocket relay (api/ludo.js), which works
+// wherever the site itself loads. The host's browser owns the real match state: it rolls every
 // die, checks every move and plays the bots. All browsers, the host's included, only replay the
 // events it emits, so animations (or a hidden tab) never hold up the match itself.
-import type { DataConnection, Peer } from 'peerjs';
 import { COLOR_ORDER, FINISH_STEP, PLAYERS, type ColorId } from './board';
 import {
   applyMove,
@@ -59,13 +59,13 @@ export interface Room {
   leave(): void;
 }
 
-const PEER_PREFIX = 'khelbox-ludo-';
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I/L
 const CODE_LENGTH = 6;
-const PING_MS = 4000;
+const ID_LENGTH = 20;
+const PING_MS = 5000;
 const SILENCE_MS = 16000;
 const CONNECT_MS = 20000;
-const RETRY_FOR_MS = 120000;
+const GIVE_UP_MS = 120000;
 const TURN_MS = 45000;
 const IDLE_TURN_MS = 6000;
 const GONE_GRACE_MS = 15000;
@@ -191,44 +191,98 @@ function parseEvent(raw: unknown): RoomEvent | null {
   return null;
 }
 
-// ── Connections ──────────────────────────────────────────────────
-async function newPeer(id?: string): Promise<Peer> {
-  const { Peer: PeerCtor } = await import('peerjs');
-  return id ? new PeerCtor(id) : new PeerCtor();
+// ── Relay link ───────────────────────────────────────────────────
+// Close codes shared with api/ludo.js. Any other close is temporary, including the routine one
+// every few minutes when the server function reaches its time limit.
+const FATAL_CLOSE: Record<number, string> = {
+  4400: 'The connection was refused.',
+  4404: 'Room not found. Check the code, and that the host still has the game open.',
+  4409: 'That room code is taken.',
+  4410: 'This room is open in another tab.',
+};
+const TAKEN = 4409;
+
+interface LinkOptions {
+  room: string;
+  role: 'host' | 'guest';
+  id: string;
+  token?: string;
+  /** The relay is connected, for the first time or again. Messages may have been missed meanwhile. */
+  onReady(): void;
+  onMessage(msg: Json): void;
+  /** Down for longer than a routine reconnect takes. */
+  onDown(): void;
+  onFatal(code: number): void;
 }
 
-/** Keeps a connection alive and reports once when it drops or falls silent. */
-function watch(conn: DataConnection, onMessage: (msg: Json) => void, onGone: () => void): void {
-  let heard = Date.now();
-  let gone = false;
-  const finish = (): void => {
-    if (gone) return;
-    gone = true;
-    window.clearInterval(timer);
-    conn.close();
-    onGone();
+interface Link {
+  send(msg: Json): void;
+  close(): void;
+}
+
+function openLink(o: LinkOptions): Link {
+  let ws: WebSocket;
+  let ready = false;
+  let closed = false;
+  let delay = 300;
+  let downTimer = 0;
+
+  const connect = (): void => {
+    if (closed) return;
+    const url = new URL('/api/ludo/', window.location.href);
+    url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+    url.searchParams.set('room', o.room);
+    url.searchParams.set('role', o.role);
+    url.searchParams.set('id', o.id);
+    if (o.token) url.searchParams.set('token', o.token);
+    ws = new WebSocket(url);
+    const stuck = window.setTimeout(() => ws.close(), 10000);
+    ws.onmessage = (e) => {
+      if (closed) return;
+      let msg: Json;
+      try {
+        msg = asObject(JSON.parse(String(e.data)));
+      } catch {
+        return;
+      }
+      if (msg.ready === true) {
+        window.clearTimeout(stuck);
+        window.clearTimeout(downTimer);
+        downTimer = 0;
+        delay = 300;
+        ready = true;
+        o.onReady();
+      } else {
+        o.onMessage(msg);
+      }
+    };
+    ws.onclose = (e) => {
+      window.clearTimeout(stuck);
+      ready = false;
+      if (closed) return;
+      if (FATAL_CLOSE[e.code]) {
+        closed = true;
+        window.clearTimeout(downTimer);
+        o.onFatal(e.code);
+        return;
+      }
+      if (!downTimer) downTimer = window.setTimeout(o.onDown, 4000);
+      window.setTimeout(connect, delay);
+      delay = Math.min(delay * 2, 5000);
+    };
   };
-  const timer = window.setInterval(() => {
-    if (Date.now() - heard > SILENCE_MS) finish();
-    else send(conn, { t: 'ping' });
-  }, PING_MS);
-  conn.on('data', (data) => {
-    if (gone) return;
-    heard = Date.now();
-    const msg = asObject(data);
-    if (msg.t !== 'ping') onMessage(msg);
-  });
-  conn.on('close', finish);
-  conn.on('error', finish);
-}
+  connect();
 
-function send(conn: DataConnection | null, msg: Json): void {
-  if (!conn?.open) return;
-  try {
-    conn.send(msg);
-  } catch {
-    // the watcher reports the dropped connection
-  }
+  return {
+    send(msg) {
+      if (ready && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
+    },
+    close() {
+      closed = true;
+      window.clearTimeout(downTimer);
+      ws.close();
+    },
+  };
 }
 
 // ── Host ─────────────────────────────────────────────────────────
@@ -237,13 +291,16 @@ interface Member {
   name: string;
   key: string;
   host: boolean;
-  conn: DataConnection | null;
+  /** The guest's relay id while connected. */
+  peer: string | null;
+  heardAt: number;
   goneAt: number;
   idle: boolean;
 }
 
 interface SavedHost {
   code: string;
+  token: string;
   fillBots: boolean;
   seq: number;
   members: Array<Pick<Member, 'color' | 'name' | 'key' | 'host'>>;
@@ -260,24 +317,35 @@ export function savedHostRoom(code: string): SavedHost | null {
 }
 
 export async function hostRoom(name: string, h: RoomHandlers, resume?: SavedHost): Promise<Room> {
+  const token = resume?.token ?? randomString(ID_LENGTH);
   let code = resume?.code ?? randomString(CODE_LENGTH);
-  let peer!: Peer;
-  const giveUpAt = Date.now() + 60000;
+  let link!: Link;
+  // Replaced below once the room is set up; the relay may only report trouble before that.
+  let handle: Pick<LinkOptions, 'onReady' | 'onMessage' | 'onDown' | 'onFatal'> | null = null;
   for (;;) {
-    peer = await newPeer(PEER_PREFIX + code);
-    const failure = await new Promise<string | null>((resolve) => {
-      const timer = window.setTimeout(() => resolve('timeout'), CONNECT_MS);
-      peer.once('open', () => (window.clearTimeout(timer), resolve(null)));
-      peer.once('error', (e) => (window.clearTimeout(timer), resolve(e.type)));
+    const failure = await new Promise<number | null>((resolve) => {
+      const timer = window.setTimeout(() => resolve(0), CONNECT_MS);
+      const settle = (result: number | null): void => {
+        window.clearTimeout(timer);
+        resolve(result);
+      };
+      link = openLink({
+        room: code,
+        role: 'host',
+        id: token,
+        token,
+        onReady: () => (handle ? handle.onReady() : settle(null)),
+        onMessage: (msg) => handle?.onMessage(msg),
+        onDown: () => handle?.onDown(),
+        onFatal: (c) => (handle ? handle.onFatal(c) : settle(c)),
+      });
     });
-    if (!failure) break;
-    peer.destroy();
-    if (failure !== 'unavailable-id' || Date.now() > giveUpAt) {
-      throw new Error('Could not reach the matchmaking service. Check your connection and try again.');
+    if (failure === null) break;
+    link.close();
+    if (failure !== TAKEN || resume) {
+      throw new Error(FATAL_CLOSE[failure] ?? 'Could not reach the game server. Check your connection and try again.');
     }
-    // After a reload the old registration lingers for a few seconds; a new room just picks a new code.
-    if (resume) await new Promise((r) => window.setTimeout(r, 2000));
-    else code = randomString(CODE_LENGTH);
+    code = randomString(CODE_LENGTH);
   }
 
   let closed = false;
@@ -287,20 +355,27 @@ export async function hostRoom(name: string, h: RoomHandlers, resume?: SavedHost
   let turnTimer = 0;
   let animatingUntil = 0;
   let members: Member[] = resume
-    ? resume.members.map((m) => ({ ...m, conn: null, goneAt: Date.now(), idle: false }))
-    : [{ color: 'red', name, key: '', host: true, conn: null, goneAt: 0, idle: false }];
+    ? resume.members.map((m) => ({ ...m, peer: null, heardAt: 0, goneAt: Date.now(), idle: false }))
+    : [{ color: 'red', name, key: '', host: true, peer: null, heardAt: 0, goneAt: 0, idle: false }];
   const me = members.find((m) => m.host)!;
   if (resume?.match) match = unpackState(resume.match, me.color);
   if (match?.phase === 'gameover') match = null;
   if (!match) members = [me];
 
   const playing = (): boolean => match !== null && match.phase !== 'gameover';
-  const present = (m: Member): boolean => m.host || m.conn !== null;
+  const present = (m: Member): boolean => m.host || m.peer !== null;
   const memberFor = (color: ColorId): Member | undefined => members.find((m) => m.color === color);
 
   const isPresent = (color: ColorId): boolean => {
     const m = memberFor(color);
     return m !== undefined && present(m);
+  };
+
+  const tell = (m: Member, d: Json): void => {
+    if (m.peer) link.send({ to: m.peer, d });
+  };
+  const tellAll = (d: Json): void => {
+    if (members.some((m) => m.peer)) link.send({ all: true, d });
   };
 
   const infoFor = (m: Member): RoomInfo => ({
@@ -315,6 +390,7 @@ export async function hostRoom(name: string, h: RoomHandlers, resume?: SavedHost
   const save = (): void => {
     const saved: SavedHost = {
       code,
+      token,
       fillBots,
       seq,
       members: members.map(({ color, name: n, key, host }) => ({ color, name: n, key, host })),
@@ -325,7 +401,7 @@ export async function hostRoom(name: string, h: RoomHandlers, resume?: SavedHost
 
   const publishInfo = (): void => {
     save();
-    for (const m of members) if (m.conn) send(m.conn, { t: 'info', info: infoFor(m) });
+    for (const m of members) tell(m, { t: 'info', info: infoFor(m) });
     h.onInfo(infoFor(me));
   };
 
@@ -333,13 +409,13 @@ export async function hostRoom(name: string, h: RoomHandlers, resume?: SavedHost
     if (!match) return;
     const state = packState(match);
     if (m.host) h.onState(unpackState(state, m.color)!, seq, fresh);
-    else send(m.conn, { t: 'state', state, seq, fresh });
+    else tell(m, { t: 'state', state, seq, fresh });
   };
 
   const publishEvent = (ev: RoomEvent): void => {
     seq += 1;
     const state = packState(match!);
-    for (const m of members) if (m.conn) send(m.conn, { t: 'event', ev, state, seq });
+    tellAll({ t: 'event', ev, state, seq });
     save();
     h.onEvent(ev, unpackState(state, me.color)!, seq);
     if (!playing()) {
@@ -412,7 +488,7 @@ export async function hostRoom(name: string, h: RoomHandlers, resume?: SavedHost
   };
 
   const drop = (m: Member, forGood: boolean): void => {
-    m.conn = null;
+    m.peer = null;
     m.goneAt = Date.now();
     if (forGood || !playing()) members = members.filter((x) => x !== m);
     if (closed) return;
@@ -420,15 +496,14 @@ export async function hostRoom(name: string, h: RoomHandlers, resume?: SavedHost
     scheduleTurn();
   };
 
-  const admit = (conn: DataConnection, hello: Json): Member | string => {
+  const admit = (peer: string, hello: Json): Member | string => {
     const key = String(hello.key ?? '');
     const known = key ? members.find((m) => !m.host && m.key === key) : undefined;
     // `sure` means the same tab reloaded. Otherwise it may be a second tab, which needs its own seat.
-    if (known && (!known.conn || hello.sure === true)) {
-      const old = known.conn;
-      known.conn = conn;
+    if (known && (!known.peer || hello.sure === true)) {
+      tell(known, { t: 'reject', reason: FATAL_CLOSE[4410] });
+      known.peer = peer;
       known.idle = false;
-      old?.close();
       return known;
     }
     if (playing()) return 'This match has already started. Ask the host to invite you for the next one.';
@@ -439,9 +514,10 @@ export async function hostRoom(name: string, h: RoomHandlers, resume?: SavedHost
     const member: Member = {
       color: free,
       name: cleanName(hello.name),
-      key: randomString(20),
+      key: randomString(ID_LENGTH),
       host: false,
-      conn,
+      peer,
+      heardAt: Date.now(),
       goneAt: 0,
       idle: false,
     };
@@ -449,50 +525,76 @@ export async function hostRoom(name: string, h: RoomHandlers, resume?: SavedHost
     return member;
   };
 
-  peer.on('connection', (conn) => {
-    let member: Member | null = null;
-    watch(
-      conn,
-      (msg) => {
-        if (closed) return;
-        if (!member) {
-          if (msg.t !== 'hello') return;
-          const result = admit(conn, msg);
-          if (typeof result === 'string') {
-            send(conn, { t: 'reject', reason: result });
-            window.setTimeout(() => conn.close(), 1000);
-            return;
-          }
-          member = result;
-          send(conn, { t: 'welcome', key: member.key });
-          publishInfo();
-          if (playing()) sendState(member, false);
-          scheduleTurn();
+  const onGuestMessage = (from: string, msg: Json): void => {
+    let m = members.find((x) => x.peer === from);
+    if (msg.t === 'hello') {
+      if (!m) {
+        const result = admit(from, msg);
+        if (typeof result === 'string') {
+          link.send({ to: from, d: { t: 'reject', reason: result } });
           return;
         }
-        if (member.conn !== conn) return;
-        const m = member;
-        if (msg.t === 'roll') act(m, Number(msg.seq), () => doRoll(false));
-        else if (msg.t === 'move') act(m, Number(msg.seq), () => doMove(String(msg.id), false));
-        else if (msg.t === 'seat') takeSeat(m, msg.color);
-        else if (msg.t === 'bye') drop(m, true);
-      },
-      () => {
-        if (member && member.conn === conn) drop(member, false);
-      },
-    );
-  });
-  // Losing the matchmaking service does not affect players already connected, only new ones.
-  peer.on('disconnected', () => {
-    window.setTimeout(() => {
-      if (!closed && !peer.destroyed && peer.disconnected) peer.reconnect();
-    }, 3000);
-  });
-  peer.on('error', () => {
-    window.setTimeout(() => {
-      if (!closed && !peer.destroyed && peer.disconnected) peer.reconnect();
-    }, 5000);
-  });
+        m = result;
+        tell(m, { t: 'welcome', key: m.key });
+        publishInfo();
+        scheduleTurn();
+      } else {
+        tell(m, { t: 'welcome', key: m.key });
+        tell(m, { t: 'info', info: infoFor(m) });
+      }
+      m.heardAt = Date.now();
+      if (playing()) sendState(m, false);
+      return;
+    }
+    if (!m) {
+      // Not known by this id, for example because this page was reloaded: ask it to say hello again.
+      if (msg.t === 'ping') link.send({ to: from, d: { t: 'who' } });
+      return;
+    }
+    m.heardAt = Date.now();
+    const member = m;
+    if (msg.t === 'roll') act(member, Number(msg.seq), () => doRoll(false));
+    else if (msg.t === 'move') act(member, Number(msg.seq), () => doMove(String(msg.id), false));
+    else if (msg.t === 'seat') takeSeat(member, msg.color);
+    else if (msg.t === 'bye') drop(member, true);
+  };
+
+  const resetSilence = (): void => {
+    for (const m of members) m.heardAt = Date.now();
+  };
+  let lastTick = Date.now();
+  const heartbeat = window.setInterval(() => {
+    const now = Date.now();
+    // After this page was asleep or offline, give everyone a fresh chance to be heard.
+    if (now - lastTick > PING_MS * 2) resetSilence();
+    lastTick = now;
+    tellAll({ t: 'ping' });
+    for (const m of [...members]) if (m.peer && now - m.heardAt > SILENCE_MS) drop(m, false);
+  }, PING_MS);
+
+  const shutDown = (): void => {
+    closed = true;
+    window.clearTimeout(turnTimer);
+    window.clearInterval(heartbeat);
+    writeStore(session, HOST_KEY, null);
+  };
+
+  handle = {
+    onReady() {
+      h.onStatus(null);
+      resetSilence();
+      // Events sent while the link was down are lost, so bring every guest up to date.
+      for (const m of members) if (!m.host && playing()) sendState(m, false);
+    },
+    onMessage(msg) {
+      if (!closed && typeof msg.from === 'string') onGuestMessage(msg.from, asObject(msg.d));
+    },
+    onDown: () => h.onStatus('Connection lost. Reconnecting…'),
+    onFatal(c) {
+      shutDown();
+      h.onClosed(FATAL_CLOSE[c]);
+    },
+  };
 
   publishInfo();
   if (playing()) {
@@ -532,11 +634,10 @@ export async function hostRoom(name: string, h: RoomHandlers, resume?: SavedHost
     },
     leave() {
       if (closed) return;
-      closed = true;
-      window.clearTimeout(turnTimer);
-      writeStore(session, HOST_KEY, null);
-      for (const m of members) send(m.conn, { t: 'closed' });
-      window.setTimeout(() => peer.destroy(), 500); // let the goodbye go out first
+      shutDown();
+      tellAll({ t: 'closed' });
+      link.send({ end: true });
+      window.setTimeout(() => link.close(), 500); // let the goodbye go out first
     },
   };
 }
@@ -548,39 +649,52 @@ export function hasSeat(code: string): boolean {
 
 export function joinRoom(code: string, name: string, h: RoomHandlers): Promise<Room> {
   return new Promise((resolve, reject) => {
-    let peer: Peer | null = null;
-    let conn: DataConnection | null = null;
+    const id = randomString(ID_LENGTH);
     let joined = false;
     let closed = false;
+    let troubled = false;
     let myColor: ColorId = 'red';
-    let retryUntil = 0;
-    let attempt = 0;
+    let heardAt = Date.now();
+    let silentFor = 0;
 
+    const stop = (): void => {
+      closed = true;
+      window.clearInterval(heartbeat);
+      window.clearTimeout(joinTimer);
+    };
     const end = (reason: string): void => {
       if (closed) return;
-      closed = true;
-      attempt += 1;
-      peer?.destroy();
+      stop();
+      link.close();
       if (joined) h.onClosed(reason);
       else reject(new Error(reason));
     };
-
-    const failed = (reason: string): void => {
-      if (closed) return;
-      if (!joined) return end(reason);
-      if (Date.now() > retryUntil) return end('Lost the connection to the host.');
-      window.setTimeout(() => void connect(), 2500);
+    const trouble = (): void => {
+      if (!joined || troubled) return;
+      troubled = true;
+      h.onStatus('Connection lost. Reconnecting…');
+    };
+    const hello = (): void => {
+      const own = readStore(session, guestKey(code));
+      const key = own ?? readStore(local, guestKey(code)) ?? '';
+      link.send({ d: { t: 'hello', name, key, sure: own !== null } });
     };
 
     const onMessage = (msg: Json): void => {
       if (closed) return;
-      if (msg.t === 'welcome') {
+      heardAt = Date.now();
+      if (msg.t === 'who') {
+        hello();
+      } else if (msg.t === 'welcome') {
         const key = String(msg.key);
         writeStore(session, guestKey(code), key);
         writeStore(local, guestKey(code), key);
+        troubled = false;
+        silentFor = 0;
         h.onStatus(null);
         if (!joined) {
           joined = true;
+          window.clearTimeout(joinTimer);
           resolve(room);
         }
       } else if (msg.t === 'reject') {
@@ -598,7 +712,7 @@ export function joinRoom(code: string, name: string, h: RoomHandlers): Promise<R
           seats.push({ color: s.color, name: cleanName(s.name), host: s.host === true, connected: s.connected === true });
         }
         h.onInfo({ code, isHost: false, myColor, seats, fillBots: o.fillBots === true, playing: o.playing === true });
-      } else if (msg.t === 'state' || msg.t === 'event') {
+      } else if (joined && (msg.t === 'state' || msg.t === 'event')) {
         const state = unpackState(msg.state, myColor);
         if (!state) return;
         const seq = toInt(msg.seq, 0, 1e9);
@@ -608,77 +722,48 @@ export function joinRoom(code: string, name: string, h: RoomHandlers): Promise<R
       }
     };
 
-    const connect = async (): Promise<void> => {
-      if (closed) return;
-      const mine = ++attempt;
-      const current = (): boolean => mine === attempt && !closed;
-      peer?.destroy();
-      let settled = false;
-      const fail = (reason: string): void => {
-        if (settled || !current()) return;
-        settled = true;
-        window.clearTimeout(timer);
-        failed(reason);
-      };
-      const timer = window.setTimeout(
-        () => fail('Could not connect to the host. A strict firewall or VPN on either side can block it.'),
-        CONNECT_MS,
-      );
-      let p: Peer;
-      try {
-        p = await newPeer();
-      } catch {
-        return fail('Could not load online play. Check your connection and try again.');
+    const link = openLink({
+      room: code,
+      role: 'guest',
+      id,
+      onReady: hello,
+      onMessage: (msg) => onMessage(asObject(msg.d)),
+      onDown: trouble,
+      onFatal: (c) => end(joined && c === 4404 ? 'The host closed the room.' : FATAL_CLOSE[c]),
+    });
+    const heartbeat = window.setInterval(() => {
+      if (!joined) return hello();
+      if (Date.now() - heardAt <= SILENCE_MS) {
+        link.send({ d: { t: 'ping' } });
+        return;
       }
-      if (!current()) return p.destroy();
-      peer = p;
-      p.on('error', (e) => {
-        fail(
-          e.type === 'peer-unavailable'
-            ? 'Room not found. Check the code, and that the host still has the game open.'
-            : 'Could not reach the matchmaking service. Check your connection and try again.',
-        );
-      });
-      p.on('open', () => {
-        if (!current()) return;
-        const c = p.connect(PEER_PREFIX + code, { reliable: true });
-        conn = c;
-        c.on('open', () => {
-          if (settled || !current()) return c.close();
-          settled = true;
-          window.clearTimeout(timer);
-          const own = readStore(session, guestKey(code));
-          send(c, { t: 'hello', name, key: own ?? readStore(local, guestKey(code)) ?? '', sure: own !== null });
-        });
-        watch(c, (msg) => current() && onMessage(msg), () => {
-          if (!current() || !settled) return;
-          if (joined) {
-            retryUntil = Date.now() + RETRY_FOR_MS;
-            h.onStatus('Connection lost. Reconnecting…');
-          }
-          failed('The host closed the connection.');
-        });
-      });
-    };
+      trouble();
+      hello();
+      // Counted in ticks, so time spent asleep does not use up the chance to reconnect.
+      silentFor += PING_MS;
+      if (silentFor > GIVE_UP_MS) end('Lost the connection to the host.');
+    }, PING_MS);
+    const joinTimer = window.setTimeout(
+      () => end('The host is not responding. Ask them to open the game page and keep it on screen.'),
+      CONNECT_MS,
+    );
 
     const room: Room = {
       code,
       isHost: false,
-      roll: (seq) => send(conn, { t: 'roll', seq }),
-      move: (id, seq) => send(conn, { t: 'move', id, seq }),
-      chooseSeat: (color) => send(conn, { t: 'seat', color }),
+      roll: (seq) => link.send({ d: { t: 'roll', seq } }),
+      move: (id, seq) => link.send({ d: { t: 'move', id, seq } }),
+      chooseSeat: (color) => link.send({ d: { t: 'seat', color } }),
       setFillBots: () => {},
       start: () => {},
       leave() {
         if (closed) return;
-        closed = true;
-        send(conn, { t: 'bye' });
+        stop();
+        link.send({ d: { t: 'bye' } });
         writeStore(session, guestKey(code), null);
         writeStore(local, guestKey(code), null);
-        window.setTimeout(() => peer?.destroy(), 500);
+        window.setTimeout(() => link.close(), 500);
       },
     };
-
-    void connect();
   });
 }

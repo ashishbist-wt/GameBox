@@ -1,0 +1,37 @@
+// Serves the built site and the online-play relay locally, the way Vercel does.
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import http from 'node:http';
+import { extname, join, normalize, resolve, sep } from 'node:path';
+import relay from './api/ludo.js';
+
+const root = resolve('dist');
+const port = Number(process.env.PORT) || 4173;
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.wasm': 'application/wasm',
+  '.mp3': 'audio/mpeg',
+  '.glb': 'model/gltf-binary',
+};
+
+const server = http.createServer((req, res) => {
+  let path;
+  try {
+    path = normalize(join(root, decodeURIComponent(new URL(req.url, 'http://local').pathname)));
+  } catch {
+    return res.writeHead(400).end();
+  }
+  if (path !== root && !path.startsWith(root + sep)) return res.writeHead(403).end();
+  if (existsSync(path) && statSync(path).isDirectory()) path = join(path, 'index.html');
+  if (!existsSync(path)) return res.writeHead(404).end('Not found');
+  res.writeHead(200, { 'content-type': types[extname(path)] ?? 'application/octet-stream', 'cache-control': 'no-cache' });
+  createReadStream(path).pipe(res);
+});
+server.on('upgrade', (...args) => relay.emit('upgrade', ...args));
+server.listen(port, '127.0.0.1', () => console.log(`KhelBox: http://127.0.0.1:${port}/`));

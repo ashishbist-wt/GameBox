@@ -1822,6 +1822,13 @@ const roomHandlers: RoomHandlers = {
     else renderLobby();
   },
   onState(state, seq, fresh) {
+    const latest = eventQueue.length > 0 ? eventQueue[eventQueue.length - 1].seq : boardSeq;
+    if (!fresh && gameActive && seq === latest) {
+      // Nothing was missed while reconnecting. A request may have been lost, so allow another.
+      awaitingHost = false;
+      updateHUD();
+      return;
+    }
     lobby.classList.add('hidden');
     snapTo(state, seq);
     if (fresh) {

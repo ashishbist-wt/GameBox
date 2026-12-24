@@ -78,9 +78,10 @@ npm run dev
 ```
 
 ### Ludo 3D online rooms
-Online matches run browser to browser over WebRTC ([PeerJS](https://peerjs.com)), so there is no backend to deploy.
-The host's browser runs the match and must stay open; PeerJS's free public service only introduces the players.
-Invite links use the address the host opened, so a link made on `127.0.0.1` works only on that machine.
+Players connect to a WebSocket relay on the same site (`api/ludo.js`), so online play works wherever the page loads.
+The relay only passes messages, using Redis (`REDIS_URL`, Upstash free plan); the host's browser runs the match and must stay open.
+`npm run preview` includes the relay and needs no Redis. Invite links use the address the host opened, so a link made on
+`127.0.0.1` works only on that machine.
 
 ## Vercel Setup
 One project (`khelbox`) with Root Directory `.`. `vercel.json` runs `npm run build` and serves `dist/`.

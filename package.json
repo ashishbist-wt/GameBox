@@ -4,6 +4,10 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "preview": "python3 -m http.server 4173 --bind 127.0.0.1 --directory dist"
+    "preview": "node preview.mjs"
+  },
+  "dependencies": {
+    "ioredis": "^6.2.0",
+    "ws": "^8.23.4"
   }
 }
