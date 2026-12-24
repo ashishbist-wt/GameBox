@@ -343,6 +343,81 @@ const ART = {
       <circle cx="200" cy="69" r="5" fill="#4ade80"/>
     </svg>
   `,
+  ludo3d: `
+    <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="l3-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#3b190e"/>
+          <stop offset="55%" stop-color="#5c2817"/>
+          <stop offset="100%" stop-color="#220e08"/>
+        </linearGradient>
+        <radialGradient id="l3-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fde68a" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#l3-bg)"/>
+      <circle cx="200" cy="128" r="145" fill="url(#l3-glow)"/>
+      <!-- Angled 3D wooden board shadow & rim -->
+      <polygon points="84,126 200,56 316,126 200,198" fill="#170904" opacity="0.55" transform="translate(0,14)"/>
+      <polygon points="78,126 200,52 322,126 200,202" fill="#4a2613" stroke="#e6b450" stroke-width="4"/>
+      <polygon points="90,126 200,60 310,126 200,192" fill="#f5ebd6"/>
+      <!-- 4 colored yards in isometric diamond layout -->
+      <polygon points="200,64 248,93 200,122 152,93" fill="#eab308"/>
+      <polygon points="200,73 233,93 200,113 167,93" fill="#fdf6e3"/>
+      <polygon points="256,98 304,126 256,154 208,126" fill="#3b82f6"/>
+      <polygon points="256,107 289,126 256,145 223,126" fill="#fdf6e3"/>
+      <polygon points="200,130 248,159 200,188 152,159" fill="#ef4444"/>
+      <polygon points="200,139 233,159 200,179 167,159" fill="#fdf6e3"/>
+      <polygon points="144,98 192,126 144,154 96,126" fill="#22c55e"/>
+      <polygon points="144,107 177,126 144,145 111,126" fill="#fdf6e3"/>
+      <!-- Center lotus triangles -->
+      <polygon points="178,126 200,113 222,126 200,139" fill="#4a2511" stroke="#fde68a" stroke-width="2"/>
+      <polygon points="178,126 200,113 200,126" fill="#22c55e"/>
+      <polygon points="200,113 222,126 200,126" fill="#eab308"/>
+      <polygon points="222,126 200,139 200,126" fill="#3b82f6"/>
+      <polygon points="178,126 200,139 200,126" fill="#ef4444"/>
+      <circle cx="200" cy="126" r="6" fill="#fef08a"/>
+      <!-- 3D turned wooden tokens -->
+      <g transform="translate(132,116)">
+        <ellipse cx="0" cy="10" rx="8" ry="3.5" fill="#14532d" opacity="0.5"/>
+        <path d="M-7 8 Q-4 -2 0 -10 Q4 -2 7 8Z" fill="#22c55e" stroke="#bbf7d0" stroke-width="1"/>
+        <circle cx="0" cy="-12" r="5" fill="#4ade80"/>
+      </g>
+      <g transform="translate(200,152)">
+        <ellipse cx="0" cy="10" rx="9" ry="3.5" fill="#7f1d1d" opacity="0.5"/>
+        <path d="M-8 8 Q-4 -4 0 -12 Q4 -4 8 8Z" fill="#ef4444" stroke="#fecaca" stroke-width="1"/>
+        <circle cx="0" cy="-14" r="5.5" fill="#f87171"/>
+      </g>
+      <g transform="translate(268,116)">
+        <ellipse cx="0" cy="10" rx="8" ry="3.5" fill="#1e3a8a" opacity="0.5"/>
+        <path d="M-7 8 Q-4 -2 0 -10 Q4 -2 7 8Z" fill="#3b82f6" stroke="#bfdbfe" stroke-width="1"/>
+        <circle cx="0" cy="-12" r="5" fill="#60a5fa"/>
+      </g>
+      <g transform="translate(200,82)">
+        <ellipse cx="0" cy="10" rx="8" ry="3.5" fill="#78350f" opacity="0.5"/>
+        <path d="M-7 8 Q-4 -2 0 -10 Q4 -2 7 8Z" fill="#eab308" stroke="#fef08a" stroke-width="1"/>
+        <circle cx="0" cy="-12" r="5" fill="#facc15"/>
+      </g>
+      <!-- Tumbling ivory 3D die -->
+      <g transform="translate(322,74) rotate(18)">
+        <rect x="-24" y="-24" width="48" height="48" rx="10" fill="#fbf3df" stroke="#d4a348" stroke-width="2.5"/>
+        <circle cx="-11" cy="-11" r="3.8" fill="#1f140d"/>
+        <circle cx="11" cy="-11" r="3.8" fill="#1f140d"/>
+        <circle cx="-11" cy="0" r="3.8" fill="#1f140d"/>
+        <circle cx="11" cy="0" r="3.8" fill="#1f140d"/>
+        <circle cx="-11" cy="11" r="3.8" fill="#1f140d"/>
+        <circle cx="11" cy="11" r="3.8" fill="#1f140d"/>
+      </g>
+      <!-- Corner diyas glow -->
+      <circle cx="48" cy="198" r="16" fill="#fbbf24" opacity="0.26"/>
+      <ellipse cx="48" cy="204" rx="10" ry="5" fill="#a44a24"/>
+      <path d="M48 188 Q53 196 48 202 Q43 196 48 188Z" fill="#fde047"/>
+      <circle cx="352" cy="198" r="16" fill="#fbbf24" opacity="0.26"/>
+      <ellipse cx="352" cy="204" rx="10" ry="5" fill="#a44a24"/>
+      <path d="M352 188 Q357 196 352 202 Q347 196 352 188Z" fill="#fde047"/>
+    </svg>
+  `,
 };
 
 const GAMES = [
@@ -500,6 +575,27 @@ const GAMES = [
     launchUrl: 'games/space-chowkidar/',
     art: ART.spaceChowkidar,
   },
+  {
+    id: 'ludo-3d',
+    title: 'Ludo 3D',
+    subtitle: 'Royal Courtyard Board',
+    genre: 'Board',
+    mode: '1–4 Players · 3D TS',
+    description:
+      'Tumble an ivory 3D die across a carved teak courtyard board. Cut rivals, guard the star squares, and race all four tokens home vs smart AI, Pass & Play, or friends online with an invite link.',
+    dots: ['#ef4444', '#22c55e', '#eab308', '#3b82f6'],
+    dotsLabel: '1–4P · Online Rooms · Smart AI · Pass & Play',
+    heroTitleHtml: 'Roll the six.<br /><span>Rule the courtyard.</span>',
+    heroPills: [
+      { color: '#ef4444', label: '1P vs 3 AI', value: '3 SKILL' },
+      { color: '#22c55e', label: 'Online Rooms', value: '2–4P' },
+      { color: '#eab308', label: 'Star Safe', value: '8 TILES' },
+      { color: '#3b82f6', label: '3D Ivory Die', value: 'PHYSICS', gold: true },
+    ],
+    playable: true,
+    launchUrl: 'games/ludo-3d/',
+    art: ART.ludo3d,
+  },
 ];
 
 // Always bring the latest playable games to the front:
@@ -518,7 +614,7 @@ const ORDERED_GAMES = GAMES.map((game, index) => ({
   })
   .map((entry) => entry.game);
 
-const GENRES = ['All', 'Stealth', 'Arcade', 'Puzzle', 'Action', 'Strategy', 'Sports', 'Rhythm'];
+const GENRES = ['All', 'Board', 'Stealth', 'Arcade', 'Puzzle', 'Action', 'Strategy', 'Sports', 'Rhythm'];
 
 let activeGenre = 'All';
 let playableOnly = false;

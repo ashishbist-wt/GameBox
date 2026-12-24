@@ -11,6 +11,7 @@ One Vercel project serves the hub and every game: https://khelbox-taupe.vercel.a
 - **Tabla Pulse (2D Rhythm Jam):** `/games/tabla-pulse/`
 - **Shaadi Crasher (3D Wedding Dash):** `/games/shaadi-crasher/`
 - **Space Chowkidar (2D Alien Defence):** `/games/space-chowkidar/`
+- **Ludo 3D (3D Royal Board Game):** `/games/ludo-3d/`
 
 ## Repository Structure
 ```text
@@ -58,6 +59,7 @@ GameBox/
 | Jugaad Tower | — | Coming Soon |
 | **Shaadi Crasher** | `games/shaadi-crasher/` | Live |
 | **Space Chowkidar** | `games/space-chowkidar/` | Live |
+| **Ludo 3D** (3D Royal Courtyard Board) | `games/ludo-3d/` | Live |
 
 ## Local Development
 
@@ -74,6 +76,11 @@ cd games/kheera-chor
 npm install
 npm run dev
 ```
+
+### Ludo 3D online rooms
+Online matches run browser to browser over WebRTC ([PeerJS](https://peerjs.com)), so there is no backend to deploy.
+The host's browser runs the match and must stay open; PeerJS's free public service only introduces the players.
+Invite links use the address the host opened, so a link made on `127.0.0.1` works only on that machine.
 
 ## Vercel Setup
 One project (`khelbox`) with Root Directory `.`. `vercel.json` runs `npm run build` and serves `dist/`.

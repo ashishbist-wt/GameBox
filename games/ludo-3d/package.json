@@ -1,0 +1,21 @@
+{
+  "name": "ludo-3d",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Ludo 3D — Classic 4-player Indian courtyard board game with tumbling 3D dice, smart AI, and pass-and-play.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.5",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.170.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}

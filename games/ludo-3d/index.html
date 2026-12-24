@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Ludo 3D — Royal Courtyard</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div id="turn-pill" class="turn-pill">
+          <span id="turn-swatch" class="swatch"></span>
+          <div class="turn-meta">
+            <strong id="turn-name">Red's Turn</strong>
+            <span id="turn-hint">Click the die or press Space to roll</span>
+          </div>
+        </div>
+        <div class="hud-score-strip" id="score-strip"></div>
+      </div>
+
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <div class="hud-bottom">
+        <div class="roll-panel">
+          <button id="roll-btn" class="roll-btn" type="button">
+            <span class="die-badge" id="die-badge">⚅</span>
+            <span id="roll-label">ROLL DICE</span>
+          </button>
+          <div class="six-streak hidden" id="six-streak" title="Consecutive sixes"></div>
+        </div>
+
+        <div class="hud-tools">
+          <button id="auto-btn" class="tool-btn active" type="button" title="Auto-move single legal token">AUTO</button>
+          <button id="cam-btn" class="tool-btn" type="button" title="Switch camera view">3D</button>
+          <button id="mute-btn" class="tool-btn" type="button" aria-label="Toggle sound" title="Mute/Unmute">🔊</button>
+          <button id="menu-btn" class="tool-btn" type="button" aria-label="Menu" title="Game menu">☰</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Start / Setup Overlay -->
+    <div id="overlay" class="overlay">
+      <div class="card">
+        <div class="eyebrow">3D ROYAL BOARD GAME</div>
+        <h1 class="title">Ludo <span>3D</span></h1>
+        <p class="subtitle">
+          Tumble the ivory die across a carved teak courtyard board. Cut rivals, guard the star squares, and race all four tokens home!
+        </p>
+
+        <div class="setup-group">
+          <div class="setup-label">Game Mode</div>
+          <div class="chip-row" id="mode-chips">
+            <button type="button" class="chip active" data-mode="1p-ai">1P vs 3 AI</button>
+            <button type="button" class="chip" data-mode="2p-pass">2P Pass &amp; Play</button>
+            <button type="button" class="chip" data-mode="2p-ai">2P + 2 AI</button>
+            <button type="button" class="chip" data-mode="4p-pass">4P Pass &amp; Play</button>
+            <button type="button" class="chip" data-mode="online">Online with Friends</button>
+          </div>
+        </div>
+
+        <div class="setup-group" id="color-group">
+          <div class="setup-label">Your Color</div>
+          <div class="color-row" id="color-chips">
+            <button type="button" class="color-chip active" data-color="red"><i style="background:#ef4444"></i>Red</button>
+            <button type="button" class="color-chip" data-color="green"><i style="background:#22c55e"></i>Green</button>
+            <button type="button" class="color-chip" data-color="yellow"><i style="background:#eab308"></i>Yellow</button>
+            <button type="button" class="color-chip" data-color="blue"><i style="background:#3b82f6"></i>Blue</button>
+          </div>
+        </div>
+
+        <div class="setup-group" id="diff-group">
+          <div class="setup-label">AI Skill</div>
+          <div class="chip-row" id="diff-chips">
+            <button type="button" class="chip" data-diff="chill">Chill</button>
+            <button type="button" class="chip active" data-diff="smart">Smart</button>
+            <button type="button" class="chip" data-diff="master">Master</button>
+          </div>
+        </div>
+
+        <div class="setup-group hidden" id="online-group">
+          <div class="field-row">
+            <label class="field">
+              <span>Your Name</span>
+              <input id="name-input" type="text" maxlength="14" autocomplete="nickname" placeholder="Player" />
+            </label>
+            <label class="field">
+              <span>Room Code</span>
+              <input id="code-input" class="code" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="To join" />
+            </label>
+          </div>
+          <p id="online-note" class="online-note" role="status"></p>
+        </div>
+
+        <p class="controls-note">
+          <strong>Space</strong> to roll · <strong>Click glowing token</strong> (or <strong>1–4</strong>) to move · <strong>Drag</strong> to orbit · <strong>Scroll</strong> to zoom.
+        </p>
+        <p class="best-line" id="stats-line"></p>
+        <button id="start-btn" class="primary-btn" type="button">Start Match</button>
+      </div>
+    </div>
+
+    <!-- Online Room Overlay -->
+    <div id="lobby" class="overlay hidden">
+      <div class="card">
+        <div class="eyebrow">ONLINE ROOM</div>
+        <h2 id="lobby-code" class="title lobby-code"></h2>
+        <p id="lobby-note" class="subtitle" role="status"></p>
+        <div id="invite-row" class="invite-row">
+          <input id="invite-link" type="text" readonly aria-label="Invite link" />
+          <button id="invite-btn" class="secondary-btn" type="button">Copy Link</button>
+        </div>
+        <div id="seat-list" class="seat-list"></div>
+        <button id="bots-btn" class="chip bots-btn" type="button" aria-pressed="false">Fill empty seats with bots</button>
+        <div class="victory-actions">
+          <button id="lobby-start-btn" class="primary-btn" type="button">Start Match</button>
+          <button id="lobby-leave-btn" class="secondary-btn" type="button">Leave Room</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory / Podium Overlay -->
+    <div id="victory" class="overlay hidden">
+      <div class="card victory-card">
+        <div class="eyebrow">MATCH COMPLETE</div>
+        <h2 id="victory-title" class="title">Red <span>Wins!</span></h2>
+        <p id="victory-sub" class="subtitle"></p>
+        <ol id="podium-list" class="podium-list"></ol>
+        <div class="victory-actions">
+          <button id="continue-btn" class="secondary-btn hidden" type="button">Keep Playing</button>
+          <button id="rematch-btn" class="primary-btn" type="button">Play Again</button>
+          <button id="back-menu-btn" class="secondary-btn" type="button">Setup</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
