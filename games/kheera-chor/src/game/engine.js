@@ -13,6 +13,9 @@ import {
   createExitGate,
   createStringLightLine,
   createTree,
+  createTripStoneMesh,
+  createDryLeafPatch,
+  createKhetBed,
 } from './models.js';
 
 function clamp(v, min, max) {
@@ -151,6 +154,7 @@ export class GameEngine {
     this.guards = [];
     this.dogs = [];
     this.pebblePiles = [];
+    this.tripStones = [];
     this.projectiles = [];
     this.soundRings = [];
     this.particles = [];
@@ -191,6 +195,9 @@ export class GameEngine {
       leafCooldown: 0,
       animPhase: 0,
       pluckTimer: 0,
+      tripTimer: 0,
+      tripDuration: 1.25,
+      tripCooldown: 0,
     };
 
     this._onResize = this._onResize.bind(this);
@@ -472,6 +479,7 @@ export class GameEngine {
     this.guards = [];
     this.dogs = [];
     this.pebblePiles = [];
+    this.tripStones = [];
     this.projectiles = [];
     this.soundRings = [];
     this.particles = [];
@@ -616,20 +624,9 @@ export class GameEngine {
       this.levelGroup.add(tr);
     });
 
-    // Furrowed cucumber soil beds
-    const soilMat = new THREE.MeshStandardMaterial({ map: this.textures.soil, roughness: 0.98 });
-    const borderMat = new THREE.MeshStandardMaterial({ color: 0x8d5b34, roughness: 0.9 });
+    // Raised plowed Indian khet soil beds with furrows, mud bunds & crop sprouts
     lv.beds.forEach((b) => {
-      const soil = new THREE.Mesh(new THREE.BoxGeometry(b.w, 0.16, b.d), soilMat);
-      soil.position.set(b.x, 0.08, b.z);
-      soil.receiveShadow = true;
-      this.levelGroup.add(soil);
-      // Low bamboo border edges
-      const edgeN = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.18, 0.2, 0.16), borderMat);
-      edgeN.position.set(b.x, 0.1, b.z - b.d / 2);
-      const edgeS = edgeN.clone();
-      edgeS.position.z = b.z + b.d / 2;
-      this.levelGroup.add(edgeN, edgeS);
+      this.levelGroup.add(createKhetBed(b, this.textures));
     });
 
     // Solid Obstacles
@@ -652,34 +649,9 @@ export class GameEngine {
       this.levelGroup.add(m);
     });
 
-    // Crunchy dry leaf traps
-    const leafMat = new THREE.MeshStandardMaterial({
-      color: 0xc26d2d,
-      roughness: 0.95,
-    });
+    // Crunchy dry leaf traps (curled fallen autumn leaves + twigs)
     lv.leaves.forEach((lf) => {
-      const group = new THREE.Group();
-      const patch = new THREE.Mesh(
-        new THREE.CircleGeometry(lf.r, 18),
-        new THREE.MeshStandardMaterial({
-          color: 0xa45a2a,
-          roughness: 0.95,
-          transparent: true,
-          opacity: 0.72,
-        })
-      );
-      patch.rotation.x = -Math.PI / 2;
-      patch.position.y = 0.03;
-      patch.receiveShadow = true;
-      group.add(patch);
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI * 2;
-        const rr = lf.r * (0.25 + (i % 3) * 0.25);
-        const l = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.16), leafMat);
-        l.position.set(Math.cos(a) * rr, 0.05, Math.sin(a) * rr);
-        l.rotation.y = a * 2.1;
-        group.add(l);
-      }
+      const group = createDryLeafPatch(lf.r, this.textures);
       group.position.set(lf.x, 0, lf.z);
       this.levelGroup.add(group);
     });
@@ -711,6 +683,15 @@ export class GameEngine {
       g.position.set(pp.x, 0, pp.z);
       this.levelGroup.add(g);
       this.pebblePiles.push({ x: pp.x, z: pp.z, cooldown: 0, mesh: g });
+    });
+
+    // Tripping stone hazards (step on one -> fall flat & scatter sabjis!)
+    (lv.stones || []).forEach((st, idx) => {
+      const r = st.r || 0.78;
+      const g = createTripStoneMesh(r, idx * 1.4);
+      g.position.set(st.x, 0, st.z);
+      this.levelGroup.add(g);
+      this.tripStones.push({ x: st.x, z: st.z, r, cooldown: 0, mesh: g });
     });
 
     // Festive string lights
@@ -764,6 +745,13 @@ export class GameEngine {
         collected: false,
         bobOffset: idx * 0.9,
         model,
+        pickupLock: 0,
+        scattering: false,
+        scatterVx: 0,
+        scatterVy: 0,
+        scatterVz: 0,
+        scatterY: 0,
+        scattered: false,
       });
     });
 
@@ -803,6 +791,9 @@ export class GameEngine {
       leafCooldown: 0,
       animPhase: 0,
       pluckTimer: 0,
+      tripTimer: 0,
+      tripDuration: 1.25,
+      tripCooldown: 0,
     };
 
     // Guards (Chachas)
@@ -884,7 +875,7 @@ export class GameEngine {
 
   triggerDash() {
     const p = this.player;
-    if (this.mode !== 'playing' || p.dashCooldown > 0 || p.stamina < 0.4) return;
+    if (this.mode !== 'playing' || p.tripTimer > 0 || p.dashCooldown > 0 || p.stamina < 0.4) return;
     const mv = this._getMoveVector();
     if (mv.len > 0.05) {
       p.dashDir = { x: mv.x, z: mv.z };
@@ -933,8 +924,9 @@ export class GameEngine {
 
   tryManualPluck() {
     const p = this.player;
+    if (p.tripTimer > 0) return;
     for (const k of this.kheeras) {
-      if (k.collected) continue;
+      if (k.collected || k.pickupLock > 0 || k.scattering) continue;
       const dist = Math.hypot(p.x - k.x, p.z - k.z);
       const reach = k.elevated > 0.1 ? 2.75 : 1.75;
       if (dist <= reach) {
@@ -994,6 +986,86 @@ export class GameEngine {
     this.exitGate.gateLight.intensity = 3.2;
     this.exitArrow.visible = true;
     this.callbacks.onToast?.('GATE OPEN! Escape with your sabji!');
+  }
+
+  _lockGate() {
+    this.gateUnlocked = false;
+    this.exitGate.padMat.color.setHex(0xfbbf24);
+    this.exitGate.padMat.opacity = 0.22;
+    this.exitGate.gateLight.color.setHex(0xfbbf24);
+    this.exitGate.gateLight.intensity = 1.6;
+    this.exitArrow.visible = false;
+  }
+
+  _tripOnStone(stone) {
+    const p = this.player;
+    if (this.mode !== 'playing' || p.tripTimer > 0 || p.tripCooldown > 0) return;
+
+    p.tripTimer = p.tripDuration;
+    p.tripCooldown = 2.1;
+    stone.cooldown = 2.8;
+    p.dashTimer = 0;
+    p.pluckTimer = 0;
+    this.camShake = Math.max(this.camShake, 0.34);
+
+    // Scatter every collected sabji right out of the hand-held jhola!
+    const collectedItems = this.kheeras.filter((k) => k.collected);
+    const scatteredCount = collectedItems.length;
+    if (scatteredCount > 0) {
+      const lv = this.level;
+      collectedItems.forEach((k, idx) => {
+        const meta = k.meta || SABJI_TYPES.kheera;
+        k.collected = false;
+        k.scattered = true;
+        k.elevated = 0;
+        k.pickupLock = 0.65;
+        k.scattering = true;
+
+        // Fan scattered sabjis forward & around the spilled jhola
+        const baseAngle = p.yaw + (idx - (scatteredCount - 1) / 2) * 0.72 + (Math.random() - 0.5) * 0.35;
+        const speed = 3.4 + (idx % 3) * 1.15 + Math.random() * 1.4;
+        k.x = clamp(p.x + Math.sin(p.yaw) * 0.55, -lv.width / 2 + 1.0, lv.width / 2 - 1.0);
+        k.z = clamp(p.z + Math.cos(p.yaw) * 0.55, -lv.depth / 2 + 1.0, lv.depth / 2 - 1.0);
+        k.scatterY = 0.9;
+        k.scatterVx = Math.sin(baseAngle) * speed;
+        k.scatterVy = 4.2 + Math.random() * 2.2;
+        k.scatterVz = Math.cos(baseAngle) * speed;
+
+        k.model.baseY = 0.45;
+        k.model.root.position.set(k.x, 0, k.z);
+        k.model.itemGroup.position.y = k.scatterY;
+        k.model.root.visible = true;
+
+        // Update tallies & score so re-picking restores cleanly without double-scoring
+        p.score = Math.max(0, p.score - meta.points);
+        if (k.golden) p.goldenStolen = Math.max(0, p.goldenStolen - 1);
+        p.stolenCounts[k.type] = Math.max(0, (p.stolenCounts[k.type] || 0) - 1);
+      });
+
+      p.stolen = 0;
+      p.stolenTypes = [];
+      p.model.updateBag(0, []);
+
+      if (this.gateUnlocked) {
+        this._lockGate();
+      }
+    }
+
+    this.sound.playTrip(scatteredCount > 0);
+    this._spawnDust(p.x, 0.25, p.z, 0xd6b892, 14);
+    this._emitSoundRing(p.x, p.z, 6.2, 0xfbbf24, 'trip');
+    this._sayBubble(
+      scatteredCount > 0 ? 'DHAPP! Sabji gir gayi!' : 'DHAPP! Patthar!',
+      () => ({ x: p.x, y: 1.85, z: p.z }),
+      'chor',
+      1.65
+    );
+    this.callbacks.onToast?.(
+      scatteredCount > 0
+        ? `DHAPP! Tripped on a stone! ${scatteredCount} sabji scattered — pick them up!`
+        : 'DHAPP! Watch out for stones!'
+    );
+    this._emitHud();
   }
 
   _spawnDust(x, y, z, colorHex, count = 7) {
@@ -1211,8 +1283,18 @@ export class GameEngine {
     p.invulnTimer = Math.max(0, p.invulnTimer - dt);
     p.leafCooldown = Math.max(0, p.leafCooldown - dt);
     p.speedBoostTimer = Math.max(0, p.speedBoostTimer - dt);
+    p.tripCooldown = Math.max(0, p.tripCooldown - dt);
 
-    if (p.dashTimer > 0) {
+    // Update trip stone cooldowns
+    for (const st of this.tripStones) {
+      if (st.cooldown > 0) st.cooldown = Math.max(0, st.cooldown - dt);
+    }
+
+    const isTripped = p.tripTimer > 0;
+    if (isTripped) {
+      p.tripTimer = Math.max(0, p.tripTimer - dt);
+      p.stamina = Math.min(1, p.stamina + dt * 0.25);
+    } else if (p.dashTimer > 0) {
       p.dashTimer = Math.max(0, p.dashTimer - dt);
       p.x += p.dashDir.x * 12.2 * dt;
       p.z += p.dashDir.z * 12.2 * dt;
@@ -1300,15 +1382,29 @@ export class GameEngine {
       }
     }
 
+    // Trip stone hazard check!
+    if (!isTripped && p.tripCooldown <= 0 && mvNow.len > 0.05) {
+      for (const st of this.tripStones) {
+        if (st.cooldown > 0) continue;
+        const hitR = p.sneaking ? st.r * 0.58 : st.r * 0.92;
+        if (Math.hypot(p.x - st.x, p.z - st.z) < hitR) {
+          this._tripOnStone(st);
+          break;
+        }
+      }
+    }
+
     // Quick proximity auto-pluck (effortless!) + E button instant pluck
     let nearKheera = null;
-    for (const k of this.kheeras) {
-      if (k.collected) continue;
-      const dist = Math.hypot(p.x - k.x, p.z - k.z);
-      const reach = k.elevated > 0.1 ? 2.45 : 1.4;
-      if (dist <= reach) {
-        nearKheera = k;
-        break;
+    if (p.tripTimer <= 0) {
+      for (const k of this.kheeras) {
+        if (k.collected || k.pickupLock > 0 || k.scattering) continue;
+        const dist = Math.hypot(p.x - k.x, p.z - k.z);
+        const reach = k.elevated > 0.1 ? 2.45 : 1.45;
+        if (dist <= reach) {
+          nearKheera = k;
+          break;
+        }
       }
     }
     if (nearKheera) {
@@ -1336,25 +1432,66 @@ export class GameEngine {
     m.root.visible = p.invulnTimer <= 0 || Math.floor(p.invulnTimer * 18) % 2 === 0;
 
     const mvLen = this._getMoveVector().len;
-    const moving = mvLen > 0.02 || p.dashTimer > 0;
+    const trippedNow = p.tripTimer > 0;
+    const moving = !trippedNow && (mvLen > 0.02 || p.dashTimer > 0);
     const bob = moving ? Math.abs(Math.sin(p.animPhase)) * (p.sneaking ? 0.05 : 0.11) : Math.sin(p.animPhase) * 0.02;
     const crouchY = p.sneaking ? -0.18 : 0;
 
-    m.bodyPivot.position.y = bob + crouchY;
-    m.bodyPivot.rotation.x = p.dashTimer > 0 ? 0.52 : p.sneaking ? 0.28 : moving ? 0.12 : 0;
-    m.bodyPivot.scale.set(
-      p.dashTimer > 0 ? 0.92 : p.sneaking ? 1.06 : 1,
-      p.dashTimer > 0 ? 0.88 : p.sneaking ? 0.82 : 1,
-      p.dashTimer > 0 ? 1.18 : 1
-    );
+    if (trippedNow) {
+      // Hilarious face-plant tumble & wobble while getting back up!
+      const prog = 1 - p.tripTimer / p.tripDuration; // 0 -> 1
+      let fallPitch = 1.42;
+      let fallY = 0.24;
+      if (prog < 0.18) {
+        const t = prog / 0.18;
+        fallPitch = lerp(0.15, 1.48, t * t);
+        fallY = lerp(0.15, 0.22, t);
+      } else if (prog < 0.3) {
+        const b = Math.sin(((prog - 0.18) / 0.12) * Math.PI) * 0.14;
+        fallPitch = 1.42 - b;
+        fallY = 0.24 + b * 0.6;
+      } else if (prog > 0.72) {
+        const t = (prog - 0.72) / 0.28;
+        const ease = t * t * (3 - 2 * t);
+        fallPitch = lerp(1.42, 0, ease);
+        fallY = lerp(0.24, 0, ease);
+      }
+      m.bodyPivot.position.y = fallY;
+      m.bodyPivot.rotation.x = fallPitch;
+      m.bodyPivot.scale.set(1.06, 0.94, 1.04);
+      m.leftLeg.rotation.x = Math.sin(this.totalTime * 18) * 0.35 - 0.2;
+      m.rightLeg.rotation.x = -Math.sin(this.totalTime * 18) * 0.35 - 0.2;
+      m.leftArm.rotation.x = -1.15;
+      m.rightArm.rotation.x = -1.35;
+      m.rightArm.rotation.z = -0.35;
+      m.sackGroup.rotation.x = 0.95; // keep jhola spilling forward!
+      m.sackGroup.rotation.z = 0.22;
+      m.dizzyGroup.visible = true;
+      m.dizzyGroup.rotation.y = this.totalTime * 6.5;
+      m.dizzyGroup.position.set(0, 1.68, 0.1);
+    } else {
+      m.bodyPivot.position.y = bob + crouchY;
+      m.bodyPivot.rotation.x = p.dashTimer > 0 ? 0.52 : p.sneaking ? 0.28 : moving ? 0.12 : 0;
+      m.bodyPivot.scale.set(
+        p.dashTimer > 0 ? 0.92 : p.sneaking ? 1.06 : 1,
+        p.dashTimer > 0 ? 0.88 : p.sneaking ? 0.82 : 1,
+        p.dashTimer > 0 ? 1.18 : 1
+      );
 
-    const swing = moving ? Math.sin(p.animPhase) * (p.sneaking ? 0.45 : 0.78) : 0;
-    m.leftLeg.rotation.x = swing;
-    m.rightLeg.rotation.x = -swing;
-    m.leftArm.rotation.x = -swing * 0.9;
-    m.rightArm.rotation.x = swing * 0.9;
+      const swing = moving ? Math.sin(p.animPhase) * (p.sneaking ? 0.45 : 0.78) : 0;
+      m.leftLeg.rotation.x = swing;
+      m.rightLeg.rotation.x = -swing;
+      m.leftArm.rotation.x = -swing * 0.9;
+      // Right hand carries the jhola — gentle forward hold & out-tilt so bag never clips leg!
+      const carryTilt = p.stolen > 0 ? -0.22 : -0.14;
+      m.rightArm.rotation.x = -0.28 + swing * 0.38;
+      m.rightArm.rotation.z = carryTilt;
+      // Counter-rotate the hanging jhola so it swings naturally with gravity
+      m.sackGroup.rotation.x = 0.28 - swing * 0.22;
+      m.sackGroup.rotation.z = -carryTilt + (moving ? Math.sin(p.animPhase * 0.8) * 0.14 : Math.sin(this.totalTime * 2.2) * 0.04);
+      m.dizzyGroup.visible = false;
+    }
     m.tailGroup.rotation.x = Math.sin(this.totalTime * 10) * 0.16 + (moving ? 0.3 : 0);
-    m.sackGroup.rotation.z = moving ? Math.sin(p.animPhase * 0.5) * 0.1 : 0;
   }
 
   _updateGuards(dt) {
@@ -1720,13 +1857,48 @@ export class GameEngine {
       attr.needsUpdate = true;
     }
 
-    // Animate kheeras hovering & shimmering
+    // Animate kheeras hovering, shimmering & bouncing when scattered out of the jhola!
     for (const k of this.kheeras) {
       if (k.collected) continue;
+      if (k.pickupLock > 0) k.pickupLock = Math.max(0, k.pickupLock - dt);
+      if (k.scattering) {
+        k.scatterVy -= 15.5 * dt;
+        k.x += k.scatterVx * dt;
+        k.z += k.scatterVz * dt;
+        k.scatterY += k.scatterVy * dt;
+
+        // Keep scattered sabjis cleanly inside farm walls & outside solid props
+        const tmp = { x: k.x, z: k.z };
+        for (const box of this.colliders) {
+          resolveCircleAABB(tmp, 0.55, box);
+        }
+        k.x = clamp(tmp.x, -this.level.width / 2 + 1.0, this.level.width / 2 - 1.0);
+        k.z = clamp(tmp.z, -this.level.depth / 2 + 1.0, this.level.depth / 2 - 1.0);
+
+        if (k.scatterY <= k.model.baseY) {
+          k.scatterY = k.model.baseY;
+          if (Math.abs(k.scatterVy) > 1.8) {
+            k.scatterVy = -k.scatterVy * 0.42;
+            k.scatterVx *= 0.55;
+            k.scatterVz *= 0.55;
+            this._spawnDust(k.x, 0.1, k.z, k.meta?.dust || 0xe2e8f0, 3);
+          } else {
+            k.scattering = false;
+            k.scatterVx = 0;
+            k.scatterVy = 0;
+            k.scatterVz = 0;
+          }
+        }
+        k.model.root.position.set(k.x, 0, k.z);
+        k.model.itemGroup.position.y = k.scatterY;
+        k.model.itemGroup.rotation.y += dt * 7.5;
+        continue;
+      }
+
       const t = this.totalTime * 2.8 + k.bobOffset;
       k.model.itemGroup.position.y = k.model.baseY + Math.sin(t) * 0.11;
       k.model.itemGroup.rotation.y += dt * (k.golden ? 1.8 : 0.9);
-      const pulse = 1 + Math.sin(t * 1.4) * 0.12;
+      const pulse = 1 + Math.sin(t * 1.4) * (k.scattered ? 0.24 : 0.12);
       k.model.halo.scale.set(pulse, pulse, 1);
       if (k.model.beacon) {
         k.model.beacon.rotation.y -= dt * 3;
@@ -1861,15 +2033,17 @@ export class GameEngine {
 
   _emitHud() {
     const p = this.player;
-    const status = this.gateUnlocked
-      ? 'GATE OPEN'
-      : p.speedBoostTimer > 0
-        ? 'MIRCHI BOOST'
-        : p.hidden
-          ? 'HIDDEN'
-          : p.sneaking
-            ? 'SNEAKING'
-            : '';
+    const status = p.tripTimer > 0
+      ? 'TRIPPED!'
+      : this.gateUnlocked
+        ? 'GATE OPEN'
+        : p.speedBoostTimer > 0
+          ? 'MIRCHI BOOST'
+          : p.hidden
+            ? 'HIDDEN'
+            : p.sneaking
+              ? 'SNEAKING'
+              : '';
     this.callbacks.onHudUpdate?.({
       hearts: p.hearts,
       maxHearts: p.maxHearts,

@@ -18,6 +18,98 @@ function enableShadows(obj, cast = true, receive = true) {
   return obj;
 }
 
+// Procedural classic Indian khadi/cotton striped sabji jhola fabric texture
+let cachedJholaTex = null;
+function getJholaTexture() {
+  if (cachedJholaTex) return cachedJholaTex;
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+
+  // Warm cream cotton/jute base
+  ctx.fillStyle = '#efe2c6';
+  ctx.fillRect(0, 0, 128, 128);
+
+  // Subtle woven linen cross-hatch
+  ctx.fillStyle = 'rgba(139, 108, 66, 0.08)';
+  for (let i = 0; i < 128; i += 4) {
+    ctx.fillRect(i, 0, 1, 128);
+    ctx.fillRect(0, i, 128, 1);
+  }
+
+  // Classic thin vertical mandi jhola stripes (red + terracotta + teal)
+  const stripes = [
+    { x: 14, w: 6, c: '#c1121f' },
+    { x: 24, w: 3, c: '#e07a5f' },
+    { x: 46, w: 4, c: '#2a9d8f' },
+    { x: 78, w: 4, c: '#2a9d8f' },
+    { x: 101, w: 3, c: '#e07a5f' },
+    { x: 108, w: 6, c: '#c1121f' },
+  ];
+  stripes.forEach((s) => {
+    ctx.fillStyle = s.c;
+    ctx.globalAlpha = 0.78;
+    ctx.fillRect(s.x, 0, s.w, 128);
+  });
+  ctx.globalAlpha = 1;
+
+  // Stitched top hem & bottom reinforced fold
+  ctx.fillStyle = 'rgba(92, 62, 34, 0.22)';
+  ctx.fillRect(0, 0, 128, 10);
+  ctx.fillRect(0, 118, 128, 10);
+  ctx.strokeStyle = 'rgba(70, 42, 20, 0.45)';
+  ctx.setLineDash([4, 4]);
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, 13);
+  ctx.lineTo(128, 13);
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  cachedJholaTex = tex;
+  return tex;
+}
+
+function buildClothJholaGeometry() {
+  // Flattened cloth tote bag: narrow along X (side-to-side), wide along Z (front-to-back)
+  const geo = new THREE.BoxGeometry(0.18, 0.38, 0.44, 4, 8, 6);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+
+    const ny = (y + 0.19) / 0.38; // 0 = bottom, 1 = top mouth
+    const nz = z / 0.22; // -1 .. 1 along bag width
+    const nx = x / 0.09; // -1 .. 1 across bag thickness
+
+    // Soft puffy belly bulge around lower-mid height, pinched gently at top mouth & bottom seam
+    const bellyProfile = Math.sin(ny * Math.PI * 0.92 + 0.08);
+    const widthTaper = 0.88 + (1 - ny) * 0.18; // slightly wider trapezoid tote bottom
+    const centerBulge = Math.max(0, 1 - nz * nz * 0.85);
+
+    x *= 0.62 + bellyProfile * 0.65 * (0.45 + 0.55 * centerBulge);
+    if (ny > 0.78) {
+      const topPinch = (ny - 0.78) / 0.22;
+      x *= 1 - topPinch * 0.22;
+    }
+    z *= widthTaper;
+    if (ny < 0.28) {
+      const lift = (0.28 - ny) * nz * nz * 0.18;
+      y += lift;
+    }
+    if (Math.abs(nx) > 0.5 && ny < 0.85 && ny > 0.1) {
+      x += Math.sign(x) * 0.008 * Math.sin(ny * Math.PI * 3);
+    }
+
+    pos.setXYZ(i, x, y, z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
 // ---------- PLAYER: KHEERA CHOR ----------
 export function createPlayerModel(textures) {
   const root = new THREE.Group();
@@ -145,17 +237,60 @@ export function createPlayerModel(textures) {
 
   bodyPivot.add(head);
 
-  // Woven Burlap Jhola (sack on back!) that visibly swells and sprouts stolen kheeras!
+  // Classic Cloth Indian Sabji Jhola (flat striped tote bag!) held in the chor's RIGHT HAND!
   const sackGroup = new THREE.Group();
-  sackGroup.position.set(0, 0.78, -0.32);
-  const sackMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(0.22, 12, 12),
-    mat({ map: textures.burlap, color: 0xd9b382 })
-  );
-  sackMesh.scale.set(1, 1.15, 0.85);
-  sackGroup.add(sackMesh);
+  sackGroup.position.set(0.03, -0.3, 0.02);
 
-  // Stolen kheera tips sticking out of the jhola
+  const handleMat = mat({ color: 0xb91c1c, roughness: 0.78 });
+  const jholaMat = mat({
+    map: getJholaTexture(),
+    roughness: 0.88,
+    metalness: 0.02,
+  });
+
+  // Two arched cloth strap handles rising from left & right rims cleanly into the chor's hand
+  [-0.068, 0.068].forEach((hx) => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(hx * 0.9, -0.1, -0.12),
+      new THREE.Vector3(hx * 0.72, 0.01, -0.06),
+      new THREE.Vector3(hx * 0.35, 0.05, 0),
+      new THREE.Vector3(hx * 0.72, 0.01, 0.06),
+      new THREE.Vector3(hx * 0.9, -0.1, 0.12),
+    ]);
+    const handle = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 16, 0.018, 6, false),
+      handleMat
+    );
+    sackGroup.add(handle);
+  });
+
+  // Main hanging flattened cloth tote pouch (clears ground even when crouching!)
+  const bagPivot = new THREE.Group();
+  bagPivot.position.set(0, -0.27, 0);
+  sackGroup.add(bagPivot);
+
+  const sackMesh = new THREE.Mesh(buildClothJholaGeometry(), jholaMat);
+  sackMesh.castShadow = true;
+  sackMesh.receiveShadow = true;
+  bagPivot.add(sackMesh);
+
+  // Dark shadowed open bag interior visible inside the narrow rectangular mouth
+  const bagOpening = new THREE.Mesh(
+    new THREE.BoxGeometry(0.11, 0.028, 0.36),
+    new THREE.MeshBasicMaterial({ color: 0x2c1d13 })
+  );
+  bagOpening.position.y = 0.185;
+  bagPivot.add(bagOpening);
+
+  // Stitched flat red fabric trim along left/right seams of the tote mouth
+  const cuffMat = mat({ color: 0x9b2226, roughness: 0.82 });
+  [-0.068, 0.068].forEach((cx) => {
+    const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.036, 0.4), cuffMat);
+    cuff.position.set(cx, 0.183, 0);
+    bagPivot.add(cuff);
+  });
+
+  // Stolen sabji tips tucked right inside the open rectangular mouth of the jhola!
   const sackKheeras = [];
   const kheeraMat = mat({ map: textures.kheera, roughness: 0.42 });
   const goldKheeraMat = mat({
@@ -165,23 +300,54 @@ export function createPlayerModel(textures) {
     emissive: 0x92400e,
     emissiveIntensity: 0.35,
   });
+  const jholaLeafMat = mat({ color: 0x22c55e, roughness: 0.65 });
   for (let i = 0; i < 11; i++) {
-    const k = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.26, 5, 8), kheeraMat);
+    const k = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.22, 5, 8), kheeraMat);
     const tier = i < 6 ? 0 : 1;
     const idxInTier = tier === 0 ? i : i - 6;
     const countInTier = tier === 0 ? 6 : 5;
-    const angle = (idxInTier - (countInTier - 1) / 2) * (tier === 0 ? 0.26 : 0.3);
+    const spreadZ = (idxInTier - (countInTier - 1) / 2) * (tier === 0 ? 0.058 : 0.064);
     k.position.set(
-      Math.sin(angle) * (tier === 0 ? 0.15 : 0.19),
-      0.24 + tier * 0.11 + (i % 2) * 0.04,
-      -0.02 - tier * 0.08 + (i % 3) * 0.03
+      (i % 2 === 0 ? 1 : -1) * (tier === 0 ? 0.015 : 0.026),
+      0.23 + tier * 0.06 + (i % 2) * 0.025,
+      spreadZ
     );
-    k.rotation.set(-0.22 - tier * 0.25 + (i % 2) * 0.14, 0, -angle * 1.15);
+    k.rotation.set(spreadZ * 1.45, 0, (i % 2 === 0 ? -0.14 : 0.14));
     k.visible = false;
-    sackGroup.add(k);
+
+    // Small leafy top shown only for carrot (gajar) & radish (muli) sticking out of the jhola!
+    const topGroup = new THREE.Group();
+    topGroup.position.set(0, 0.14, 0);
+    for (let li = 0; li < 3; li++) {
+      const frond = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.14, 5), jholaLeafMat);
+      const a = (li / 3) * Math.PI * 2;
+      frond.position.set(Math.cos(a) * 0.028, 0.05, Math.sin(a) * 0.028);
+      frond.rotation.z = -Math.cos(a) * 0.42;
+      frond.rotation.x = Math.sin(a) * 0.42;
+      topGroup.add(frond);
+    }
+    topGroup.visible = false;
+    k.add(topGroup);
+    k.userData.leafTop = topGroup;
+
+    bagPivot.add(k);
     sackKheeras.push(k);
   }
-  bodyPivot.add(sackGroup);
+  rightArm.add(sackGroup);
+
+  // Dizzy spinning stars shown above the chor's head when he trips on a stone!
+  const dizzyGroup = new THREE.Group();
+  dizzyGroup.position.set(0, 1.82, 0);
+  dizzyGroup.visible = false;
+  const starGeo = new THREE.OctahedronGeometry(0.1, 0);
+  const starMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const st = new THREE.Mesh(starGeo, starMat);
+    st.position.set(Math.cos(a) * 0.38, 0, Math.sin(a) * 0.38);
+    dizzyGroup.add(st);
+  }
+  bodyPivot.add(dizzyGroup);
 
   enableShadows(root);
 
@@ -210,13 +376,20 @@ export function createPlayerModel(textures) {
     head,
     tailGroup,
     sackGroup,
+    bagPivot,
     sackMesh,
     sackKheeras,
+    dizzyGroup,
     kheeraMat,
     goldKheeraMat,
     updateBag(count, typeList = []) {
-      const grow = 1 + Math.min(count, 11) * 0.075;
-      sackMesh.scale.set(grow, grow * 1.14, grow * 0.85);
+      // Real cloth jhola puffs gently side-to-side (X) and slightly down (Y) as it fills up!
+      const fill = Math.min(count, 11);
+      const bulgeX = 0.86 + fill * 0.09;
+      const sagY = 0.94 + fill * 0.025;
+      const stretchZ = 0.96 + fill * 0.022;
+      sackMesh.scale.set(bulgeX, sagY, stretchZ);
+      bagOpening.scale.set(0.85 + fill * 0.06, 1, stretchZ);
       const colorMap = {
         kheera: 0x4b9e3e,
         tamatar: 0xe63946,
@@ -229,6 +402,9 @@ export function createPlayerModel(textures) {
         mesh.visible = idx < count;
         if (idx >= count) return;
         const kind = typeList[idx] || 'kheera';
+        if (mesh.userData.leafTop) {
+          mesh.userData.leafTop.visible = kind === 'gajar' || kind === 'muli';
+        }
         if (kind === 'golden') {
           mesh.material = goldKheeraMat;
         } else if (kind === 'kheera') {
@@ -511,6 +687,85 @@ export function createDogModel() {
   return { root, bodyPivot, head, tail, legs, ears };
 }
 
+// Procedural organic root textures for realistic gajar (carrot) & muli (radish)
+const rootTexCache = {};
+function getRootTexture(kind) {
+  if (rootTexCache[kind]) return rootTexCache[kind];
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+
+  if (kind === 'gajar') {
+    const grad = ctx.createLinearGradient(0, 0, 0, 128);
+    grad.addColorStop(0, '#c2410c');
+    grad.addColorStop(0.18, '#ea580c');
+    grad.addColorStop(0.65, '#f97316');
+    grad.addColorStop(1, '#fb923c');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 128);
+    // Horizontal organic carrot rings / lenticel grooves
+    for (let y = 10; y < 120; y += 9) {
+      ctx.fillStyle = 'rgba(124, 45, 18, 0.34)';
+      ctx.fillRect(Math.random() * 24, y, 36 + Math.random() * 64, 2.5);
+      ctx.fillStyle = 'rgba(255, 237, 213, 0.16)';
+      ctx.fillRect(Math.random() * 18, y + 2, 28 + Math.random() * 52, 1.5);
+    }
+  } else {
+    // Classic desi white muli with subtle creamy sheen & faint lime-green shoulder
+    const grad = ctx.createLinearGradient(0, 0, 0, 128);
+    grad.addColorStop(0, '#d9f99d');
+    grad.addColorStop(0.14, '#f7fee7');
+    grad.addColorStop(0.32, '#ffffff');
+    grad.addColorStop(0.85, '#f1f5f9');
+    grad.addColorStop(1, '#e2e8f0');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 128);
+    // Delicate pale ridges & root hairs marks
+    for (let y = 18; y < 118; y += 11) {
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.fillRect(Math.random() * 30, y, 28 + Math.random() * 56, 2);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  rootTexCache[kind] = tex;
+  return tex;
+}
+
+function buildOrganicRootGeometry(isRadish) {
+  // Smooth lathe profile from narrow tail tip (y = 0) up to rounded fleshy shoulder (y = 1)
+  const pts = isRadish
+    ? [
+        new THREE.Vector2(0.0, 0.0),
+        new THREE.Vector2(0.025, 0.06),
+        new THREE.Vector2(0.06, 0.18),
+        new THREE.Vector2(0.115, 0.38),
+        new THREE.Vector2(0.155, 0.58),
+        new THREE.Vector2(0.175, 0.78),
+        new THREE.Vector2(0.162, 0.9),
+        new THREE.Vector2(0.11, 0.97),
+        new THREE.Vector2(0.035, 1.0),
+        new THREE.Vector2(0.0, 1.0),
+      ]
+    : [
+        new THREE.Vector2(0.0, 0.0),
+        new THREE.Vector2(0.022, 0.05),
+        new THREE.Vector2(0.055, 0.16),
+        new THREE.Vector2(0.095, 0.34),
+        new THREE.Vector2(0.135, 0.54),
+        new THREE.Vector2(0.165, 0.74),
+        new THREE.Vector2(0.175, 0.88),
+        new THREE.Vector2(0.135, 0.96),
+        new THREE.Vector2(0.05, 1.0),
+        new THREE.Vector2(0.0, 1.0),
+      ];
+  const geo = new THREE.LatheGeometry(pts, 18);
+  geo.center();
+  return geo;
+}
+
 // ---------- SABJI PICKUP (KHEERA, GAJAR, MULI, TAMATAR, BAINGAN, MIRCHI, SHAHI KHEERA) ----------
 export function createSabjiPickup(textures, type = 'kheera', elevated = 0) {
   const root = new THREE.Group();
@@ -577,44 +832,133 @@ export function createSabjiPickup(textures, type = 'kheera', elevated = 0) {
     itemGroup.add(cuke, stem);
   } else if (type === 'gajar') {
     haloColor = 0xfdba74;
+    const carrotGroup = new THREE.Group();
+    carrotGroup.rotation.z = -Math.PI * 0.24;
+
+    const rootGeo = buildOrganicRootGeometry(false);
+    rootGeo.scale(1.06, 0.84, 1.06);
     const carrot = new THREE.Mesh(
-      new THREE.ConeGeometry(0.18, 0.72, 12),
-      mat({ color: 0xf97316, roughness: 0.52, emissive: 0x9a3412, emissiveIntensity: 0.16 })
+      rootGeo,
+      mat({
+        map: getRootTexture('gajar'),
+        roughness: 0.44,
+        metalness: 0.04,
+        emissive: 0x9a3412,
+        emissiveIntensity: 0.12,
+      })
     );
-    carrot.rotation.z = Math.PI * 0.64;
     carrot.castShadow = true;
-    itemGroup.add(carrot);
-    // Lush green carrot tops
-    for (let i = 0; i < 3; i++) {
-      const tuft = new THREE.Mesh(
-        new THREE.ConeGeometry(0.065, 0.28, 6),
-        mat({ color: 0x22c55e, roughness: 0.7 })
-      );
-      tuft.position.set(-0.36, 0.17 + (i - 1) * 0.04, (i - 1) * 0.07);
-      tuft.rotation.z = Math.PI * 0.22;
-      tuft.rotation.x = (i - 1) * 0.35;
-      itemGroup.add(tuft);
+    carrotGroup.add(carrot);
+
+    // Subtle tiny dark crown ring where stems emerge
+    const crownCollar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.075, 0.095, 0.06, 10),
+      mat({ color: 0x3f6212, roughness: 0.8 })
+    );
+    crownCollar.position.y = 0.41;
+    carrotGroup.add(crownCollar);
+
+    // Lush feathery multi-stalk carrot greens fanning cleanly out of the shoulder
+    const stemGreen = mat({ color: 0x16a34a, roughness: 0.68 });
+    const leafGreen = mat({ color: 0x22c55e, roughness: 0.64 });
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const stalk = new THREE.Group();
+      stalk.position.set(Math.cos(a) * 0.032, 0.42, Math.sin(a) * 0.032);
+      stalk.rotation.z = -Math.cos(a) * (0.34 + (i % 2) * 0.16);
+      stalk.rotation.x = Math.sin(a) * (0.34 + (i % 2) * 0.16);
+
+      const petiole = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, 0.24, 5), stemGreen);
+      petiole.position.y = 0.11;
+      stalk.add(petiole);
+
+      // Feathery leaflets along upper half of each stalk
+      for (let j = 0; j < 3; j++) {
+        const frond = new THREE.Mesh(new THREE.ConeGeometry(0.045 - j * 0.008, 0.14, 5), leafGreen);
+        frond.scale.set(1.2, 1, 0.45);
+        frond.position.set((j % 2 === 0 ? 1 : -1) * 0.028, 0.16 + j * 0.075, 0);
+        frond.rotation.z = (j % 2 === 0 ? -0.45 : 0.45);
+        stalk.add(frond);
+      }
+      carrotGroup.add(stalk);
     }
+
+    // Center upright shoot
+    const centerShoot = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.28, 6), leafGreen);
+    centerShoot.position.y = 0.56;
+    carrotGroup.add(centerShoot);
+
+    itemGroup.add(carrotGroup);
   } else if (type === 'muli') {
     haloColor = 0xe2e8f0;
+    const radishGroup = new THREE.Group();
+    radishGroup.rotation.z = -Math.PI * 0.22;
+
+    const rootGeo = buildOrganicRootGeometry(true);
+    rootGeo.scale(1.08, 0.9, 1.08);
     const radish = new THREE.Mesh(
-      new THREE.ConeGeometry(0.17, 0.74, 12),
-      mat({ color: 0xf8fafc, roughness: 0.42, emissive: 0x475569, emissiveIntensity: 0.1 })
+      rootGeo,
+      mat({
+        map: getRootTexture('muli'),
+        roughness: 0.36,
+        metalness: 0.04,
+        emissive: 0x334155,
+        emissiveIntensity: 0.08,
+      })
     );
-    radish.rotation.z = Math.PI * 0.68;
     radish.castShadow = true;
-    itemGroup.add(radish);
-    // Tall leafy green crown
-    for (let i = 0; i < 4; i++) {
-      const leaf = new THREE.Mesh(
-        new THREE.SphereGeometry(0.12, 7, 6),
-        mat({ color: 0x16a34a, roughness: 0.72 })
-      );
-      leaf.scale.set(0.5, 1.5, 0.85);
-      leaf.position.set(-0.34, 0.22, (i - 1.5) * 0.06);
-      leaf.rotation.z = 0.55 + (i % 2) * 0.2;
-      itemGroup.add(leaf);
+    radishGroup.add(radish);
+
+    // Delicate tapering root-tail whisker at bottom tip
+    const rootTip = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.018, 0.005, 0.16, 6),
+      mat({ color: 0xe2e8f0, roughness: 0.7 })
+    );
+    rootTip.position.set(0.01, -0.49, 0);
+    rootTip.rotation.z = 0.16;
+    radishGroup.add(rootTip);
+
+    // Pale lime-green neck collar uniting root & leaves
+    const neck = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.082, 0.11, 0.07, 12),
+      mat({ color: 0x84cc16, roughness: 0.68 })
+    );
+    neck.position.y = 0.44;
+    radishGroup.add(neck);
+
+    // Tall curved broadleaf muli rosette (iconic long spoon-shaped leaves with pale midribs!)
+    const stemLight = mat({ color: 0x65a30d, roughness: 0.7 });
+    const leafDark = mat({ color: 0x15803d, roughness: 0.68 });
+    const leafMid = mat({ color: 0x16a34a, roughness: 0.65 });
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.15;
+      const leafWrap = new THREE.Group();
+      leafWrap.position.set(Math.cos(a) * 0.036, 0.45, Math.sin(a) * 0.036);
+      leafWrap.rotation.y = -a;
+      leafWrap.rotation.z = -(0.32 + (i % 2) * 0.18);
+
+      // Curved pale-green petiole stalk
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.022, 0.28, 6), stemLight);
+      stalk.position.y = 0.12;
+      leafWrap.add(stalk);
+
+      // Broad flat rounded blade (authentic desi muli patta!)
+      const blade = new THREE.Mesh(new THREE.SphereGeometry(0.115, 9, 7), i % 2 === 0 ? leafDark : leafMid);
+      blade.scale.set(0.32, 1.85, 0.92);
+      blade.position.set(0.03, 0.31, 0);
+      blade.rotation.z = -0.2;
+      leafWrap.add(blade);
+
+      // Tiny pale midrib stripe down center of leaf
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.28, 0.018), stemLight);
+      rib.position.set(0.035, 0.28, 0);
+      rib.rotation.z = -0.18;
+      leafWrap.add(rib);
+
+      radishGroup.add(leafWrap);
     }
+
+    itemGroup.add(radishGroup);
   } else if (type === 'tamatar') {
     haloColor = 0xfca5a5;
     const body = new THREE.Mesh(
@@ -655,17 +999,111 @@ export function createSabjiPickup(textures, type = 'kheera', elevated = 0) {
     itemGroup.add(cap, stalk);
   } else if (type === 'mirchi') {
     haloColor = 0xfb7185;
+    const mirchiGroup = new THREE.Group();
+    mirchiGroup.rotation.z = -0.32;
+
+    // Authentic curved, glossy, sharply-tapering red chilli pod (Guntur / Kashmiri mirchi!)
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.34, 0),
+      new THREE.Vector3(0.05, 0.16, 0.015),
+      new THREE.Vector3(0.06, -0.06, -0.01),
+      new THREE.Vector3(-0.02, -0.26, 0.01),
+      new THREE.Vector3(-0.12, -0.4, 0.02),
+    ]);
+    const segs = 20;
+    const radialSegs = 12;
+    const frames = curve.computeFrenetFrames(segs, false);
+    const positions = [];
+    const indices = [];
+
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs; // 0 = calyx shoulder, 1 = sharp pointed tip
+      const p = curve.getPointAt(t);
+      // Plump rounded shoulder near t=0.14 tapering smoothly to a crisp point at t=1
+      let r;
+      if (t < 0.12) {
+        r = 0.085 + Math.sin((t / 0.12) * Math.PI * 0.5) * 0.048;
+      } else {
+        const u = (t - 0.12) / 0.88;
+        r = 0.133 * Math.pow(1 - u, 1.08);
+      }
+      // Subtle organic crease indentation along body
+      const N = frames.normals[i];
+      const B = frames.binormals[i];
+      for (let j = 0; j <= radialSegs; j++) {
+        const theta = (j / radialSegs) * Math.PI * 2;
+        const lobe = 1 + Math.sin(theta * 3) * 0.055 * (1 - t);
+        const rad = r * lobe;
+        const sin = Math.sin(theta);
+        const cos = -Math.cos(theta);
+        positions.push(
+          p.x + rad * (cos * N.x + sin * B.x),
+          p.y + rad * (cos * N.y + sin * B.y),
+          p.z + rad * (cos * N.z + sin * B.z)
+        );
+      }
+    }
+
+    for (let i = 0; i < segs; i++) {
+      for (let j = 0; j < radialSegs; j++) {
+        const a = i * (radialSegs + 1) + j;
+        const b = (i + 1) * (radialSegs + 1) + j;
+        const c = (i + 1) * (radialSegs + 1) + (j + 1);
+        const d = i * (radialSegs + 1) + (j + 1);
+        indices.push(a, b, d, b, c, d);
+      }
+    }
+
+    const podGeo = new THREE.BufferGeometry();
+    podGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    podGeo.setIndex(indices);
+    podGeo.computeVertexNormals();
+
     const chili = new THREE.Mesh(
-      new THREE.TorusGeometry(0.26, 0.075, 10, 18, Math.PI * 0.92),
-      mat({ color: 0xe11d48, roughness: 0.22, emissive: 0x9f1239, emissiveIntensity: 0.42 })
+      podGeo,
+      mat({
+        color: 0xdc2626,
+        roughness: 0.16,
+        metalness: 0.08,
+        emissive: 0x7f1d1d,
+        emissiveIntensity: 0.28,
+      })
     );
-    chili.rotation.z = Math.PI * 0.72;
     chili.castShadow = true;
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.18, 6), stemMat);
-    stem.position.set(-0.17, 0.24, 0);
-    stem.rotation.z = 0.5;
-    itemGroup.add(chili, stem);
-    const glow = new THREE.PointLight(0xf43f5e, 1.6, 4.5);
+    mirchiGroup.add(chili);
+
+    // Cupped green calyx cap hugging the top shoulder of the chilli
+    const calyxCap = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.068, 0.115, 0.085, 7),
+      mat({ color: 0x15803d, roughness: 0.65 })
+    );
+    calyxCap.position.set(-0.01, 0.36, 0);
+    calyxCap.rotation.z = -0.22;
+    mirchiGroup.add(calyxCap);
+
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const sepal = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.12, 5), stemMat);
+      sepal.position.set(-0.01 + Math.cos(a) * 0.08, 0.32, Math.sin(a) * 0.08);
+      sepal.rotation.z = -Math.cos(a) * 0.95;
+      sepal.rotation.x = Math.sin(a) * 0.95;
+      mirchiGroup.add(sepal);
+    }
+
+    // Slender gracefully curved green stem
+    const stemCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.01, 0.39, 0),
+      new THREE.Vector3(-0.04, 0.5, 0.01),
+      new THREE.Vector3(-0.1, 0.58, 0.02),
+    ]);
+    const stem = new THREE.Mesh(
+      new THREE.TubeGeometry(stemCurve, 8, 0.018, 6, false),
+      mat({ color: 0x166534, roughness: 0.72 })
+    );
+    mirchiGroup.add(stem);
+
+    itemGroup.add(mirchiGroup);
+    const glow = new THREE.PointLight(0xf43f5e, 1.5, 4.5);
     glow.position.y = 0.18;
     itemGroup.add(glow);
   }
@@ -1044,5 +1482,288 @@ export function createTree(theme = 'dusk') {
   f2.position.set(1.0, 4.4, 0.5);
   g.add(trunk, f1, f2);
   enableShadows(g, true, false);
+  return g;
+}
+
+// ---------- HAZARD: TRIP STONES (PATH COBBLES) ----------
+export function createTripStoneMesh(radius = 0.78, seed = 0) {
+  const g = new THREE.Group();
+
+  // Dusty gravel base disc so players spot trip hazards clearly from the camera
+  const baseDisc = new THREE.Mesh(
+    new THREE.CircleGeometry(radius, 18),
+    new THREE.MeshStandardMaterial({
+      color: 0x6b5d52,
+      roughness: 0.96,
+      transparent: true,
+      opacity: 0.65,
+    })
+  );
+  baseDisc.rotation.x = -Math.PI / 2;
+  baseDisc.position.y = 0.025;
+  baseDisc.receiveShadow = true;
+  g.add(baseDisc);
+
+  // Subtle amber-grey hazard outline ring
+  const rim = new THREE.Mesh(
+    new THREE.RingGeometry(radius - 0.07, radius + 0.04, 22),
+    new THREE.MeshBasicMaterial({
+      color: 0xfbbf24,
+      transparent: true,
+      opacity: 0.36,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    })
+  );
+  rim.rotation.x = -Math.PI / 2;
+  rim.position.y = 0.032;
+  g.add(rim);
+
+  const rockMatA = mat({ color: 0x7b7d82, roughness: 0.88, metalness: 0.06 });
+  const rockMatB = mat({ color: 0x5c5e63, roughness: 0.92, metalness: 0.05 });
+
+  // Chunky jagged central trip stone
+  const mainStone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), rockMatA);
+  mainStone.scale.set(1.18, 0.72, 0.94);
+  mainStone.position.set(0, 0.14, 0);
+  mainStone.rotation.set(0.3 + seed * 0.4, seed * 1.1, 0.15);
+  mainStone.castShadow = true;
+  mainStone.receiveShadow = true;
+  g.add(mainStone);
+
+  // Surrounding smaller tripping cobbles
+  const subOffsets = [
+    [0.34, 0.18, 0.18],
+    [-0.3, -0.22, 0.15],
+    [0.14, -0.34, 0.13],
+    [-0.26, 0.28, 0.12],
+  ];
+  subOffsets.forEach(([ox, oz, sz], idx) => {
+    const s = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(sz, 0),
+      idx % 2 === 0 ? rockMatB : rockMatA
+    );
+    s.scale.set(1.1, 0.68, 0.9);
+    s.position.set(ox, sz * 0.5, oz);
+    s.rotation.set(idx * 0.7, seed + idx * 1.3, 0.2);
+    s.castShadow = true;
+    s.receiveShadow = true;
+    g.add(s);
+  });
+
+  return g;
+}
+
+// ---------- KHET: RAISED PLOWED INDIAN FARMSTEAD SOIL BED ----------
+export function createKhetBed(bed, textures) {
+  const g = new THREE.Group();
+  const w = bed.w;
+  const d = bed.d;
+
+  // Damp recessed irrigation trough base
+  const baseMat = mat({
+    map: textures.soil,
+    color: 0x4f3520,
+    roughness: 0.78,
+    metalness: 0.05,
+  });
+  const base = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, d), baseMat);
+  base.position.y = 0.05;
+  base.receiveShadow = true;
+  g.add(base);
+
+  // Raised mud-bund (medh) walls wrapping all 4 sides cleanly
+  const bundMat = mat({ color: 0x7c5333, roughness: 0.94 });
+  const bundH = 0.24;
+  const bundThick = 0.28;
+  const north = new THREE.Mesh(new THREE.BoxGeometry(w + bundThick, bundH, bundThick), bundMat);
+  north.position.set(0, bundH * 0.5, -d / 2);
+  north.castShadow = true;
+  north.receiveShadow = true;
+  const south = north.clone();
+  south.position.z = d / 2;
+  const west = new THREE.Mesh(new THREE.BoxGeometry(bundThick, bundH, d - bundThick * 0.2), bundMat);
+  west.position.set(-w / 2, bundH * 0.5, 0);
+  west.castShadow = true;
+  west.receiveShadow = true;
+  const east = west.clone();
+  east.position.x = w / 2;
+  g.add(north, south, west, east);
+
+  // Rounded plowed soil furrow ridges running lengthwise down the khet
+  const ridgeCount = Math.max(3, Math.round(d / 0.85));
+  const usableD = d - 0.52;
+  const ridgeMat = mat({
+    map: textures.soil,
+    color: 0x8a5a36,
+    roughness: 0.96,
+  });
+  const ridgeSpacing = usableD / ridgeCount;
+  const ridgeGeo = new THREE.CylinderGeometry(ridgeSpacing * 0.34, ridgeSpacing * 0.44, w - 0.36, 8);
+  ridgeGeo.rotateZ(Math.PI / 2);
+  ridgeGeo.scale(1, 0.46, 1);
+
+  for (let i = 0; i < ridgeCount; i++) {
+    const rz = -usableD / 2 + ridgeSpacing * (i + 0.5);
+    const ridge = new THREE.Mesh(ridgeGeo, ridgeMat);
+    ridge.position.set(0, 0.14, rz);
+    ridge.castShadow = true;
+    ridge.receiveShadow = true;
+    g.add(ridge);
+  }
+
+  // Bamboo border rails & corner stakes holding the khet together
+  const bambooMat = mat({ color: 0xb08952, roughness: 0.82 });
+  const ropeMat = mat({ color: 0x5c3d22, roughness: 0.9 });
+  [
+    [-w / 2, -d / 2],
+    [w / 2, -d / 2],
+    [-w / 2, d / 2],
+    [w / 2, d / 2],
+  ].forEach(([cx, cz]) => {
+    const stake = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.52, 7), bambooMat);
+    stake.position.set(cx, 0.26, cz);
+    stake.castShadow = true;
+    g.add(stake);
+    const tie = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.015, 5, 10), ropeMat);
+    tie.rotation.x = Math.PI / 2;
+    tie.position.set(cx, 0.34, cz);
+    g.add(tie);
+  });
+
+  // Low horizontal bamboo rail along front & back edges (kept low so vision stays super clear)
+  const railGeo = new THREE.CylinderGeometry(0.032, 0.032, w + 0.1, 6);
+  railGeo.rotateZ(Math.PI / 2);
+  [-d / 2, d / 2].forEach((rz) => {
+    const rail = new THREE.Mesh(railGeo, bambooMat);
+    rail.position.set(0, 0.34, rz);
+    g.add(rail);
+  });
+
+  // Cute leafy crop sprouts along the ridges (tiny & low so sabjis pop on top!)
+  const sproutMatA = mat({ color: 0x3b8c3e, roughness: 0.78 });
+  const sproutMatB = mat({ color: 0x52a341, roughness: 0.75 });
+  const cols = Math.max(4, Math.floor(w / 1.05));
+  for (let i = 0; i < ridgeCount; i++) {
+    const rz = -usableD / 2 + ridgeSpacing * (i + 0.5);
+    for (let c = 0; c < cols; c++) {
+      if ((i + c) % 3 === 0) continue; // organic sparse spacing
+      const sx = -w * 0.42 + (w * 0.84 * c) / Math.max(1, cols - 1) + ((i % 2) - 0.5) * 0.12;
+      const tuft = new THREE.Group();
+      tuft.position.set(sx, 0.23, rz);
+      for (let li = 0; li < 2; li++) {
+        const lf = new THREE.Mesh(
+          new THREE.ConeGeometry(0.055, 0.17, 5),
+          li === 0 ? sproutMatA : sproutMatB
+        );
+        lf.scale.set(1.2, 1, 0.42);
+        lf.position.set((li === 0 ? -1 : 1) * 0.038, 0.05, 0);
+        lf.rotation.z = (li === 0 ? 0.58 : -0.58);
+        lf.rotation.y = (i * 1.1 + c * 0.7);
+        tuft.add(lf);
+      }
+      g.add(tuft);
+    }
+  }
+
+  g.position.set(bed.x, 0, bed.z);
+  return g;
+}
+
+// ---------- HAZARD: CRUNCHY DRY LEAF PATCH ----------
+let cachedLeafGeoA = null;
+let cachedLeafGeoB = null;
+function getCurledDryLeafGeometries() {
+  if (cachedLeafGeoA && cachedLeafGeoB) return [cachedLeafGeoA, cachedLeafGeoB];
+
+  // Pointed mango / neem style dry leaf
+  const makeLeaf = (len, wid, curl) => {
+    const shape = new THREE.Shape();
+    shape.moveTo(0, -len * 0.45);
+    shape.bezierCurveTo(wid * 0.85, -len * 0.25, wid * 0.88, len * 0.28, 0, len * 0.58);
+    shape.bezierCurveTo(-wid * 0.88, len * 0.28, -wid * 0.85, -len * 0.25, 0, -len * 0.45);
+    const geo = new THREE.ShapeGeometry(shape, 5);
+    // Lay flat on XZ and curl edges + tip slightly upward like sun-dried foliage
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      const edgeCurl = (x * x) / (wid * wid + 0.001) * curl;
+      const tipCurl = Math.pow(Math.max(0, -z / (len * 0.55)), 2) * curl * 0.9;
+      pos.setY(i, edgeCurl + tipCurl);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  };
+
+  cachedLeafGeoA = makeLeaf(0.46, 0.22, 0.06);
+  cachedLeafGeoB = makeLeaf(0.36, 0.24, 0.05);
+  return [cachedLeafGeoA, cachedLeafGeoB];
+}
+
+export function createDryLeafPatch(radius = 1.7, textures) {
+  const g = new THREE.Group();
+
+  // Soft feathered dark humus / leaf-litter shadow blended into the soil (no harsh hard-edge disc!)
+  const litterBase = new THREE.Mesh(
+    new THREE.PlaneGeometry(radius * 2.25, radius * 2.25),
+    new THREE.MeshBasicMaterial({
+      map: textures.softCircle,
+      color: 0x5c361a,
+      transparent: true,
+      opacity: 0.58,
+      depthWrite: false,
+    })
+  );
+  litterBase.rotation.x = -Math.PI / 2;
+  litterBase.position.y = 0.022;
+  g.add(litterBase);
+
+  const [geoLong, geoBroad] = getCurledDryLeafGeometries();
+  const palette = [0x8b4513, 0xa0522d, 0xb86528, 0xc97b32, 0x9c6644, 0x7f4f24, 0xd4a359, 0x6f4e2e];
+  const leafMats = palette.map(
+    (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.92, side: THREE.DoubleSide })
+  );
+
+  // Scatter 22 overlapping curled fallen leaves at varied angles & sizes
+  const count = 22;
+  for (let i = 0; i < count; i++) {
+    const t = i / count;
+    const ang = t * Math.PI * 2 * 3.17 + (i % 5) * 0.25;
+    // Slight bias toward center so patch looks like a natural swept pile
+    const r = radius * Math.pow(((i * 37) % 100) / 100, 0.62) * 0.92;
+    const leaf = new THREE.Mesh(
+      i % 2 === 0 ? geoLong : geoBroad,
+      leafMats[i % leafMats.length]
+    );
+    const sc = 0.72 + ((i * 29) % 10) * 0.058;
+    leaf.scale.set(sc, sc, sc);
+    leaf.position.set(
+      Math.cos(ang) * r,
+      0.036 + (i % 4) * 0.011,
+      Math.sin(ang) * r
+    );
+    leaf.rotation.set(
+      ((i % 3) - 1) * 0.14,
+      (i * 1.9) % (Math.PI * 2),
+      ((i % 5) - 2) * 0.09
+    );
+    leaf.castShadow = true;
+    leaf.receiveShadow = true;
+    g.add(leaf);
+  }
+
+  // Tiny snapped dry twigs tucked among the leaves
+  const twigMat = mat({ color: 0x4a321e, roughness: 0.95 });
+  for (let i = 0; i < 3; i++) {
+    const twig = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.02, 0.56, 5), twigMat);
+    twig.rotation.z = Math.PI / 2;
+    twig.rotation.y = i * 1.2 + 0.3;
+    const tr = radius * (0.28 + i * 0.16);
+    twig.position.set(Math.cos(i * 2.1) * tr, 0.045, Math.sin(i * 2.1) * tr);
+    g.add(twig);
+  }
+
   return g;
 }

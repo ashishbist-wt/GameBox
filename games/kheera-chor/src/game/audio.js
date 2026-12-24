@@ -626,6 +626,54 @@ export class SoundEngine {
     setTimeout(() => this.sayChor('ouch'), 160);
   }
 
+  playTrip(hasScatter = false) {
+    if (!this._ready()) return;
+    const t = this.ctx.currentTime;
+    // Funny upward-then-downward slip whistle
+    const slip = this.ctx.createOscillator();
+    const sg = this.ctx.createGain();
+    slip.type = 'triangle';
+    slip.frequency.setValueAtTime(320, t);
+    slip.frequency.exponentialRampToValueAtTime(860, t + 0.09);
+    slip.frequency.exponentialRampToValueAtTime(140, t + 0.24);
+    sg.gain.setValueAtTime(0.001, t);
+    sg.gain.linearRampToValueAtTime(0.18, t + 0.02);
+    sg.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+    slip.connect(sg).connect(this.sfxGain);
+    slip.start(t);
+    slip.stop(t + 0.28);
+
+    // Comic "DHAPP!" body thud onto the dirt
+    const thud = this.ctx.createOscillator();
+    const tg = this.ctx.createGain();
+    thud.type = 'sine';
+    thud.frequency.setValueAtTime(150, t + 0.12);
+    thud.frequency.exponentialRampToValueAtTime(42, t + 0.34);
+    tg.gain.setValueAtTime(0.001, t + 0.12);
+    tg.gain.linearRampToValueAtTime(0.32, t + 0.14);
+    tg.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+    thud.connect(tg).connect(this.sfxGain);
+    thud.start(t + 0.12);
+    thud.stop(t + 0.38);
+
+    // Scatter pop clicks for tumbling sabjis!
+    if (hasScatter) {
+      [0.16, 0.23, 0.31, 0.39].forEach((off, i) => {
+        const pop = this.ctx.createOscillator();
+        const pg = this.ctx.createGain();
+        pop.type = 'sine';
+        pop.frequency.setValueAtTime(420 + i * 70, t + off);
+        pop.frequency.exponentialRampToValueAtTime(210, t + off + 0.07);
+        pg.gain.setValueAtTime(0.11, t + off);
+        pg.gain.exponentialRampToValueAtTime(0.001, t + off + 0.08);
+        pop.connect(pg).connect(this.sfxGain);
+        pop.start(t + off);
+        pop.stop(t + off + 0.09);
+      });
+    }
+    setTimeout(() => this.sayChor('ouch'), 180);
+  }
+
   playWin() {
     if (!this._ready()) return;
     const t = this.ctx.currentTime;
