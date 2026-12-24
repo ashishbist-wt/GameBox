@@ -2,8 +2,10 @@
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import http from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
-import relay from './api/ludo.js';
+import ludo from './api/ludo.js';
+import snakes from './api/snakes.js';
 
+const relays = { '/api/ludo/': ludo, '/api/snakes/': snakes };
 const root = resolve('dist');
 const port = Number(process.env.PORT) || 4173;
 const types = {
@@ -33,5 +35,9 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': types[extname(path)] ?? 'application/octet-stream', 'cache-control': 'no-cache' });
   createReadStream(path).pipe(res);
 });
-server.on('upgrade', (...args) => relay.emit('upgrade', ...args));
+server.on('upgrade', (req, socket, head) => {
+  const relay = relays[req.url.split('?')[0]];
+  if (relay) relay.emit('upgrade', req, socket, head);
+  else socket.destroy();
+});
 server.listen(port, '127.0.0.1', () => console.log(`KhelBox: http://127.0.0.1:${port}/`));

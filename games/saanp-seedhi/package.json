@@ -1,0 +1,20 @@
+{
+  "name": "saanp-seedhi",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Saanp Seedhi 3D: snakes and ladders in a lotus garden, against bots, on one device or online with friends.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.170.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}

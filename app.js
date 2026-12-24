@@ -343,6 +343,52 @@ const ART = {
       <circle cx="200" cy="69" r="5" fill="#4ade80"/>
     </svg>
   `,
+  saanpSeedhi: `
+    <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="ss-tiles" width="60" height="60" patternUnits="userSpaceOnUse">
+          <rect width="60" height="60" fill="#fbf1da"/>
+          <rect width="30" height="30" fill="#f0d9ac"/>
+          <rect x="30" y="30" width="30" height="30" fill="#f0d9ac"/>
+        </pattern>
+      </defs>
+      <rect width="400" height="250" fill="#1f9a90"/>
+      <g fill="none" stroke="#7fd6c8" stroke-width="2.5" stroke-linecap="round" opacity="0.55">
+        <path d="M14 40q18-8 36 0M330 28q18-8 36 0M24 150q16-7 32 0M346 118q16-7 32 0M20 226q18-8 36 0"/>
+      </g>
+      <g fill="#4d9d45">
+        <path d="M44 92l-25-9a26 13 0 1 0 4-8z"/>
+        <path d="M362 196l24-9a26 13 0 1 1-5-8z"/>
+      </g>
+      <g transform="translate(362 186)">
+        <path d="M0 0q-22-2-20-15 14 0 20 15 6-15 20-15 2 13-20 15z" fill="#f783ac"/>
+        <path d="M0 0q-12-12 0-25 12 13 0 25z" fill="#fcc2d7"/>
+      </g>
+      <path d="M112 30h176l42 196H70z" fill="#0a4f44" transform="translate(0 9)"/>
+      <path d="M112 30h176l42 196H70z" fill="#0f6b5c" stroke="#f0bf4c" stroke-width="4"/>
+      <path d="M121 42h158l36 172H85z" fill="url(#ss-tiles)" stroke="#b7925c" stroke-width="2"/>
+      <path d="M121 42h32l-3 28h-35z" fill="#ffc93c"/>
+      <text x="124" y="63" font-family="Trebuchet MS, sans-serif" font-weight="800" font-size="16" fill="#4a2c10">100</text>
+      <g stroke-linecap="round">
+        <path d="M250 200L284 66M274 206L304 78" stroke="#b8651b" stroke-width="6"/>
+        <path d="M255 184l23 6M261 162l22 6M267 139l21 6M272 117l21 6M278 95l20 6" stroke="#ffe2a0" stroke-width="5"/>
+        <path d="M210 62C150 78 246 112 176 134S138 178 116 196" fill="none" stroke="#5f2170" stroke-width="22"/>
+        <path d="M210 62C150 78 246 112 176 134S138 178 116 196" fill="none" stroke="#9c36b5" stroke-width="17"/>
+        <path d="M210 62C150 78 246 112 176 134S138 178 116 196" fill="none" stroke="#99e9f2" stroke-width="7" stroke-dasharray="9 13"/>
+        <path d="M232 57l14-5M232 57l14 4" stroke="#e03131" stroke-width="3"/>
+      </g>
+      <ellipse cx="216" cy="60" rx="18" ry="13" fill="#9c36b5"/>
+      <circle cx="219" cy="50" r="6" fill="#fff"/><circle cx="221" cy="50" r="3" fill="#111"/>
+      <g transform="translate(222 190)">
+        <ellipse cy="22" rx="17" ry="6" fill="#f0bf4c"/>
+        <path d="M-14 20L-7-4H7L14 20z" fill="#f28a1a"/>
+        <circle cx="-9" cy="-24" r="5" fill="#f59f2e"/><circle cx="9" cy="-24" r="5" fill="#f59f2e"/>
+        <circle cy="-14" r="14" fill="#f59f2e"/>
+        <ellipse cy="-9" rx="6" ry="5" fill="#fff1d6"/>
+        <circle cx="-5" cy="-17" r="2" fill="#1b1310"/><circle cx="5" cy="-17" r="2" fill="#1b1310"/>
+        <path d="M-3-27v5M3-27v5" stroke="#1b1310" stroke-width="2"/>
+      </g>
+    </svg>`,
   ludo3d: `
     <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -595,6 +641,27 @@ const GAMES = [
     playable: true,
     launchUrl: 'games/ludo-3d/',
     art: ART.ludo3d,
+  },
+  {
+    id: 'saanp-seedhi',
+    title: 'Saanp Seedhi 3D',
+    subtitle: 'Snakes & Ladders',
+    genre: 'Board',
+    mode: '1–4 Players · 3D TS',
+    description:
+      'Snakes and ladders on a stone board in a lotus pond. Climb the ladders, slide down the snakes, and land exactly on 100 against bots, on one device, or with friends online.',
+    dots: ['#f28a1a', '#7a5af0', '#e0325c', '#0f97b8'],
+    dotsLabel: '1–4P · Online Rooms · Bots · One Device',
+    heroTitleHtml: 'Climb the ladder.<br /><span>Mind the snake.</span>',
+    heroPills: [
+      { color: '#f28a1a', label: 'Online Rooms', value: '2–4P' },
+      { color: '#7a5af0', label: 'Ladders', value: '8' },
+      { color: '#e0325c', label: 'Snakes', value: '8' },
+      { color: '#0f97b8', label: 'Finish on', value: '100', gold: true },
+    ],
+    playable: true,
+    launchUrl: 'games/saanp-seedhi/',
+    art: ART.saanpSeedhi,
   },
 ];
 

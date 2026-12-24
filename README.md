@@ -12,6 +12,7 @@ One Vercel project serves the hub and every game: https://khelbox-taupe.vercel.a
 - **Shaadi Crasher (3D Wedding Dash):** `/games/shaadi-crasher/`
 - **Space Chowkidar (2D Alien Defence):** `/games/space-chowkidar/`
 - **Ludo 3D (3D Royal Board Game):** `/games/ludo-3d/`
+- **Saanp Seedhi 3D (3D Snakes & Ladders):** `/games/saanp-seedhi/`
 
 ## Repository Structure
 ```text
@@ -60,6 +61,7 @@ GameBox/
 | **Shaadi Crasher** | `games/shaadi-crasher/` | Live |
 | **Space Chowkidar** | `games/space-chowkidar/` | Live |
 | **Ludo 3D** (3D Royal Courtyard Board) | `games/ludo-3d/` | Live |
+| **Saanp Seedhi 3D** (3D Snakes & Ladders) | `games/saanp-seedhi/` | Live |
 
 ## Local Development
 
@@ -77,8 +79,9 @@ npm install
 npm run dev
 ```
 
-### Ludo 3D online rooms
-Players connect to a WebSocket relay on the same site (`api/ludo.js`), so online play works wherever the page loads.
+### Online rooms (Ludo 3D, Saanp Seedhi 3D)
+Players connect to a WebSocket relay on the same site (`relay/relay.js`, with one
+endpoint per game in `api/`), so online play works wherever the page loads.
 The relay only passes messages, using Redis (`REDIS_URL`, Upstash free plan); the host's browser runs the match and must stay open.
 `npm run preview` includes the relay and needs no Redis. Invite links use the address the host opened, so a link made on
 `127.0.0.1` works only on that machine.

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f6b5c" />
+    <title>Saanp Seedhi 3D: Snakes &amp; Ladders</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐍%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="game" aria-label="Snakes and ladders board"></canvas>
+
+    <div id="hud" hidden>
+      <ol id="players" class="players"></ol>
+      <p id="toast" class="toast" role="status" aria-live="polite"></p>
+      <div class="controls">
+        <button id="roll-btn" class="btn primary roll" type="button">Roll</button>
+        <div class="tools">
+          <button id="view-btn" class="tool" type="button">Top view</button>
+          <button id="mute-btn" class="tool" type="button"></button>
+          <button id="menu-btn" class="tool" type="button">Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <main id="setup" class="screen">
+      <form id="setup-form" class="panel">
+        <h1>Saanp Seedhi</h1>
+        <p class="lead">Climb the ladders, dodge the snakes, and land exactly on 100.</p>
+
+        <div class="modes" role="group" aria-label="How to play">
+          <button type="button" data-mode="bots" aria-pressed="true">Vs bots</button>
+          <button type="button" data-mode="local" aria-pressed="false">One device</button>
+          <button type="button" data-mode="online" aria-pressed="false">Online</button>
+        </div>
+
+        <div id="local-options">
+          <fieldset>
+            <legend>Players</legend>
+            <div id="count" class="choices"></div>
+          </fieldset>
+          <fieldset id="character-options">
+            <legend>Play as</legend>
+            <div id="characters" class="choices"></div>
+          </fieldset>
+        </div>
+
+        <div id="online-options" class="fields" hidden>
+          <label>Your name <input id="name-input" maxlength="14" autocomplete="nickname" placeholder="Player" /></label>
+          <label>Room code
+            <input id="code-input" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Only to join" />
+          </label>
+        </div>
+
+        <p id="setup-note" class="note" role="status"></p>
+        <button id="start-btn" class="btn primary" type="submit">Start game</button>
+      </form>
+    </main>
+
+    <section id="lobby" class="screen" aria-labelledby="lobby-code" hidden>
+      <div class="panel">
+        <p class="lead">Room code</p>
+        <h2 id="lobby-code" class="code"></h2>
+        <div id="invite" class="invite">
+          <input id="invite-link" readonly aria-label="Invite link" />
+          <button id="invite-btn" class="btn" type="button">Copy link</button>
+        </div>
+        <div id="seats" class="seats"></div>
+        <label id="bots-row" class="check"><input id="bots-check" type="checkbox" /> Fill empty seats with bots</label>
+        <p id="lobby-note" class="note" role="status"></p>
+        <div class="actions">
+          <button id="lobby-start-btn" class="btn primary" type="button">Start game</button>
+          <button id="lobby-leave-btn" class="btn" type="button">Leave room</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="result" class="screen" aria-labelledby="result-title" hidden>
+      <div class="panel">
+        <h2 id="result-title"></h2>
+        <p id="result-note" class="lead"></p>
+        <ol id="result-list" class="results"></ol>
+        <div class="actions">
+          <button id="again-btn" class="btn primary" type="button">Play again</button>
+          <button id="result-menu-btn" class="btn" type="button"></button>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
