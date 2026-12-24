@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Jugaad Tower — Signal-Hunting Physics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Minimal In-Game HUD -->
+      <header id="hud" class="hud hidden" aria-label="Game status">
+        <div class="hud-left">
+          <div class="hud-pill metric">
+            <span class="pill-label">HEIGHT</span>
+            <span class="pill-value" id="hudHeight">0.0<small>m</small></span>
+          </div>
+          <div class="hud-pill metric">
+            <span class="pill-label">SCORE</span>
+            <span class="pill-value" id="hudScore">0</span>
+          </div>
+          <div class="hud-pill metric hide-xs">
+            <span class="pill-label">BEST</span>
+            <span class="pill-value accent-gold" id="hudBest">0</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="signal-card" id="signalCard" data-bars="0">
+            <div class="wifi-bars" aria-hidden="true">
+              <span class="bar b1"></span>
+              <span class="bar b2"></span>
+              <span class="bar b3"></span>
+              <span class="bar b4"></span>
+              <span class="bar b5"></span>
+            </div>
+            <div class="signal-meta">
+              <span class="signal-tag" id="hudSignalTag">NO SIGNAL</span>
+              <span class="signal-sub" id="hudSignalSub">Climb for Edge E!</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-pill wind-pill hidden" id="hudWindPill" title="Wind Gust">
+            <span class="wind-arrow" id="hudWindArrow">➔</span>
+            <span class="wind-speed" id="hudWindSpeed">0</span>
+          </div>
+          <div class="hud-pill lives-pill" id="hudLives" title="Spare Drops" aria-label="Spare drops">
+            <span class="life-dot active"></span>
+            <span class="life-dot active"></span>
+            <span class="life-dot active"></span>
+          </div>
+          <button id="btnMute" class="icon-btn" type="button" aria-label="Toggle sound" title="Mute / Unmute">
+            <span id="muteIcon">🔊</span>
+          </button>
+          <button id="btnPause" class="icon-btn" type="button" aria-label="Pause game" title="Pause">
+            <span>⏸</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Next Item Badge -->
+      <div id="nextBadge" class="next-badge hidden">
+        <span class="next-label">NEXT</span>
+        <span class="next-name" id="nextName">Wooden Crate</span>
+      </div>
+
+      <!-- Subtle bottom control hint -->
+      <div id="controlHint" class="control-hint hidden">
+        Tap / Click / Space to drop &bull; ← → to nudge
+      </div>
+
+      <!-- Title Overlay -->
+      <section id="titleOverlay" class="overlay title-overlay">
+        <div class="title-card">
+          <div class="title-kicker">
+            <span class="kicker-dot"></span>
+            Signal-Hunting Rooftop Physics
+          </div>
+          <h1 class="game-title">Jugaad <span>Tower</span></h1>
+          <p class="game-subtitle">
+            Stack crates, desert coolers &amp; charpais high enough to catch one glorious bar of <strong>5G</strong>.
+          </p>
+          <div class="best-strip" id="titleBestStrip">
+            <span>Best: <strong id="titleBest">0</strong></span>
+            <span class="sep">&bull;</span>
+            <span>Peak: <strong id="titleBestHeight">0.0m</strong></span>
+          </div>
+          <button id="btnPlay" class="primary-btn" type="button">
+            Start Stacking
+          </button>
+          <div class="controls-row">
+            <span><kbd>Click</kbd> / <kbd>Space</kbd> / <kbd>↓</kbd> Drop</span>
+            <span><kbd>←</kbd> <kbd>→</kbd> Nudge</span>
+            <span><kbd>P</kbd> Pause</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="pauseOverlay" class="overlay hidden">
+        <div class="modal-card">
+          <h2 class="modal-title">Chai Break</h2>
+          <p class="modal-sub">The tower is holding its breath.</p>
+          <div class="modal-actions">
+            <button id="btnResume" class="primary-btn" type="button">Resume</button>
+            <button id="btnRestartPause" class="secondary-btn" type="button">Restart</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="gameOverOverlay" class="overlay hidden">
+        <div class="modal-card gameover-card">
+          <div class="gameover-badge" id="goBadge">Tower Collapsed!</div>
+          <h2 class="modal-title" id="goHeadline">No Signal Today</h2>
+          <p class="modal-sub" id="goQuip">Arey bhai, physics ne dhoka de diya.</p>
+
+          <div class="stats-grid">
+            <div class="stat-box wide">
+              <span class="stat-label">Max Signal Reached</span>
+              <span class="stat-value signal-highlight" id="goBars">0 Bars — Dead Zone</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Score</span>
+              <span class="stat-value" id="goScore">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Best</span>
+              <span class="stat-value accent-gold" id="goBest">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Peak Height</span>
+              <span class="stat-value" id="goHeight">0.0m</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Items Stacked</span>
+              <span class="stat-value" id="goItems">0</span>
+            </div>
+            <div class="stat-box wide">
+              <span class="stat-label">Perfect Drops</span>
+              <span class="stat-value" id="goPerfects">0</span>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button id="btnPlayAgain" class="primary-btn" type="button">Stack Again</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Bhel Builder — Cozy Snack Puzzle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: #0d1428;
+        color: #fff6e6;
+        overflow: hidden;
+        touch-action: manipulation;
+      }
+      .hidden { display: none !important; }
+    </style>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Bhel Builder game canvas"></canvas>
+
+      <!-- Compact Top HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-group hud-left">
+          <div class="pill score-pill">
+            <span class="pill-label">SCORE</span>
+            <strong id="hud-score">0</strong>
+          </div>
+          <div class="pill best-pill">
+            <span class="pill-label">BEST</span>
+            <strong id="hud-best">0</strong>
+          </div>
+          <div class="pill combo-pill hidden" id="hud-combo">×1</div>
+        </div>
+
+        <div class="hud-group hud-center">
+          <div class="pill wave-pill" id="hud-wave-pill">
+            <span class="pill-label">WAVE</span>
+            <strong id="hud-wave">1</strong>
+          </div>
+          <div class="pill napkins-pill" id="hud-napkins" aria-label="Paper napkins remaining"></div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <button class="icon-btn" id="btn-mute" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+          <button class="icon-btn" id="btn-pause" title="Pause (Esc / P)" aria-label="Pause">⏸</button>
+        </div>
+      </div>
+
+      <!-- Bottom Whisper Hint (playing only) -->
+      <div id="hint-bar" class="hidden" aria-hidden="true">
+        <span><b>1–7</b> Drop</span>
+        <span><b>← →</b> Steady</span>
+        <span><b>Z</b> Undo</span>
+        <span><b>C</b> Clear</span>
+        <span><b>Space</b> Serve</span>
+      </div>
+
+      <!-- Title Overlay -->
+      <div id="title-overlay" class="overlay">
+        <div class="card title-card">
+          <div class="badge">भेल बिल्डर · MIDNIGHT CHAUPATI</div>
+          <h1 class="title">BHEL<br /><span>BUILDER</span></h1>
+          <p class="tagline">
+            Layer puffed rice, tangy chutneys &amp; golden sev into the paper cone to ace quirky midnight orders without spilling!
+          </p>
+
+          <div class="best-banner">
+            <div>
+              <span>HIGH SCORE</span>
+              <strong id="title-best">0</strong>
+            </div>
+            <div class="divider"></div>
+            <div>
+              <span>LAST RUN</span>
+              <strong id="title-served">0 served</strong>
+            </div>
+          </div>
+
+          <button class="cta-btn" id="btn-play">OPEN CART →</button>
+
+          <div class="tips-grid">
+            <div><b>1–7</b><span>Tap or press to layer</span></div>
+            <div><b>← →</b><span>Balance the cone</span></div>
+            <div><b>Imli 4</b><span>Sticks &amp; calms wobble</span></div>
+            <div><b>Space</b><span>Ring brass bell to serve</span></div>
+          </div>
+
+          <div class="title-utility">
+            <button class="mini-toggle" id="btn-mute-title" aria-label="Toggle Sound">🔊 Sound On</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="card small-card">
+          <div class="badge">ज़रा रुको · TAKE A BREATHER</div>
+          <h2>PAUSED</h2>
+          <p class="sub">The sea breeze waits for no one, except you.</p>
+          <div class="actions">
+            <button class="cta-btn" id="btn-resume">RESUME</button>
+            <button class="sec-btn" id="btn-restart-pause">RESTART</button>
+            <button class="sec-btn" id="btn-menu-pause">MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="gameover-overlay" class="overlay hidden">
+        <div class="card small-card gameover-card">
+          <div class="badge danger" id="go-badge">कागज़ ख़त्म! · OUT OF NAPKINS</div>
+          <h2 id="go-title">STALL CLOSED!</h2>
+          <p class="sub" id="go-sub">What a cozy midnight rush on Chaupati.</p>
+          <div class="new-best-ribbon hidden" id="go-new-best">★ NEW HIGH SCORE! ★</div>
+          <div class="stats-grid" id="go-stats"></div>
+          <div class="actions">
+            <button class="cta-btn" id="btn-retry">SERVE AGAIN →</button>
+            <button class="sec-btn" id="btn-menu-go">MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

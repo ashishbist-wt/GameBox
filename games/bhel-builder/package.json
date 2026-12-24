@@ -1,0 +1,16 @@
+{
+  "name": "bhel-builder",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Bhel Builder — layer puffed rice, tangy chutneys, and crunchy sev to satisfy bizarre midnight orders without spilling the cone.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Kite Duelist — Terrace Wind Combat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div id="game-root">
+      <canvas id="game-canvas" aria-label="Kite Duelist 3D game canvas"></canvas>
+
+      <!-- Floating score/status callouts anchored in screen space -->
+      <div id="floating-layer" aria-hidden="true"></div>
+
+      <!-- Dramatic clash vignette / edge flash -->
+      <div id="screen-flash" aria-hidden="true"></div>
+      <div id="danger-vignette" aria-hidden="true"></div>
+
+      <!-- Giant KAI PO CHE! banner -->
+      <div id="kai-banner" class="hidden" aria-hidden="true">
+        <div class="kai-burst"></div>
+        <div class="kai-sub" id="kai-sub">CLEAN CUT</div>
+        <div class="kai-main" id="kai-main">KAI PO CHE!</div>
+        <div class="kai-pts" id="kai-pts">+250</div>
+      </div>
+
+      <!-- Round announcement banner -->
+      <div id="wave-banner" class="hidden" aria-hidden="true">
+        <div class="wave-pill" id="wave-tag">ROUND 1</div>
+        <div class="wave-title" id="wave-title">Rooftop Warmup</div>
+      </div>
+
+      <!-- In-game HUD -->
+      <header id="hud" class="hidden">
+        <div class="hud-left">
+          <div class="hud-card score-card">
+            <span class="hud-label">Score</span>
+            <span class="hud-value" id="hud-score">0</span>
+          </div>
+          <div class="hud-card best-card">
+            <span class="hud-label">Best</span>
+            <span class="hud-value" id="hud-best">0</span>
+          </div>
+          <div class="hud-card wave-card">
+            <span class="hud-label" id="hud-wave-label">Round 1</span>
+            <span class="hud-value" id="hud-remaining">3 Left</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="tension-wrap">
+            <div class="tension-top">
+              <span class="tension-label" id="tension-state">MANJHA READY</span>
+              <span class="tension-pct" id="tension-pct">50%</span>
+            </div>
+            <div class="tension-bar">
+              <div class="tension-sweet" title="Optimal Kheench zone"></div>
+              <div class="tension-fill" id="tension-fill"></div>
+            </div>
+            <div class="buff-row" id="buff-row">
+              <span class="buff-pill turbo hidden" id="buff-turbo">⚡ Turbo Manjha <b id="buff-turbo-t">7s</b></span>
+              <span class="buff-pill shield hidden" id="buff-shield">🛡️ Shield Knot</span>
+              <span class="buff-pill counter hidden" id="buff-counter">✨ Counter Ready!</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-card kites-card" title="Kites remaining">
+            <span class="hud-label">Kites</span>
+            <div class="kites-icons" id="hud-lives"></div>
+          </div>
+          <div class="hud-card wind-card" title="Wind direction and speed">
+            <div class="wind-compass">
+              <svg id="wind-arrow" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+                <path
+                  d="M16 4 L23 24 L16 19.5 L9 24 Z"
+                  fill="currentColor"
+                  stroke="rgba(29,18,48,0.45)"
+                  stroke-width="1.2"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div class="wind-meta">
+              <span class="hud-label">Wind</span>
+              <span class="wind-speed" id="hud-wind-speed">12 kt</span>
+            </div>
+          </div>
+          <div class="hud-buttons">
+            <button id="btn-mute" class="icon-btn" type="button" aria-label="Toggle sound" title="Mute / Unmute (M)">
+              <span id="mute-icon">🔊</span>
+            </button>
+            <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause game" title="Pause (P)">
+              <span>⏸</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Subtle clash prompt indicator -->
+      <div id="clash-pill" class="hidden" aria-hidden="true">
+        <span class="clash-dot"></span>
+        <span id="clash-text">CLASH! HOLD SPACE TO KHEENCH</span>
+      </div>
+
+      <!-- Compact desktop key legend -->
+      <div id="controls-hint" class="hidden" aria-hidden="true">
+        <span><kbd>Mouse</kbd> / <kbd>WASD</kbd> Steer</span>
+        <span><kbd>Space</kbd> / <kbd>LMB</kbd> Kheench (Pull)</span>
+        <span><kbd>Shift</kbd> / <kbd>RMB</kbd> Dheel (Loose)</span>
+      </div>
+
+      <!-- Touch combat buttons (shown on touch devices / narrow screens during play) -->
+      <div id="touch-controls" class="hidden">
+        <button id="btn-dheel" class="touch-btn dheel" type="button">
+          <span class="touch-main">DHEEL</span>
+          <span class="touch-sub">Loose · Dodge</span>
+        </button>
+        <button id="btn-kheench" class="touch-btn kheench" type="button">
+          <span class="touch-main">KHEENCH</span>
+          <span class="touch-sub">Pull · Cut</span>
+        </button>
+      </div>
+
+      <!-- Title Overlay -->
+      <section id="title-overlay" class="overlay">
+        <div class="title-card">
+          <div class="festival-badge">Makar Sankranti · Terrace Wind Combat</div>
+          <h1 class="game-title">Kite Duelist</h1>
+          <p class="game-subtitle">
+            Ride swirling sunset thermals, cross manjha strings, and snap rivals from the skyline with a crisp
+            <strong>Kheench!</strong>
+          </p>
+
+          <div class="how-grid">
+            <div class="how-item">
+              <div class="how-badge steer">↗</div>
+              <div>
+                <strong>Steer</strong>
+                <span>Mouse / Touch or WASD</span>
+              </div>
+            </div>
+            <div class="how-item">
+              <div class="how-badge pull">⚡</div>
+              <div>
+                <strong>Kheench (Pull)</strong>
+                <span>Hold Space / Left-Click to slice</span>
+              </div>
+            </div>
+            <div class="how-item">
+              <div class="how-badge loose">〰</div>
+              <div>
+                <strong>Dheel (Loose)</strong>
+                <span>Hold Shift / Right-Click to dodge &amp; cool</span>
+              </div>
+            </div>
+            <div class="how-item">
+              <div class="how-badge thermal">◎</div>
+              <div>
+                <strong>Thermals</strong>
+                <span>Golden rings boost tension &amp; lift</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="title-actions">
+            <button id="btn-play" class="primary-btn" type="button">
+              <span>Launch Kite</span>
+              <span class="btn-arrow">→</span>
+            </button>
+            <div class="best-pill" id="title-best-pill">Best: <strong id="title-best">0</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="pause-overlay" class="overlay hidden">
+        <div class="modal-card">
+          <div class="modal-kicker">Sky Paused</div>
+          <h2 class="modal-title">Catch the Breeze</h2>
+          <p class="modal-copy">Wind shifts are paused. Ready to climb back into the sunset?</p>
+          <div class="modal-actions">
+            <button id="btn-resume" class="primary-btn" type="button">Resume Duel</button>
+            <button id="btn-restart-pause" class="secondary-btn" type="button">Restart</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="gameover-overlay" class="overlay hidden">
+        <div class="modal-card gameover-card">
+          <div class="modal-kicker" id="gameover-kicker">Last String Snapped</div>
+          <h2 class="modal-title">Sunset Falls</h2>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Score</span>
+              <span class="stat-value" id="go-score">0</span>
+            </div>
+            <div class="stat-box highlight">
+              <span class="stat-label">Best</span>
+              <span class="stat-value" id="go-best">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Round</span>
+              <span class="stat-value" id="go-round">1</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Kai Po Che</span>
+              <span class="stat-value" id="go-cuts">0</span>
+            </div>
+          </div>
+          <div class="new-best-ribbon hidden" id="new-best-ribbon">New Rooftop Record!</div>
+          <div class="modal-actions">
+            <button id="btn-retry" class="primary-btn" type="button">
+              <span>Fly Again</span>
+              <span class="btn-arrow">↻</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

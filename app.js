@@ -200,53 +200,90 @@ const ART = {
   `,
   bhelBuilder: `
     <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
-      <rect width="400" height="250" fill="#3b0764"/>
-      <circle cx="200" cy="128" r="88" fill="#581c87"/>
-      <path d="M110 132 Q200 220 290 132Z" fill="#f8fafc"/>
-      <ellipse cx="200" cy="132" rx="90" ry="26" fill="#fde68a"/>
-      <circle cx="170" cy="126" r="7" fill="#ef4444"/>
-      <circle cx="216" cy="120" r="8" fill="#22c55e"/>
-      <circle cx="244" cy="134" r="6" fill="#f97316"/>
-      <circle cx="148" cy="136" r="5" fill="#d97706"/>
-      <line x1="180" y1="118" x2="210" y2="140" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
-    </svg>
-  `,
-  gullyCricket: `
-    <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
-      <linearGradient id="gc-bg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#1e3a5f"/>
-        <stop offset="100%" stop-color="#2c5282"/>
-      </linearGradient>
-      <rect width="400" height="250" fill="url(#gc-bg)"/>
-      <rect x="0" y="182" width="400" height="68" fill="#7c5c3e"/>
-      <rect x="275" y="42" width="76" height="66" rx="4" fill="#bfdbfe" opacity="0.7" stroke="#f8fafc" stroke-width="4"/>
-      <path d="M292 46 L316 74 L298 102" stroke="#1e293b" stroke-width="2.5" fill="none"/>
-      <g transform="translate(106,120)">
-        <rect x="0" y="0" width="8" height="66" rx="3" fill="#fbbf24"/>
-        <rect x="18" y="0" width="8" height="66" rx="3" fill="#fbbf24"/>
-        <rect x="36" y="0" width="8" height="66" rx="3" fill="#fbbf24"/>
+      <defs>
+        <linearGradient id="bb-bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1e1b4b"/>
+          <stop offset="65%" stop-color="#4c1d95"/>
+          <stop offset="100%" stop-color="#831843"/>
+        </linearGradient>
+        <radialGradient id="bb-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fde68a" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#bb-bg)"/>
+      <circle cx="200" cy="112" r="110" fill="url(#bb-glow)"/>
+      <!-- String lights -->
+      <path d="M0 24 Q200 62 400 24" stroke="#1e1b4b" stroke-width="2" fill="none"/>
+      <circle cx="72" cy="36" r="5" fill="#fde047"/>
+      <circle cx="146" cy="44" r="5" fill="#fb923c"/>
+      <circle cx="200" cy="46" r="5.5" fill="#fef08a"/>
+      <circle cx="254" cy="44" r="5" fill="#fb923c"/>
+      <circle cx="328" cy="36" r="5" fill="#fde047"/>
+      <!-- Newspaper cone -->
+      <polygon points="200,236 122,126 278,126" fill="#f1e8d4" stroke="#cbd5e1" stroke-width="2"/>
+      <line x1="152" y1="156" x2="246" y2="156" stroke="#94a3b8" stroke-width="2" opacity="0.55"/>
+      <line x1="168" y1="176" x2="232" y2="176" stroke="#94a3b8" stroke-width="2" opacity="0.55"/>
+      <line x1="180" y1="196" x2="220" y2="196" stroke="#94a3b8" stroke-width="2" opacity="0.55"/>
+      <!-- Bhel mounds & colorful layers -->
+      <ellipse cx="200" cy="126" rx="82" ry="26" fill="#fde68a"/>
+      <ellipse cx="200" cy="112" rx="68" ry="20" fill="#fef3c7"/>
+      <!-- Tamarind & green mint drizzle -->
+      <path d="M142 118 Q168 104 196 118 T252 112" stroke="#78350f" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M148 124 Q176 114 202 126 T256 120" stroke="#22c55e" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+      <!-- Crispy golden sev & toppings -->
+      <g stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round">
+        <line x1="166" y1="100" x2="180" y2="108"/><line x1="196" y1="92" x2="210" y2="102"/>
+        <line x1="218" y1="96" x2="234" y2="104"/><line x1="182" y1="104" x2="198" y2="100"/>
       </g>
-      <circle cx="222" cy="96" r="14" fill="#ef4444"/>
-      <path d="M168 134 L212 102" stroke="#fca5a5" stroke-width="3" stroke-dasharray="6 5"/>
+      <circle cx="164" cy="112" r="6" fill="#ef4444"/>
+      <circle cx="232" cy="112" r="6" fill="#ef4444"/>
+      <circle cx="200" cy="108" r="5" fill="#f8fafc"/>
+      <!-- Fresh lime wedge -->
+      <path d="M242 96 A16 16 0 0 1 264 114 L248 112Z" fill="#84cc16" stroke="#ecfccb" stroke-width="2"/>
+      <!-- Counter ledge -->
+      <rect x="0" y="218" width="400" height="32" fill="#334155"/>
+      <rect x="0" y="214" width="400" height="6" fill="#94a3b8"/>
     </svg>
   `,
   kiteDuelist: `
     <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
-      <linearGradient id="kd-bg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#0284c7"/>
-        <stop offset="100%" stop-color="#f97316"/>
-      </linearGradient>
+      <defs>
+        <linearGradient id="kd-bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1e1b4b"/>
+          <stop offset="50%" stop-color="#be185d"/>
+          <stop offset="100%" stop-color="#f59e0b"/>
+        </linearGradient>
+      </defs>
       <rect width="400" height="250" fill="url(#kd-bg)"/>
-      <g transform="translate(148,96) rotate(-18)">
-        <polygon points="0,-42 36,0 0,42 -36,0" fill="#ec4899"/>
-        <line x1="0" y1="-42" x2="0" y2="42" stroke="#fff" stroke-width="2"/>
-        <line x1="-36" y1="0" x2="36" y2="0" stroke="#fff" stroke-width="2"/>
+      <circle cx="204" cy="192" r="46" fill="#fef08a" opacity="0.88"/>
+      <!-- Thermal wind swirls -->
+      <ellipse cx="200" cy="136" rx="92" ry="18" fill="none" stroke="#fde68a" stroke-width="2" stroke-dasharray="10 8" opacity="0.55"/>
+      <!-- Haveli terrace silhouettes -->
+      <path d="M0 202 H60 V184 H110 V210 H280 V182 H340 V198 H400 V250 H0Z" fill="#2e1036"/>
+      <!-- Crossed manjha strings & sparks -->
+      <path d="M148 106 Q190 156 122 250" stroke="#fef3c7" stroke-width="2" fill="none" opacity="0.85"/>
+      <path d="M276 118 Q232 166 290 250" stroke="#fed7aa" stroke-width="2" fill="none" opacity="0.85"/>
+      <circle cx="212" cy="128" r="7" fill="#fef08a"/>
+      <g stroke="#fde047" stroke-width="2.5" stroke-linecap="round">
+        <line x1="212" y1="114" x2="212" y2="106"/><line x1="224" y1="126" x2="232" y2="122"/>
+        <line x1="202" y1="120" x2="195" y2="114"/>
       </g>
-      <g transform="translate(274,118) rotate(22)">
-        <polygon points="0,-32 28,0 0,32 -28,0" fill="#fbbf24"/>
-        <line x1="0" y1="-32" x2="0" y2="32" stroke="#78350f" stroke-width="2"/>
+      <!-- Player magenta-gold patang -->
+      <g transform="translate(136,88) rotate(-18)">
+        <polygon points="0,-46 38,0 0,46 -38,0" fill="#ec4899" stroke="#fef08a" stroke-width="2.5"/>
+        <polygon points="0,-46 18,0 0,46 -18,0" fill="#facc15" opacity="0.32"/>
+        <line x1="0" y1="-46" x2="0" y2="46" stroke="#fff" stroke-width="2"/>
+        <path d="M-38 0 Q0 -16 38 0" stroke="#fff" stroke-width="2" fill="none"/>
+        <polygon points="0,44 -10,60 10,60" fill="#facc15"/>
       </g>
-      <path d="M168 124 Q200 180 120 250" stroke="#fff" stroke-width="2" fill="none" opacity="0.7"/>
+      <!-- Rival saffron-blue patang -->
+      <g transform="translate(278,108) rotate(22)">
+        <polygon points="0,-36 30,0 0,36 -30,0" fill="#fbbf24" stroke="#1e293b" stroke-width="2"/>
+        <line x1="0" y1="-36" x2="0" y2="36" stroke="#78350f" stroke-width="2"/>
+        <path d="M-30 0 Q0 -12 30 0" stroke="#78350f" stroke-width="2" fill="none"/>
+        <polygon points="0,34 -8,48 8,48" fill="#38bdf8"/>
+      </g>
     </svg>
   `,
   tablaPulse: `
@@ -580,32 +617,41 @@ const GAMES = [
     title: 'Bhel Builder',
     subtitle: 'Cozy Snack Puzzle',
     genre: 'Puzzle',
-    mode: 'Single-player · 2D',
+    mode: 'Single-player · 2D TS',
     description:
-      'Layer puffed rice, tangy chutneys, and crunchy sev to satisfy bizarre midnight orders without spilling the cone.',
-    playable: false,
+      'Layer puffed rice, tangy chutneys, and crispy sev to satisfy bizarre midnight Chaupati orders without tipping the newspaper cone.',
+    dots: ['#fde68a', '#78350f', '#22c55e', '#f59e0b', '#ef4444'],
+    dotsLabel: '7 Ingredients · Cone Physics · Combos',
+    heroTitleHtml: 'Layer the bhel.<br /><span>Balance the cone.</span>',
+    heroPills: [
+      { color: '#fde68a', label: 'Murmura', value: 'BASE' },
+      { color: '#78350f', label: 'Imli', value: 'STICK' },
+      { color: '#22c55e', label: 'Teekhi', value: 'SPICE' },
+      { color: '#f59e0b', label: 'Golden Sev', value: 'CRUNCH', gold: true },
+    ],
+    playable: true,
+    launchUrl: 'games/bhel-builder/',
     art: ART.bhelBuilder,
-  },
-  {
-    id: 'gully-cricket',
-    title: "Gully Cricket '99",
-    subtitle: 'One-Tip One-Hand Classic',
-    genre: 'Sports',
-    mode: '1–2 Players · 3D',
-    description:
-      "Smash tape-ball sixes through narrow neighborhood streets while dodging Sharma Uncle's fragile windowpane.",
-    playable: false,
-    art: ART.gullyCricket,
   },
   {
     id: 'kite-duelist',
     title: 'Kite Duelist',
     subtitle: 'Terrace Wind Combat',
     genre: 'Action',
-    mode: 'Single-player · 3D',
+    mode: 'Single-player · 3D TS',
     description:
-      'Ride swirling Makar Sankranti thermals, time your reel snaps, and rule the golden sunset skyline.',
-    playable: false,
+      'Ride swirling Makar Sankranti thermals, master kheench & dheel reel snaps, and shout Kai Po Che across the sunset skyline.',
+    dots: ['#ec4899', '#fbbf24', '#38bdf8', '#f97316'],
+    dotsLabel: '3D · Manjha Duels · Thermals · Bosses',
+    heroTitleHtml: 'Ride the wind.<br /><span>Snap the manjha.</span>',
+    heroPills: [
+      { color: '#ec4899', label: 'Kheench', value: 'SLICE' },
+      { color: '#38bdf8', label: 'Dheel', value: 'DODGE' },
+      { color: '#fbbf24', label: 'Thermals', value: 'BOOST' },
+      { color: '#f97316', label: 'Kai Po Che!', value: '3D', gold: true },
+    ],
+    playable: true,
+    launchUrl: 'games/kite-duelist/',
     art: ART.kiteDuelist,
   },
   {
@@ -627,10 +673,20 @@ const GAMES = [
     title: 'Jugaad Tower',
     subtitle: 'Signal-Hunting Physics',
     genre: 'Puzzle',
-    mode: 'Single-player · 2D',
+    mode: 'Single-player · 2D TS',
     description:
-      'Stack mismatched crates, desert coolers, and charpais just high enough to catch one precious bar of Wi-Fi.',
-    playable: false,
+      'Stack mismatched crates, desert coolers, charpais, and CRT TVs just high enough to catch one precious bar of 5G Wi-Fi.',
+    dots: ['#4ade80', '#0284c7', '#f59e0b', '#fb7185'],
+    dotsLabel: 'Physics · 9 Items · Wind · 5G Bars',
+    heroTitleHtml: 'Stack the jugaad.<br /><span>Catch the Wi-Fi.</span>',
+    heroPills: [
+      { color: '#b45309', label: 'Charpai', value: 'WIDE' },
+      { color: '#0284c7', label: 'Cooler', value: 'HEAVY' },
+      { color: '#f59e0b', label: 'Duct Tape', value: 'PERFECT' },
+      { color: '#4ade80', label: 'Signal', value: '5G', gold: true },
+    ],
+    playable: true,
+    launchUrl: 'games/jugaad-tower/',
     art: ART.jugaadTower,
   },
   {
@@ -736,7 +792,7 @@ const ORDERED_GAMES = GAMES.map((game, index) => ({
   })
   .map((entry) => entry.game);
 
-const GENRES = ['All', 'Board', 'Stealth', 'Arcade', 'Puzzle', 'Action', 'Strategy', 'Sports', 'Rhythm'];
+const GENRES = ['All', 'Board', 'Stealth', 'Arcade', 'Puzzle', 'Action', 'Strategy', 'Rhythm'];
 
 let activeGenre = 'All';
 let playableOnly = false;

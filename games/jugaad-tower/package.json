@@ -1,0 +1,16 @@
+{
+  "name": "jugaad-tower",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Jugaad Tower — stack mismatched crates, desert coolers, and charpais just high enough to catch one precious bar of Wi-Fi.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}

@@ -14,6 +14,9 @@ One Vercel project serves the hub and every game: https://khelbox-taupe.vercel.a
 - **Ludo 3D (3D Royal Board Game):** `/games/ludo-3d/`
 - **Saanp Seedhi 3D (3D Snakes & Ladders):** `/games/saanp-seedhi/`
 - **Auto Parkour (3D Rooftop Rickshaw Physics):** `/games/auto-parkour/`
+- **Bhel Builder (2D Cozy Snack Puzzle):** `/games/bhel-builder/`
+- **Kite Duelist (3D Terrace Wind Combat):** `/games/kite-duelist/`
+- **Jugaad Tower (2D Signal-Hunting Physics):** `/games/jugaad-tower/`
 
 ## Repository Structure
 ```text
@@ -54,11 +57,10 @@ GameBox/
 | **Chappal Drift** (3D Monsoon Arcade) | `games/chappal-drift/` | Live |
 | **Chai Wala Rush** (2D Express Kitchen) | `games/chai-wala-rush/` | Live |
 | **Auto Parkour** (3D Rooftop Physics) | `games/auto-parkour/` | Live |
-| Bhel Builder | — | Coming Soon |
-| Gully Cricket '99 | — | Coming Soon |
-| Kite Duelist | — | Coming Soon |
+| **Bhel Builder** (2D Cozy Snack Puzzle) | `games/bhel-builder/` | Live |
+| **Kite Duelist** (3D Terrace Wind Combat) | `games/kite-duelist/` | Live |
 | **Tabla Pulse** (2D Rooftop Rhythm Jam) | `games/tabla-pulse/` | Live |
-| Jugaad Tower | — | Coming Soon |
+| **Jugaad Tower** (2D Signal-Hunting Physics) | `games/jugaad-tower/` | Live |
 | **Shaadi Crasher** | `games/shaadi-crasher/` | Live |
 | **Space Chowkidar** | `games/space-chowkidar/` | Live |
 | **Ludo 3D** (3D Royal Courtyard Board) | `games/ludo-3d/` | Live |
