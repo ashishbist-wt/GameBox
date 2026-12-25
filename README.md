@@ -1,4 +1,4 @@
-# GameBox (KhelBox · खेलबॉक्स)
+# TimePass Box (टाइमपास बॉक्स)
 
 A browser games hub featuring one main arcade webpage at the repository root and each game in its own self-contained folder under `games/`.
 
@@ -22,7 +22,7 @@ One Vercel project serves the hub and every game: https://khelbox-taupe.vercel.a
 ## Repository Structure
 ```text
 GameBox/
-├── index.html              # Main KhelBox browser games page
+├── index.html              # Main TimePass Box browser games page
 ├── styles.css              # Arcade hub styling
 ├── app.js                  # Game catalog, filters, search, and embedded player
 └── games/

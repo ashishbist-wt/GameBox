@@ -1,4 +1,4 @@
-// KhelBox on Cloudflare. The built site in dist/ is served as static files without running this
+// TimePass Box on Cloudflare. The built site in dist/ is served as static files without running this
 // code; only addresses that match no file reach it, which is how online rooms get here.
 //
 // Each online room is one Durable Object: a small server that all of the room's players connect to.

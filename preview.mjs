@@ -40,4 +40,4 @@ server.on('upgrade', (req, socket, head) => {
   if (relay) relay.emit('upgrade', req, socket, head);
   else socket.destroy();
 });
-server.listen(port, '127.0.0.1', () => console.log(`KhelBox: http://127.0.0.1:${port}/`));
+server.listen(port, '127.0.0.1', () => console.log(`TimePass Box: http://127.0.0.1:${port}/`));
