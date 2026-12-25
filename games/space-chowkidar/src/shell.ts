@@ -2,8 +2,11 @@
 import { beep, isMuted, setMuted, unlockAudio, updateSteam } from './audio';
 
 export { beep };
-export const W = 800;
-export const H = 500;
+// A phone held upright gets a tall playfield; everything else keeps the wide one. Chosen once at load.
+const ratio = window.innerHeight / window.innerWidth;
+const portrait = ratio > 1.2;
+export const W = portrait ? 450 : 800;
+export const H = portrait ? Math.round(W * Math.min(ratio, 2.17)) : 500;
 
 export type Result = { won: boolean; title: string; detail: string };
 

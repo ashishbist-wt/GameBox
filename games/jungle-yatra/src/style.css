@@ -697,3 +697,9 @@ body,
   font-size: 20px;
   color: var(--gold-bright);
 }
+
+/* Phones: the journey bar gets its own row so sound and pause stay on screen. */
+@media (max-width: 600px) {
+  .hud-top { flex-wrap: wrap; gap: 8px; padding: 8px; }
+  .hud-journey { order: 3; flex-basis: 100%; max-width: none; }
+}

@@ -469,6 +469,10 @@ kbd {
   .controls-strip {
     display: none;
   }
+  /* Keep the turbo meter above the steering buttons. */
+  .turbo-wrap {
+    margin-bottom: 76px;
+  }
 }
 
 @keyframes popupRise {

@@ -107,6 +107,8 @@ type ShootingStar = { x: number; y: number; vx: number; vy: number; life: number
 
 const GUN = { x: W / 2, y: H - 72 };
 const ROOF = H - 56;
+// Aliens fall faster in the tall playfield so they don't take much longer to reach the roof.
+const FALL = Math.max(1, Math.min(1.6, ROOF / 444));
 const WAVES = 5;
 const FULL_CHARGE = 0.72;
 const SWEET_START = 0.88;
@@ -893,10 +895,10 @@ const game: Game = {
         }
       } else if (a.kind === 'scout') {
         a.x += (a.vx + Math.sin(a.age * 3.2 + a.phase) * 55) * dt;
-        a.y += a.vy * dt;
+        a.y += a.vy * FALL * dt;
       } else {
         a.x += a.vx * dt;
-        a.y += a.vy * dt;
+        a.y += a.vy * FALL * dt;
       }
 
       if (a.x < a.r + 12 || a.x > W - a.r - 12) {

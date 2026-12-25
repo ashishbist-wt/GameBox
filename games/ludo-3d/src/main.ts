@@ -1107,7 +1107,7 @@ function updateCamera(dt: number, elapsed: number): void {
 
   // Pull slightly farther back on narrow portrait screens so full board + dice stay visible
   const aspect = window.innerWidth / Math.max(1, window.innerHeight);
-  const portraitBoost = aspect < 1.0 ? (1.0 - aspect) * 16.5 : 0;
+  const portraitBoost = aspect < 1.0 ? (1.0 - aspect) * 25 : 0;
   const r = camRadius + portraitBoost;
 
   const sinP = Math.sin(camPolar);
