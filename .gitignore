@@ -15,3 +15,5 @@ build/
 .idea/
 .vercel
 .env*
+.wrangler/
+.dev.vars*

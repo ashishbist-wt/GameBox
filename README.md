@@ -91,6 +91,17 @@ The relay only passes messages, using Redis (`REDIS_URL`, Upstash free plan); th
 `npm run preview` includes the relay and needs no Redis. Invite links use the address the host opened, so a link made on
 `127.0.0.1` works only on that machine.
 
+## Cloudflare Setup (moving here from Vercel)
+`wrangler.jsonc` serves `dist/` as static files. `worker/index.js` runs only for online rooms: each room is a
+Durable Object that connects its players, so no Redis is needed. The games use the same addresses on both hosts.
+```bash
+npm run build        # after changing the hub or a game
+npm run dev:cf       # http://127.0.0.1:8787/
+npm run test:relay   # checks online rooms while dev:cf is running
+npm run deploy:cf    # builds and publishes; needs `npx wrangler login` once
+```
+Until the move is finished, `relay/`, `api/`, `preview.mjs` and `vercel.json` keep the Vercel site working.
+
 ## Vercel Setup
 One project (`khelbox`) with Root Directory `.`. `vercel.json` runs `npm run build` and serves `dist/`.
 
