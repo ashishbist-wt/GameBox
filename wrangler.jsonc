@@ -8,7 +8,12 @@
     { "pattern": "timepassbox.com", "custom_domain": true },
     { "pattern": "www.timepassbox.com", "custom_domain": true }
   ],
-  "assets": { "directory": "./dist" },
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  // Keeps crash reports. Request logs stay off: room addresses contain the host's private key.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  },
   "durable_objects": {
     "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
   },

@@ -121,3 +121,8 @@ btnResume.addEventListener('click', () => activeGame.togglePause());
 btnRestartPause.addEventListener('click', () => activeGame.startGame());
 btnMenuPause.addEventListener('click', () => activeGame.returnToMenu());
 btnMenuGo.addEventListener('click', () => activeGame.returnToMenu());
+
+// Pause when the player switches to another tab or app.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && activeGame.mode === 'playing') activeGame.togglePause();
+});

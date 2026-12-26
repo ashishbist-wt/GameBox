@@ -34,6 +34,7 @@ const goLaundry = document.getElementById('go-laundry')!;
 const goTanks = document.getElementById('go-tanks')!;
 const goChai = document.getElementById('go-chai')!;
 const btnRetry = document.getElementById('btn-retry')!;
+const pauseOverlay = document.getElementById('pause-overlay')!;
 
 let toastTimer = 0;
 
@@ -67,6 +68,7 @@ function updateHud(snap: HudSnapshot): void {
 
   const isPlaying = snap.phase === 'playing';
   titleOverlay.classList.toggle('hidden', snap.phase !== 'title');
+  pauseOverlay.classList.toggle('hidden', !snap.paused);
   gameoverOverlay.classList.toggle('hidden', snap.phase !== 'gameover');
   hud.classList.toggle('hidden', !isPlaying);
   touchControls.classList.toggle('hidden', !isPlaying);
@@ -89,6 +91,12 @@ const game = new AutoParkourGame(canvasWrap, updateHud, showStunt);
 
 btnStart.addEventListener('click', () => game.start());
 btnRetry.addEventListener('click', () => game.start());
+document.getElementById('btn-resume')!.addEventListener('click', () => game.setPaused(false));
+
+// Pause when the player switches to another tab or app.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) game.setPaused(true);
+});
 btnHorn.addEventListener('click', () => game.honk());
 btnMute.addEventListener('click', () => game.toggleMute());
 

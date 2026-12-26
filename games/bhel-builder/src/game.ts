@@ -34,7 +34,7 @@ export class BhelBuilderGame {
   private time = 0;
   private destroyed = false;
 
-  private mode: GameMode = 'title';
+  mode: GameMode = 'title';
   private score = 0;
   private bestScore = 0;
   private wave = 1;

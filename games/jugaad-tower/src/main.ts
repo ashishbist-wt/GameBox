@@ -305,6 +305,11 @@ class JugaadTowerGame {
       this.keys.delete(e.code);
     });
 
+    // Pause when the player switches to another tab or app.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && this.mode === 'playing') this.togglePause();
+    });
+
     // Pointer / touch controls on canvas
     this.canvas.addEventListener('pointermove', (e) => {
       if (this.mode !== 'playing') return;

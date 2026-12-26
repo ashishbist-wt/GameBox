@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Auto Parkour — Rooftop Rickshaw Physics</title>
+    <meta name="description" content="Launch a three-wheeled auto across rooftop water tanks, swaying clotheslines, and wooden ramps while pulling mid-air flips high above rush-hour traffic." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -90,6 +91,17 @@
           </svg>
         </button>
         <p class="best-line">High Score: <strong id="title-best">0</strong></p>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-overlay" class="overlay hidden">
+      <div class="card gameover-card">
+        <h2>Paused</h2>
+        <button id="btn-resume" class="btn-play" type="button">
+          <span>Resume</span>
+          <kbd class="btn-kbd">Space</kbd>
+        </button>
       </div>
     </div>
 

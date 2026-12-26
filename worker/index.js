@@ -1,5 +1,5 @@
 // TimePass Box on Cloudflare. The built site in dist/ is served as static files without running this
-// code; only addresses that match no file reach it, which is how online rooms get here.
+// code; only addresses that match no file reach it, which is how online rooms and crash reports get here.
 //
 // Each online room is one Durable Object: a small server that all of the room's players connect to.
 // It passes messages between one host and its guests and knows nothing about the games.
@@ -10,6 +10,7 @@ import { DurableObject } from 'cloudflare:workers';
 
 const GAMES = ['ludo', 'snakes'];
 const ROOM_TTL_MS = 6 * 60 * 60 * 1000;
+const MAX_REPORT = 2048;
 const MAX_MESSAGE = 16 * 1024;
 const MAX_MESSAGES_PER_10S = 200;
 
@@ -21,6 +22,7 @@ const ID = /^[A-Z2-9]{20}$/;
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/error/') return logCrash(request, url);
     const game = GAMES.find((name) => url.pathname === `/api/${name}/` || url.pathname === `/api/${name}`);
     if (!game) return new Response('Not found', { status: 404 });
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
@@ -41,6 +43,27 @@ export default {
     return env.ROOMS.getByName(`${game}:${room}`).fetch(request);
   },
 };
+
+/** Writes a crash report from site.js to the Worker's log (dashboard: Workers > timepassbox > Logs). */
+async function logCrash(request, url) {
+  if (request.method !== 'POST') return new Response('POST only', { status: 405, headers: { Allow: 'POST' } });
+  if (!sameSite(request.headers.get('Origin'), url)) return new Response('Forbidden', { status: 403 });
+  if (!(Number(request.headers.get('Content-Length')) <= MAX_REPORT)) return new Response('Too large', { status: 413 });
+  let report;
+  try {
+    report = JSON.parse(await request.text());
+  } catch {
+    return new Response('Bad report', { status: 400 });
+  }
+  const text = (value, max) => (typeof value === 'string' ? value.slice(0, max) : '');
+  console.error({
+    crash: text(report?.message, 300),
+    page: text(report?.page, 100),
+    where: text(report?.where, 600),
+    browser: text(request.headers.get('User-Agent'), 200),
+  });
+  return new Response(null, { status: 204 });
+}
 
 function sameSite(origin, url) {
   try {

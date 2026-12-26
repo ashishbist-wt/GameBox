@@ -42,6 +42,7 @@ export class AutoParkourGame {
   private phase: GamePhase = 'title';
   private rafId = 0;
   private lastTime = 0;
+  private paused = false;
   private elapsed = 0;
 
   // Player physics state
@@ -301,10 +302,22 @@ export class AutoParkourGame {
   }
 
   start(): void {
+    this.paused = false;
     this.sound.unlock();
     this.resetWorldState('playing');
     this.sound.playHorn(true);
     this.onStunt({ title: 'CHALO!', detail: 'Jump · Flip · Beat Traffic', accent: 'gold' });
+  }
+
+  /** Freezes a run in progress, or continues it. */
+  setPaused(paused: boolean): void {
+    if (this.paused === paused || (paused && this.phase !== 'playing')) return;
+    this.paused = paused;
+    this.input.left = this.input.right = this.input.boost = this.input.jumpHeld = false;
+    this.input.jumpQueued = 0;
+    if (paused) this.sound.updateEngine(false, 0, false, false);
+    else this.sound.unlock();
+    this.emitHud();
   }
 
   honk(): void {
@@ -352,6 +365,10 @@ export class AutoParkourGame {
     }
     this.sound.unlock();
 
+    if (this.paused) {
+      if (e.code === 'Space' || e.code === 'Enter') this.setPaused(false);
+      return;
+    }
     if (this.phase === 'title' && (e.code === 'Space' || e.code === 'Enter')) {
       this.start();
       return;
@@ -906,6 +923,7 @@ export class AutoParkourGame {
       tanks: this.tanksTotal,
       isNewBest: this.isNewBest,
       deathReason: this.deathReason,
+      paused: this.paused,
       muted: this.sound.isMuted(),
       boosting: this.input.boost && this.boost > 2 && this.phase === 'playing',
       airborne: !this.grounded,
@@ -916,6 +934,7 @@ export class AutoParkourGame {
     this.rafId = requestAnimationFrame(this.loop);
     const dt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
     this.lastTime = now;
+    if (this.paused) return;
     this.elapsed += dt;
 
     if (this.phase === 'playing') {

@@ -167,6 +167,11 @@ document.getElementById('btn-retry')!.addEventListener('click', () => engine.sta
 document.getElementById('btn-menu-go')!.addEventListener('click', () => engine.returnToTitle());
 btnMute.addEventListener('click', () => engine.toggleMute());
 
+// Pause when the player switches to another tab or app.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) engine.setPaused(true);
+});
+
 // Touch bindings
 function bindTouch(id: string, control: 'left' | 'right' | 'drift' | 'turbo'): void {
   const el = document.getElementById(id)!;

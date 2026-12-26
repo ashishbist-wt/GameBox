@@ -309,6 +309,11 @@ document.getElementById('btn-menu-lose').addEventListener('click', () => {
 });
 btnMute.addEventListener('click', () => engine.toggleMute());
 
+// Pause when the player switches to another tab or app.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) engine.setPaused(true);
+});
+
 // Disable context menu on canvas so right-click can toss pebbles
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 

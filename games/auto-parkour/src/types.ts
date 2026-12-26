@@ -116,6 +116,7 @@ export interface HudSnapshot {
   tanks: number;
   isNewBest: boolean;
   deathReason: string;
+  paused: boolean;
   muted: boolean;
   boosting: boolean;
   airborne: boolean;

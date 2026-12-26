@@ -1087,6 +1087,44 @@ body {
   margin-right: 10px;
 }
 
+.footer-right a {
+  color: inherit;
+}
+
+/* ---------- Privacy and Not Found Pages ---------- */
+.text-page {
+  max-width: 720px;
+  padding: 48px 0 72px;
+}
+
+.text-page h1,
+.text-page h2 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+}
+
+.text-page h1 {
+  font-size: 40px;
+  margin-bottom: 12px;
+}
+
+.text-page h2 {
+  font-size: 24px;
+  margin: 30px 0 6px;
+}
+
+.text-page p {
+  margin-bottom: 14px;
+}
+
+.text-page a:not(.btn-primary) {
+  color: var(--gold);
+}
+
+.text-page .btn-primary {
+  text-decoration: none;
+}
+
 /* ---------- Embedded Player Modal ---------- */
 .player-modal {
   position: fixed;

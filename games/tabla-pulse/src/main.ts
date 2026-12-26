@@ -235,6 +235,11 @@ document.getElementById('btn-menu-go')?.addEventListener('click', () => engine.r
 btnMute.addEventListener('click', () => engine.toggleMute());
 btnPause.addEventListener('click', () => engine.togglePause());
 
+// Pause when the player switches to another tab or app.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && engine.phase === 'playing') engine.togglePause();
+});
+
 // Main loop
 let lastTs = performance.now();
 function loop(ts: number): void {

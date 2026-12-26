@@ -223,6 +223,11 @@ btnRetry.addEventListener('click', () => game.startGame());
 btnResume.addEventListener('click', () => game.togglePause());
 btnRestartPause.addEventListener('click', () => game.startGame());
 btnPause.addEventListener('click', () => game.togglePause());
+
+// Pause when the player switches to another tab or app.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && game.getPhase() === 'playing') game.togglePause();
+});
 btnMute.addEventListener('click', () => game.toggleMute());
 
 // Touch Action Buttons

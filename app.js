@@ -1364,20 +1364,37 @@ function recordPlay(id) {
   if (el) el.textContent = playsLabel(id);
 }
 
+// An open game is its own browser history entry (/#game-id), so the phone's Back button returns to
+// the hub instead of leaving the site.
 function openPlayer(game) {
   if (!game || !game.playable) return;
   recordPlay(game.id);
+  history.pushState({ player: game.id }, '', `#${game.id}`);
+  showPlayer(game);
+}
+
+// Replacing the address inside the frame keeps the game's pages out of the history.
+function setFrame(url) {
+  gameIframe.contentWindow.location.replace(new URL(url, location.href).href);
+}
+
+function showPlayer(game) {
   playerGameTitle.textContent = game.title;
   playerGameSub.textContent = game.subtitle;
   newtabPlayerLink.href = game.launchUrl;
-  gameIframe.src = game.launchUrl;
+  setFrame(game.launchUrl);
   playerModal.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
 }
 
 function closePlayer() {
+  history.back(); // popstate hides the player
+}
+
+function hidePlayer() {
+  if (playerModal.classList.contains('hidden')) return;
   playerModal.classList.add('hidden');
-  gameIframe.src = 'about:blank';
+  setFrame('about:blank');
   document.body.style.overflow = '';
   if (document.fullscreenElement) {
     document.exitFullscreen().catch(() => {});
@@ -1386,6 +1403,14 @@ function closePlayer() {
 
 document.getElementById('hero-play-btn').addEventListener('click', () => {
   openPlayer(activeFeaturedGame());
+});
+
+const playableById = (id) => GAMES.find((g) => g.id === id && g.playable);
+
+window.addEventListener('popstate', () => {
+  const game = playableById(history.state?.player);
+  if (game) showPlayer(game);
+  else hidePlayer();
 });
 
 heroTabLink.addEventListener('click', () => recordPlay(activeFeaturedGame().id));
@@ -1539,3 +1564,13 @@ resetFiltersBtn.addEventListener('click', () => {
 
 renderFilters();
 renderGames();
+
+// Reloading the page, or arriving with a /#game-id link, opens that game.
+const reopened = playableById(history.state?.player);
+const linked = playableById(location.hash.slice(1));
+if (reopened) {
+  showPlayer(reopened);
+} else if (linked) {
+  history.replaceState(null, '', location.pathname + location.search); // Back leads to the hub
+  openPlayer(linked);
+}

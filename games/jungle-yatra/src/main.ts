@@ -287,6 +287,11 @@ document.getElementById('btn-menu-victory')?.addEventListener('click', () => eng
 document.getElementById('btn-retry')?.addEventListener('click', () => engine.startRun());
 document.getElementById('btn-menu-go')?.addEventListener('click', () => engine.returnToTitle());
 document.getElementById('btn-pause')?.addEventListener('click', () => engine.togglePause());
+
+// Pause when the player switches to another tab or app.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && engine.phase === 'playing') engine.togglePause();
+});
 btnMute.addEventListener('click', () => engine.toggleMute());
 btnMuteTitle.addEventListener('click', () => engine.toggleMute());
 
