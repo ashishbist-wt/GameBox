@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Rakshak Zero — Neon Run &amp; Gun</title>
+    <meta
+      name="description"
+      content="A fast neon-synthwave run-and-gun action game with classic Contra-style 8-way aiming, Spread Gun, exploding skybridge, and a glowing Orbital Citadel boss."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=JetBrains+Mono:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #070b12;
+        color: #f8fafc;
+        overflow: hidden;
+        touch-action: manipulation;
+      }
+      .hidden {
+        display: none !important;
+      }
+    </style>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Rakshak Zero game canvas"></canvas>
+
+      <!-- Compact Arcade HUD -->
+      <header id="hud" class="hud hidden">
+        <div class="hud-left">
+          <div class="hud-pill lives-pill" id="hud-lives" aria-label="Lives remaining"></div>
+          <div class="hud-pill weapon-pill" id="hud-weapon">
+            <span class="pill-lbl">WPN</span>
+            <strong id="hud-weapon-code">R</strong>
+          </div>
+          <div class="hud-pill stage-pill">
+            <span class="pill-lbl">LOOP</span>
+            <strong id="hud-loop">1</strong>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="hud-pill score-pill">
+            <span class="pill-lbl">SCORE</span>
+            <strong id="hud-score">000000</strong>
+          </div>
+          <div class="hud-pill best-pill">
+            <span class="pill-lbl">HI</span>
+            <strong id="hud-best">000000</strong>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button class="icon-btn" id="btn-music" title="Toggle Music (B)" aria-label="Toggle Music">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18V5l12-2v13" />
+              <circle cx="6" cy="18" r="3" />
+              <circle cx="18" cy="16" r="3" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-mute" title="Toggle Sound (M)" aria-label="Toggle Sound">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-pause" title="Pause (P / Esc)" aria-label="Pause">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1.2" />
+              <rect x="14" y="4" width="4" height="16" rx="1.2" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Desktop keybind strip -->
+      <div id="hint-bar" class="hint-bar hidden" aria-hidden="true">
+        <span><b>← → ↑ ↓</b> Move / 8-Way Aim</span>
+        <span><b>Z / J / K</b> Fire (Hold)</span>
+        <span><b>X / Space</b> Jump</span>
+        <span><b>↓ + Jump</b> Drop Down</span>
+        <span><b>P</b> Pause</span>
+      </div>
+
+      <!-- Mobile Touch Controls -->
+      <div id="touch-controls" class="touch-controls hidden" aria-label="Touch controls">
+        <div class="dpad" id="touch-dpad">
+          <button class="pad-btn" data-dir="up" aria-label="Aim up">▲</button>
+          <button class="pad-btn" data-dir="left" aria-label="Move left">◀</button>
+          <button class="pad-btn" data-dir="down" aria-label="Crouch or aim down">▼</button>
+          <button class="pad-btn" data-dir="right" aria-label="Move right">▶</button>
+        </div>
+        <div class="action-pad">
+          <button class="act-btn act-jump" id="btn-touch-jump" aria-label="Jump">JUMP</button>
+          <button class="act-btn act-fire" id="btn-touch-fire" aria-label="Fire">FIRE</button>
+        </div>
+      </div>
+
+      <!-- Title Screen -->
+      <div id="title-overlay" class="overlay">
+        <div class="card title-card">
+          <div class="badge">
+            <span class="badge-dot"></span>
+            रक्षक ज़ीरो · NEON RUN &amp; GUN
+          </div>
+          <h1 class="title">RAKSHAK <span>ZERO</span></h1>
+          <p class="tagline">
+            Dash neon skyways, outrun the plasma bridge collapse, grab the <b>S</b> Spread Blaster &amp; shatter the Orbital Citadel Core!
+          </p>
+
+          <div class="konami-toast hidden" id="konami-toast">★ 30 LIVES CODE ACTIVATED! ★</div>
+
+          <div class="weapon-strip" aria-label="Weapon capsules">
+            <span class="wchip w-m"><b>M</b>Machine</span>
+            <span class="wchip w-s"><b>S</b>Spread</span>
+            <span class="wchip w-l"><b>L</b>Laser</span>
+            <span class="wchip w-f"><b>F</b>Fireball</span>
+            <span class="wchip w-b"><b>B</b>Shield</span>
+          </div>
+
+          <div class="best-row">
+            <div>
+              <span>HIGH SCORE</span>
+              <strong id="title-best">000000</strong>
+            </div>
+            <div class="divider"></div>
+            <div>
+              <span>BEST LOOP</span>
+              <strong id="title-loop">LOOP 1</strong>
+            </div>
+          </div>
+
+          <button class="cta-btn" id="btn-play" type="button">
+            START MISSION →
+          </button>
+
+          <div class="title-controls">
+            <span><b>Arrows / WASD</b> 8-Way Aim</span>
+            <span><b>Z / J</b> Fire</span>
+            <span><b>Space / X</b> Jump</span>
+          </div>
+
+          <div class="title-footer">
+            <button class="mini-btn" id="btn-mute-title" type="button">🔊 SFX On</button>
+            <button class="mini-btn" id="btn-music-title" type="button">🎵 Music On</button>
+          </div>
+          <p class="secret-hint">Tip: Try the classic ↑ ↑ ↓ ↓ ← → ← → B A code…</p>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="card small-card">
+          <div class="badge">SYSTEM PAUSED</div>
+          <h2>Catch Your Breath</h2>
+          <p class="tagline">The neon skyline holds steady until you return.</p>
+          <div class="actions">
+            <button class="cta-btn" id="btn-resume" type="button">RESUME</button>
+            <button class="sec-btn" id="btn-restart-pause" type="button">RESTART</button>
+            <button class="sec-btn" id="btn-menu-pause" type="button">TITLE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="gameover-overlay" class="overlay hidden">
+        <div class="card small-card">
+          <div class="badge danger" id="go-badge">SIGNAL LOST</div>
+          <h2 id="go-title">Rakshak Down</h2>
+          <p class="tagline" id="go-sub">Reload, snag the Spread Blaster, and breach the Citadel Core.</p>
+          <div class="pb-ribbon hidden" id="go-pb">★ NEW HIGH SCORE ★</div>
+          <div class="stats-grid" id="go-stats"></div>
+          <div class="actions">
+            <button class="cta-btn" id="btn-retry" type="button">DEPLOY AGAIN →</button>
+            <button class="sec-btn" id="btn-menu-go" type="button">TITLE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -14,6 +14,8 @@ Cloudflare serves the hub and every game: https://timepassbox.com
 - **Ludo 3D (3D Royal Board Game):** `/games/ludo-3d/`
 - **Saanp Seedhi 3D (3D Snakes & Ladders):** `/games/saanp-seedhi/`
 - **Jungle Yatra (2D Saanp Seedhi Adventure):** `/games/jungle-yatra/`
+- **Prism Drop (Modern Arcade Tetris):** `/games/prism-drop/`
+- **Rakshak Zero (Neon Run & Gun):** `/games/rakshak-zero/`
 - **Auto Parkour (3D Rooftop Rickshaw Physics):** `/games/auto-parkour/`
 - **Bhel Builder (2D Cozy Snack Puzzle):** `/games/bhel-builder/`
 - **Kite Duelist (3D Terrace Wind Combat):** `/games/kite-duelist/`
@@ -70,6 +72,8 @@ GameBox/
 | **Ludo 3D** (3D Royal Courtyard Board) | `games/ludo-3d/` | Live |
 | **Saanp Seedhi 3D** (3D Snakes & Ladders) | `games/saanp-seedhi/` | Live |
 | **Jungle Yatra** (2D Saanp Seedhi Adventure) | `games/jungle-yatra/` | Live |
+| **Prism Drop** (Modern Arcade Tetris) | `games/prism-drop/` | Live |
+| **Rakshak Zero** (Neon Run & Gun) | `games/rakshak-zero/` | Live |
 
 ## Local Development
 

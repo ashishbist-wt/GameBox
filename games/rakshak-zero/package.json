@@ -1,0 +1,16 @@
+{
+  "name": "rakshak-zero",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Rakshak Zero — a neon synthwave Contra-inspired side-scrolling run-and-gun shooter with 8-way aiming, Spread Gun, exploding skybridge, and orbital citadel boss.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}

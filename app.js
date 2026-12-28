@@ -602,6 +602,170 @@ const ART = {
       </g>
     </svg>
   `,
+  prismDrop: `
+    <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="pd-bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#060917"/>
+          <stop offset="55%" stop-color="#13193e"/>
+          <stop offset="100%" stop-color="#1f1142"/>
+        </linearGradient>
+        <radialGradient id="pd-glow1" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="pd-glow2" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#f472b6" stop-opacity="0.42"/>
+          <stop offset="100%" stop-color="#f472b6" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="pd-beam" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#22d3ee" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.35"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#pd-bg)"/>
+      <circle cx="96" cy="82" r="95" fill="url(#pd-glow1)"/>
+      <circle cx="318" cy="176" r="105" fill="url(#pd-glow2)"/>
+      <!-- Board frame -->
+      <rect x="112" y="18" width="176" height="218" rx="14" fill="#050816" fill-opacity="0.92" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="2"/>
+      <!-- Overdrive side energy bars -->
+      <rect x="115" y="76" width="3" height="148" rx="2" fill="#fde047"/>
+      <rect x="282" y="76" width="3" height="148" rx="2" fill="#fde047"/>
+      <!-- Hard drop vertical beam -->
+      <rect x="152" y="70" width="88" height="100" fill="url(#pd-beam)"/>
+      <!-- Line-clear flash laser -->
+      <rect x="118" y="196" width="164" height="12" rx="4" fill="#fde047" opacity="0.88"/>
+      <rect x="118" y="200" width="164" height="4" rx="2" fill="#ffffff"/>
+      <!-- Stacked prism blocks -->
+      <g stroke="rgba(255,255,255,0.45)" stroke-width="1.2">
+        <rect x="122" y="170" width="28" height="26" rx="5" fill="#f97316"/>
+        <rect x="152" y="170" width="28" height="26" rx="5" fill="#3b82f6"/>
+        <rect x="182" y="170" width="28" height="26" rx="5" fill="#10b981"/>
+        <rect x="212" y="170" width="28" height="26" rx="5" fill="#f43f5e"/>
+        <rect x="242" y="170" width="28" height="26" rx="5" fill="#fbbf24"/>
+        <rect x="122" y="142" width="28" height="26" rx="5" fill="#3b82f6"/>
+        <rect x="242" y="142" width="28" height="26" rx="5" fill="#a855f7"/>
+        <rect x="122" y="114" width="28" height="26" rx="5" fill="#f43f5e"/>
+        <rect x="242" y="114" width="28" height="26" rx="5" fill="#22d3ee"/>
+      </g>
+      <!-- Special Prism Wild Star on stacked gem -->
+      <polygon points="256,174 259,181 266,183 259,185 256,192 253,185 246,183 253,181" fill="#ffffff"/>
+      <!-- Falling glowing T-piece -->
+      <g stroke="#e9d5ff" stroke-width="1.6">
+        <rect x="182" y="42" width="28" height="26" rx="5" fill="#a855f7"/>
+        <rect x="152" y="70" width="28" height="26" rx="5" fill="#a855f7"/>
+        <rect x="182" y="70" width="28" height="26" rx="5" fill="#c084fc"/>
+        <rect x="212" y="70" width="28" height="26" rx="5" fill="#a855f7"/>
+      </g>
+      <!-- Ghost outline tucked cleanly into the stack cavity -->
+      <g fill="rgba(168,85,247,0.14)" stroke="#c084fc" stroke-width="1.6" stroke-dasharray="4 3">
+        <rect x="182" y="114" width="28" height="26" rx="5"/>
+        <rect x="152" y="142" width="28" height="26" rx="5"/>
+        <rect x="182" y="142" width="28" height="26" rx="5"/>
+        <rect x="212" y="142" width="28" height="26" rx="5"/>
+      </g>
+      <!-- Floating side mini pieces -->
+      <g transform="translate(30,104) rotate(-14)" stroke="rgba(255,255,255,0.4)" stroke-width="1">
+        <rect x="0" y="0" width="18" height="18" rx="4" fill="#22d3ee"/>
+        <rect x="20" y="0" width="18" height="18" rx="4" fill="#22d3ee"/>
+        <rect x="40" y="0" width="18" height="18" rx="4" fill="#22d3ee"/>
+        <rect x="60" y="0" width="18" height="18" rx="4" fill="#22d3ee"/>
+      </g>
+      <g transform="translate(314,76) rotate(16)" stroke="rgba(255,255,255,0.4)" stroke-width="1">
+        <rect x="0" y="0" width="18" height="18" rx="4" fill="#fbbf24"/>
+        <rect x="20" y="0" width="18" height="18" rx="4" fill="#fbbf24"/>
+        <rect x="0" y="20" width="18" height="18" rx="4" fill="#fbbf24"/>
+        <rect x="20" y="20" width="18" height="18" rx="4" fill="#fbbf24"/>
+      </g>
+      <!-- Sparkles -->
+      <circle cx="88" cy="184" r="3" fill="#fde047"/>
+      <circle cx="332" cy="146" r="3.5" fill="#22d3ee"/>
+      <circle cx="302" cy="56" r="2.5" fill="#f472b6"/>
+    </svg>
+  `,
+  rakshakZero: `
+    <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="rz-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0d0628"/>
+          <stop offset="44%" stop-color="#4c1d95"/>
+          <stop offset="78%" stop-color="#be185d"/>
+          <stop offset="100%" stop-color="#f97316"/>
+        </linearGradient>
+        <linearGradient id="rz-sun" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="55%" stop-color="#fb923c"/>
+          <stop offset="100%" stop-color="#ec4899"/>
+        </linearGradient>
+        <radialGradient id="rz-core" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#e0f2fe"/>
+          <stop offset="35%" stop-color="#22d3ee"/>
+          <stop offset="70%" stop-color="#f43f5e" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="#f43f5e" stop-opacity="0"/>
+        </radialGradient>
+        <clipPath id="rz-sun-clip">
+          <circle cx="268" cy="96" r="46"/>
+        </clipPath>
+      </defs>
+      <rect width="400" height="250" fill="url(#rz-sky)"/>
+      <!-- Striped synthwave sun -->
+      <g clip-path="url(#rz-sun-clip)">
+        <rect x="218" y="48" width="100" height="98" fill="url(#rz-sun)"/>
+        <rect x="218" y="100" width="100" height="3" fill="#6b1d6d"/>
+        <rect x="218" y="108" width="100" height="4" fill="#6b1d6d"/>
+        <rect x="218" y="117" width="100" height="5" fill="#6b1d6d"/>
+        <rect x="218" y="128" width="100" height="6" fill="#6b1d6d"/>
+      </g>
+      <!-- Cyber skyline -->
+      <path d="M0 198 V136 H34 V154 H64 V118 H98 V162 H144 V104 H178 V152 H214 V134 H246 V198 Z" fill="#180a36"/>
+      <rect x="192" y="96" width="38" height="154" fill="#22d3ee" opacity="0.24"/>
+      <!-- Plasma river & collapsing cyan skybridge -->
+      <rect x="0" y="220" width="400" height="30" fill="#581c87"/>
+      <rect x="0" y="196" width="232" height="14" fill="#1e1b4b"/>
+      <rect x="0" y="194" width="232" height="3.5" fill="#22d3ee"/>
+      <!-- Explosion bloom on skybridge -->
+      <circle cx="218" cy="186" r="26" fill="#f43f5e" opacity="0.88"/>
+      <circle cx="222" cy="182" r="14" fill="#fde047"/>
+      <!-- Obsidian Citadel Wall & Quantum Core -->
+      <rect x="316" y="46" width="84" height="204" fill="#1e1b4b"/>
+      <rect x="316" y="46" width="4" height="204" fill="#f472b6"/>
+      <circle cx="328" cy="166" r="36" fill="url(#rz-core)"/>
+      <ellipse cx="328" cy="166" rx="16" ry="24" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+      <ellipse cx="328" cy="166" rx="10" ry="17" fill="#f43f5e"/>
+      <ellipse cx="326" cy="166" rx="5" ry="9" fill="#e0f2fe"/>
+      <!-- Winged S capsule hover-pod -->
+      <g transform="translate(242,74)">
+        <polygon points="-24,-6 0,2 -20,8" fill="#94a3b8"/>
+        <polygon points="24,-6 0,2 20,8" fill="#94a3b8"/>
+        <ellipse cx="0" cy="0" rx="15" ry="11" fill="#ec4899" stroke="#22d3ee" stroke-width="2"/>
+        <text x="0" y="4" fill="#fef08a" font-family="monospace" font-weight="800" font-size="12" text-anchor="middle">S</text>
+      </g>
+      <!-- 5-way Spread plasma fan -->
+      <g>
+        <circle cx="164" cy="128" r="5" fill="#f43f5e"/><circle cx="164" cy="128" r="2.4" fill="#fef08a"/>
+        <circle cx="182" cy="138" r="5" fill="#f43f5e"/><circle cx="182" cy="138" r="2.4" fill="#fef08a"/>
+        <circle cx="192" cy="150" r="5.5" fill="#f43f5e"/><circle cx="192" cy="150" r="2.7" fill="#fef08a"/>
+        <circle cx="182" cy="162" r="5" fill="#f43f5e"/><circle cx="182" cy="162" r="2.4" fill="#fef08a"/>
+        <circle cx="164" cy="172" r="5" fill="#f43f5e"/><circle cx="164" cy="172" r="2.4" fill="#fef08a"/>
+      </g>
+      <!-- Rakshak Zero hero (white/teal cyber jacket, gold visor, magenta scarf!) -->
+      <g transform="translate(92,194)">
+        <rect x="-12" y="-28" width="10" height="28" fill="#1e293b"/>
+        <rect x="2" y="-28" width="10" height="28" fill="#1e293b"/>
+        <rect x="-12" y="-5" width="11" height="5" fill="#22d3ee"/>
+        <rect x="2" y="-5" width="11" height="5" fill="#22d3ee"/>
+        <rect x="-11" y="-50" width="22" height="24" rx="4" fill="#f8fafc"/>
+        <rect x="-11" y="-40" width="22" height="9" fill="#0891b2"/>
+        <rect x="-8" y="-66" width="18" height="16" rx="4" fill="#e5b890"/>
+        <rect x="1" y="-60" width="10" height="5" fill="#fde047"/>
+        <rect x="-9" y="-54" width="20" height="5" fill="#f472b6"/>
+        <path d="M-9 -52 L-32 -47 L-27 -39 L-9 -47 Z" fill="#f472b6"/>
+        <rect x="6" y="-44" width="32" height="7" rx="2" fill="#e2e8f0"/>
+        <circle cx="40" cy="-41" r="8" fill="#22d3ee"/>
+        <circle cx="40" cy="-41" r="4" fill="#ffffff"/>
+      </g>
+    </svg>
+  `,
 };
 
 const GAMES = [
@@ -860,6 +1024,48 @@ const GAMES = [
     playable: true,
     launchUrl: 'games/jungle-yatra/',
     art: ART.jungleYatra,
+  },
+  {
+    id: 'prism-drop',
+    title: 'Prism Drop',
+    subtitle: 'Modern Arcade Tetris',
+    genre: 'Puzzle',
+    mode: 'Single-player · 2D TS',
+    description:
+      'A sleek, hyper-juicy modern Tetris with SRS wall-kicks, T-Spins, Overdrive fever saves, Blast/Laser/Wild prism gems, 40L Sprint, and 2-Minute Blitz.',
+    dots: ['#22d3ee', '#a855f7', '#fde047', '#f472b6'],
+    dotsLabel: '3 Modes · SRS · T-Spins · Overdrive',
+    heroTitleHtml: 'Stack the prism.<br /><span>Trigger Overdrive.</span>',
+    heroPills: [
+      { color: '#22d3ee', label: 'SRS + 180°', value: 'KICKS' },
+      { color: '#a855f7', label: 'T-Spins', value: 'B2B' },
+      { color: '#f472b6', label: 'Power Gems', value: '3 TYPES' },
+      { color: '#fde047', label: 'Overdrive', value: '2× SAVE', gold: true },
+    ],
+    playable: true,
+    launchUrl: 'games/prism-drop/',
+    art: ART.prismDrop,
+  },
+  {
+    id: 'rakshak-zero',
+    title: 'Rakshak Zero',
+    subtitle: 'Neon Run & Gun',
+    genre: 'Action',
+    mode: 'Single-player · 2D TS',
+    description:
+      'A sleek neon-synthwave Contra-style run-and-gun shooter! Dash cyber skyways with 8-way aiming, grab the iconic S Spread Blaster & Laser, outrun the exploding plasma bridge, and shatter the Orbital Citadel Core.',
+    dots: ['#22d3ee', '#f472b6', '#fde047', '#f43f5e'],
+    dotsLabel: '8-Way Aim · Spread · Skybridge · Boss',
+    heroTitleHtml: 'Grab the Spread.<br /><span>Breach the citadel.</span>',
+    heroPills: [
+      { color: '#f43f5e', label: 'Spread', value: '5-WAY' },
+      { color: '#22d3ee', label: 'Laser', value: 'PIERCE' },
+      { color: '#f472b6', label: 'Skybridge', value: 'BOOM' },
+      { color: '#fde047', label: 'Konami Code', value: '30 LIVES', gold: true },
+    ],
+    playable: true,
+    launchUrl: 'games/rakshak-zero/',
+    art: ART.rakshakZero,
   },
 ];
 
